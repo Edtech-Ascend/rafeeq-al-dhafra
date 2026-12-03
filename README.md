@@ -90,7 +90,7 @@ The end-to-end suite runs the full flow: a Russian-speaking visitor orders from 
 
 ## Deploy
 
-The `Dockerfile` builds a small production image. On Dokploy (or any Docker host):
+The `Dockerfile` builds a small production image. Easiest on Dokploy: **Compose** with `./docker-compose.yml` (app + free LibreTranslate), then add the domain to service `app`, port 3000. Or by hand on any Docker host:
 
 1. Create an application from this repository, build type **Dockerfile**.
 2. Add a volume mounted at `/data` so the database survives restarts.

@@ -1,0 +1,40 @@
+# Rafeeq Al Dhafra on the company server. Dokploy: Create Service -> Compose, this repository, branch main,
+# compose path ./docker-compose.yml, then Domains: rafeeq.ascendinnovations.io -> service "app", port 3000, HTTPS on.
+# Settings go in Dokploy's Environment tab, never in GitHub or a chat.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-https://rafeeq.ascendinnovations.io}
+      # Free translation from the "translate" service below.
+      LIBRETRANSLATE_URL: http://translate:5000
+      # Phones of the team members who approve new local providers (comma separated).
+      ADMIN_PHONES: ${ADMIN_PHONES:-}
+      # PIN of the demo accounts (shops and people) shown at the hackathon.
+      SEED_PIN: ${SEED_PIN:-}
+      # demo (default) = demo shops and people + real places; real = real places only.
+      SEED: ${SEED:-demo}
+      # Optional, all off when empty: see README.
+      UAEPASS_CLIENT_ID: ${UAEPASS_CLIENT_ID:-}
+      UAEPASS_CLIENT_SECRET: ${UAEPASS_CLIENT_SECRET:-}
+      UAEPASS_ENV: ${UAEPASS_ENV:-}
+      WHATSAPP_NUMBER: ${WHATSAPP_NUMBER:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+    volumes:
+      - rafeeq-data:/data
+    expose:
+      - "3000"
+    depends_on:
+      - translate
+  translate:
+    image: libretranslate/libretranslate:latest
+    restart: unless-stopped
+    volumes:
+      - translate-models:/home/libretranslate/.local
+    expose:
+      - "5000"
+volumes:
+  rafeeq-data:
+  translate-models:
