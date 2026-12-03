@@ -13,5 +13,5 @@ export const tr: PartialMessages = {
   orders: { title: "Rezervasyon ve siparişler", mine: "Siparişlerim", incoming: "Dükkânımın siparişleri", empty: "Henüz sipariş yok.", emptyHint: "Haritada bir aile dükkânı bulun ve sipariş verin.", status_new: "Bekliyor", status_accepted: "Kabul edildi", status_declined: "Reddedildi", status_done: "Tamamlandı", accept: "Kabul et", decline: "Reddet", done: "Tamamlandı olarak işaretle", from: "{name} tarafından", location: "Haritadaki konum", chat: "Sohbet" },
   chat: { title: "Sohbetler", empty: "Henüz sohbet yok.", emptyHint: "Bir dükkân veya rehber açıp «Mesaj»a dokunun.", placeholder: "Kendi dilinizde yazın…", send: "Gönder", original: "Orijinal", translated: "Şu dilden çevrildi: {lang}", noTranslation: "Çeviri şu an yok. Orijinal gösteriliyor.", you: "Siz" },
   me: { title: "Hesabım", language: "Dil", roles: "Ne yapıyorum", guest: "Misafir olarak geziniyorsunuz." },
-  sos: { title: "Acil numaralar", hint: "Aramak için numaraya dokunun.", police: "Polis", ambulance: "Ambulans", fire: "Sivil savunma (yangın)", nonEmergency: "Polis (acil olmayan)" },
+  sos: { title: "Acil numaralar", hint: "Aramak için numaraya dokunun.", police: "Polis", ambulance: "Ambulans", fire: "Sivil savunma (yangın)" },
 };

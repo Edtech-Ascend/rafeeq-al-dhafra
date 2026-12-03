@@ -13,5 +13,5 @@ export const zh: PartialMessages = {
   orders: { title: "预订与订单", mine: "我的订单", incoming: "我店铺的订单", empty: "暂无订单。", emptyHint: "在地图上找到家庭小店并下单。", status_new: "等待中", status_accepted: "已接单", status_declined: "已拒绝", status_done: "已完成", accept: "接单", decline: "拒绝", done: "标记完成", from: "来自 {name}", location: "地图位置", chat: "聊天" },
   chat: { title: "聊天", empty: "暂无聊天。", emptyHint: "打开店铺或向导页面，点“发消息”。", placeholder: "用您的语言输入…", send: "发送", original: "原文", translated: "译自{lang}", noTranslation: "暂时无法翻译，显示原文。", you: "您" },
   me: { title: "我的账户", language: "语言", roles: "我的身份", guest: "您正以访客身份浏览。" },
-  sos: { title: "紧急电话", hint: "点击号码即可拨打。", police: "警察", ambulance: "救护车", fire: "民防（火警）", nonEmergency: "警察（非紧急）" },
+  sos: { title: "紧急电话", hint: "点击号码即可拨打。", police: "警察", ambulance: "救护车", fire: "民防（火警）" },
 };

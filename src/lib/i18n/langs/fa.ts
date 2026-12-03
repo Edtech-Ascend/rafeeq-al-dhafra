@@ -13,5 +13,5 @@ export const fa: PartialMessages = {
   orders: { title: "رزروها و سفارش‌ها", mine: "سفارش‌های من", incoming: "سفارش‌های مغازهٔ من", empty: "هنوز سفارشی نیست.", emptyHint: "روی نقشه یک مغازهٔ خانوادگی پیدا کنید و سفارش دهید.", status_new: "در انتظار", status_accepted: "پذیرفته شد", status_declined: "رد شد", status_done: "انجام شد", accept: "پذیرفتن", decline: "رد کردن", done: "انجام شد", from: "از {name}", location: "موقعیت روی نقشه", chat: "گفتگو" },
   chat: { title: "گفتگوها", empty: "هنوز گفتگویی نیست.", emptyHint: "یک مغازه یا راهنما را باز کنید و «پیام» را بزنید.", placeholder: "به زبان خودتان بنویسید…", send: "ارسال", original: "متن اصلی", translated: "ترجمه از {lang}", noTranslation: "ترجمه اکنون در دسترس نیست. متن اصلی نمایش داده می‌شود.", you: "شما" },
   me: { title: "حساب من", language: "زبان", roles: "کار من", guest: "شما به‌عنوان مهمان مرور می‌کنید." },
-  sos: { title: "شماره‌های اضطراری", hint: "برای تماس روی شماره بزنید.", police: "پلیس", ambulance: "آمبولانس", fire: "پدافند غیرعامل (آتش‌نشانی)", nonEmergency: "پلیس (غیراضطراری)" },
+  sos: { title: "شماره‌های اضطراری", hint: "برای تماس روی شماره بزنید.", police: "پلیس", ambulance: "آمبولانس", fire: "پدافند غیرعامل (آتش‌نشانی)" },
 };

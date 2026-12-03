@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+import { chooseLanguage, signIn } from "./helpers";
+
+// A visitor asks for a guide; a local guide sees it live, accepts, and a chat opens for both.
+test("visitor asks for help, a local guide accepts and they chat", async ({ browser }, info) => {
+  test.skip(info.project.name !== "phone", "full flow runs once, on the phone layout");
+  const visitorCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const guideCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const visitor = await visitorCtx.newPage();
+  const guide = await guideCtx.newPage();
+
+  await chooseLanguage(visitor, "English");
+  await signIn(visitor, "0500000022"); // Ravi (sample visitor)
+  await visitor.goto("/");
+  await visitor.getByRole("link", { name: /^Help/ }).click();
+  await visitor.getByRole("link", { name: /A local guide/ }).click();
+  await visitor.locator("#help-note").fill("Tomorrow 4 PM at Moreeb dune, 3 people");
+  await visitor.getByRole("button", { name: "Ask for help" }).click();
+  await expect(visitor.getByRole("status").filter({ hasText: "Sent" })).toBeVisible();
+  const mine = visitor.getByTestId("help-request").first();
+  await expect(mine).toContainText("Waiting");
+
+  await chooseLanguage(guide, "العربية");
+  await signIn(guide, "0500000002"); // Mohamed (sample family + guide)
+  await guide.goto("/help");
+  const req = guide.getByTestId("help-request").filter({ hasText: "Moreeb" }).first();
+  await expect(req).toContainText("[ar] Tomorrow 4 PM"); // request translated for the guide
+  await req.getByRole("button", { name: "أستطيع المساعدة" }).click();
+  await expect(guide).toHaveURL(/\/chat\/\d+/);
+
+  // The visitor's screen updates live.
+  await expect(mine).toContainText("Accepted");
+  await expect(mine).toContainText("Mohamed is helping you");
+  await mine.getByRole("link", { name: "Open chat" }).click();
+  await expect(visitor).toHaveURL(/\/chat\/\d+/);
+
+  await visitorCtx.close();
+  await guideCtx.close();
+});
+
+test("emergency: pick what happened, get the right number", async ({ page }) => {
+  await chooseLanguage(page, "English");
+  await page.locator("header").getByRole("link", { name: "Emergency" }).click();
+  await expect(page).toHaveURL(/\/sos/);
+  await page.getByRole("button", { name: /Lost or stuck in the desert/ }).click();
+  const box = page.getByTestId("situation");
+  await expect(box.getByRole("link", { name: /Call 995/ })).toHaveAttribute("href", "tel:995");
+  await expect(box.getByRole("link", { name: /999/ })).toHaveAttribute("href", "tel:999");
+  await expect(box).toContainText("I am lost in the desert");
+  await expect(box).toContainText("أنا تائه في الصحراء"); // Arabic for the operator
+  await box.getByRole("button", { name: /Something else happened/ }).click();
+  await page.getByRole("button", { name: /Someone is hurt/ }).click();
+  await expect(page.getByTestId("situation").getByRole("link", { name: /Call 998/ })).toBeVisible();
+});

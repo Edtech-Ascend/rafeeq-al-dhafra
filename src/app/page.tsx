@@ -31,11 +31,10 @@ export default async function Home() {
         <h1 className="text-2xl font-bold">{t.home.hello}</h1>
         <p className="text-ink-2">{t.app.tagline}</p>
       </div>
-      <Tile href="/map" icon="map" title={t.home.findOnMap} hint={t.home.findOnMapHint} tone="palm" />
-      <Tile href="/map?kind=shop" icon="shop" title={t.home.familyShops} hint={t.home.familyShopsHint} />
+      <Tile href="/map" icon="map" title={t.home.explore} hint={t.home.exploreHint} tone="palm" />
+      <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} />
       <Tile href="/chat" icon="chat" title={t.home.talk} hint={t.home.talkHint} />
-      <Tile icon="guide" title={t.home.requestGuide} hint={t.home.requestGuideHint} soon={t.home.comingSoon} />
-      <Link href="/sos" className="flex min-h-14 items-center gap-3 rounded-2xl border border-danger/40 px-4 font-semibold text-danger">
+      <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-2xl bg-danger px-4 text-lg font-bold text-white">
         <Icon name="sos" />
         {t.home.sos}
       </Link>

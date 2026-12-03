@@ -13,5 +13,5 @@ export const es: PartialMessages = {
   orders: { title: "Reservas y pedidos", mine: "Mis pedidos", incoming: "Pedidos de mi tienda", empty: "Aún no hay pedidos.", emptyHint: "Busca una tienda familiar en el mapa y pide.", status_new: "En espera", status_accepted: "Aceptado", status_declined: "Rechazado", status_done: "Completado", accept: "Aceptar", decline: "Rechazar", done: "Marcar completado", from: "De {name}", location: "Ubicación en el mapa", chat: "Chat" },
   chat: { title: "Chats", empty: "Aún no hay chats.", emptyHint: "Abre una tienda o un guía y toca «Mensaje».", placeholder: "Escribe en tu idioma…", send: "Enviar", original: "Original", translated: "Traducido de: {lang}", noTranslation: "Traducción no disponible ahora. Se muestra el original.", you: "Tú" },
   me: { title: "Mi cuenta", language: "Idioma", roles: "Lo que hago", guest: "Estás navegando como invitado." },
-  sos: { title: "Números de emergencia", hint: "Toca un número para llamar.", police: "Policía", ambulance: "Ambulancia", fire: "Defensa civil (incendios)", nonEmergency: "Policía (no urgente)" },
+  sos: { title: "Números de emergencia", hint: "Toca un número para llamar.", police: "Policía", ambulance: "Ambulancia", fire: "Defensa civil (incendios)" },
 };

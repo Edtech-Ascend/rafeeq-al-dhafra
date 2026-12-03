@@ -13,5 +13,5 @@ export const tl: PartialMessages = {
   orders: { title: "Mga booking at order", mine: "Aking mga order", incoming: "Mga order sa aking tindahan", empty: "Wala pang order.", emptyHint: "Maghanap ng tindahan ng pamilya sa mapa at mag-order.", status_new: "Naghihintay", status_accepted: "Tinanggap", status_declined: "Tinanggihan", status_done: "Tapos na", accept: "Tanggapin", decline: "Tanggihan", done: "Markahang tapos", from: "Mula kay {name}", location: "Lokasyon sa mapa", chat: "Chat" },
   chat: { title: "Mga chat", empty: "Wala pang chat.", emptyHint: "Magbukas ng tindahan o gabay at pindutin ang «Mensahe».", placeholder: "Sumulat sa sarili mong wika…", send: "Ipadala", original: "Orihinal", translated: "Isinalin mula sa {lang}", noTranslation: "Walang pagsasalin ngayon. Ipinapakita ang orihinal.", you: "Ikaw" },
   me: { title: "Aking account", language: "Wika", roles: "Ang ginagawa ko", guest: "Nagba-browse ka bilang bisita." },
-  sos: { title: "Mga numero sa emergency", hint: "Pindutin ang numero para tumawag.", police: "Pulis", ambulance: "Ambulansya", fire: "Civil defence (sunog)", nonEmergency: "Pulis (hindi emergency)" },
+  sos: { title: "Mga numero sa emergency", hint: "Pindutin ang numero para tumawag.", police: "Pulis", ambulance: "Ambulansya", fire: "Civil defence (sunog)" },
 };

@@ -13,5 +13,5 @@ export const ur: PartialMessages = {
   orders: { title: "بکنگ اور آرڈر", mine: "میرے آرڈر", incoming: "میری دکان کے آرڈر", empty: "ابھی کوئی آرڈر نہیں۔", emptyHint: "نقشے پر خاندانی دکان تلاش کریں اور آرڈر کریں۔", status_new: "انتظار میں", status_accepted: "قبول", status_declined: "مسترد", status_done: "مکمل", accept: "قبول کریں", decline: "مسترد کریں", done: "مکمل ہو گیا", from: "{name} کی طرف سے", location: "نقشے پر جگہ", chat: "چیٹ" },
   chat: { title: "چیٹ", empty: "ابھی کوئی چیٹ نہیں۔", emptyHint: "کوئی دکان یا گائیڈ کھولیں اور «پیغام» دبائیں۔", placeholder: "اپنی زبان میں لکھیں…", send: "بھیجیں", original: "اصل", translated: "{lang} سے ترجمہ", noTranslation: "ترجمہ ابھی دستیاب نہیں۔ اصل دکھایا جا رہا ہے۔", you: "آپ" },
   me: { title: "میرا اکاؤنٹ", language: "زبان", roles: "میں کیا کرتا ہوں", guest: "آپ مہمان کے طور پر دیکھ رہے ہیں۔" },
-  sos: { title: "ایمرجنسی نمبر", hint: "کال کرنے کے لیے نمبر دبائیں۔", police: "پولیس", ambulance: "ایمبولینس", fire: "سول ڈیفنس (آگ)", nonEmergency: "پولیس (غیر ایمرجنسی)" },
+  sos: { title: "ایمرجنسی نمبر", hint: "کال کرنے کے لیے نمبر دبائیں۔", police: "پولیس", ambulance: "ایمبولینس", fire: "سول ڈیفنس (آگ)" },
 };

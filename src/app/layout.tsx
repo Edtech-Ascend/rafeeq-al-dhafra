@@ -44,6 +44,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="text-lg font-bold text-ink">
               {name}
             </Link>
+            <div className="flex items-center gap-2">
+            <Link href="/sos" aria-label={t.home.sos}
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-danger px-3 text-sm font-bold text-white">
+              <Icon name="sos" size={18} /> SOS
+            </Link>
             <Link
               href="/language"
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-ink"
@@ -51,6 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <Icon name="globe" size={18} />
               <span>{langInfo(lang).name}</span>
             </Link>
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28">{children}</main>

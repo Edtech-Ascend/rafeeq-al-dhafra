@@ -13,5 +13,5 @@ export const hi: PartialMessages = {
   orders: { title: "बुकिंग और ऑर्डर", mine: "मेरे ऑर्डर", incoming: "मेरी दुकान के ऑर्डर", empty: "अभी कोई ऑर्डर नहीं।", emptyHint: "नक्शे पर परिवार की दुकान ढूँढें और ऑर्डर करें।", status_new: "इंतज़ार में", status_accepted: "स्वीकृत", status_declined: "अस्वीकृत", status_done: "पूरा", accept: "स्वीकार करें", decline: "अस्वीकार करें", done: "पूरा हुआ", from: "{name} से", location: "नक्शे पर जगह", chat: "चैट" },
   chat: { title: "चैट", empty: "अभी कोई चैट नहीं।", emptyHint: "कोई दुकान या गाइड खोलें और «संदेश» दबाएँ।", placeholder: "अपनी भाषा में लिखें…", send: "भेजें", original: "मूल", translated: "{lang} से अनुवादित", noTranslation: "अभी अनुवाद उपलब्ध नहीं। मूल दिखाया जा रहा है।", you: "आप" },
   me: { title: "मेरा खाता", language: "भाषा", roles: "मैं क्या करता हूँ", guest: "आप मेहमान के रूप में देख रहे हैं।" },
-  sos: { title: "आपातकालीन नंबर", hint: "कॉल करने के लिए नंबर दबाएँ।", police: "पुलिस", ambulance: "एम्बुलेंस", fire: "सिविल डिफ़ेंस (आग)", nonEmergency: "पुलिस (गैर-आपातकाल)" },
+  sos: { title: "आपातकालीन नंबर", hint: "कॉल करने के लिए नंबर दबाएँ।", police: "पुलिस", ambulance: "एम्बुलेंस", fire: "सिविल डिफ़ेंस (आग)" },
 };
