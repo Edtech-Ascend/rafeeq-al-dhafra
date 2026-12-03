@@ -15,6 +15,7 @@ import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
 import { savePhoto } from "@/lib/server/photos";
+import { isAdmin, setApproved } from "@/lib/server/admin";
 import { newPhoneCheck, whatsappEnabled } from "@/lib/server/whatsapp";
 import { locale } from "@/lib/server/locale";
 import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
@@ -285,4 +286,14 @@ export async function startPhoneCheck(): Promise<{ link: string } | null> {
   const user = await currentUser();
   if (!user || !whatsappEnabled()) return null;
   return { link: newPhoneCheck(user.id).link };
+}
+
+// ---------- team: approve providers ----------
+export async function approveProvider(formData: FormData) {
+  const user = await requireUser("/admin");
+  if (!isAdmin(user)) return;
+  const id = Number(formData.get("id"));
+  if (setApproved(id, formData.get("on") === "1")) bus.emit(userChannel(id), { type: "approved" });
+  revalidatePath("/admin");
+  revalidatePath("/map");
 }

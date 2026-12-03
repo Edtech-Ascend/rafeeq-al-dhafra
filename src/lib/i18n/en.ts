@@ -232,6 +232,18 @@ export const en = {
     idHint: "For local people offering services. The UAE Government checks who you are.",
     notFound: "This person was not found.",
   },
+  admin: {
+    title: "Team: new providers",
+    hint: "Check each person (call them, see their ID offline or their UAE PASS badge), then approve. Approved people show on the map and can take help requests.",
+    pending: "Waiting for approval",
+    none: "Nobody is waiting.",
+    approved: "Approved providers",
+    approve: "Approve",
+    hide: "Hide again",
+    places: "{n} places",
+    open: "Team page",
+    notAllowed: "This page is for the Rafeeq team.",
+  },
   rating: {
     new: "New",
     top: "Top rated",

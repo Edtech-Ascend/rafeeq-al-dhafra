@@ -13,6 +13,7 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { VerifyCard } from "@/components/VerifyCard";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { isHelper } from "@/lib/server/help";
+import { isAdmin } from "@/lib/server/admin";
 import { uaepassConfig } from "@/lib/server/uaepass";
 import { whatsappEnabled } from "@/lib/server/whatsapp";
 import { RatingBadge } from "@/components/Stars";
@@ -49,6 +50,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
         </div>
         <div className="mt-2"><RatingBadge stats={userStats(user.id)} newLabel={t.rating.new} topLabel={t.rating.top} /></div>
         <Link href={`/u/${user.id}`} className="mt-2 inline-block text-sm font-semibold text-palm underline">{t.profile.title}</Link>
+        {isAdmin(user) && <Link href="/admin" className="btn-accent mt-3 w-full">{t.admin.open}</Link>}
         <h2 className="mt-3 text-sm font-semibold">{t.me.roles}</h2>
         <ul className="mt-1 flex flex-wrap gap-2">{user.roles.map((r) => <li key={r} className="chip text-sm">{t.roles[r]}</li>)}</ul>
         {!user.approved && <p className="mt-3 rounded-xl bg-dune/15 px-3 py-2 text-sm font-semibold text-dune">{t.me.pending}</p>}
