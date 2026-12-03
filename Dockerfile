@@ -1,6 +1,9 @@
 # Rafeeq Al Dhafra - production image for Dokploy (or any Docker host).
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
+# better-sqlite3 compiles itself when no prebuilt binary matches this Node version.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 RUN npm ci
 
