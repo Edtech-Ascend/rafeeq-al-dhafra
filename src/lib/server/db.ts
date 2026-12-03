@@ -86,6 +86,8 @@ CREATE TABLE IF NOT EXISTS translations (
   key TEXT PRIMARY KEY,
   text TEXT NOT NULL,
   provider TEXT NOT NULL,
+  in_tokens INTEGER NOT NULL DEFAULT 0,
+  out_tokens INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `;
