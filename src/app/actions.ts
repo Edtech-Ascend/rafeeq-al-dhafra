@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -15,6 +15,7 @@ import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
 import { savePhoto } from "@/lib/server/photos";
+import { translate } from "@/lib/server/translate";
 import { isAdmin, setApproved } from "@/lib/server/admin";
 import { newPhoneCheck, whatsappEnabled } from "@/lib/server/whatsapp";
 import { locale } from "@/lib/server/locale";
@@ -296,4 +297,21 @@ export async function approveProvider(formData: FormData) {
   if (setApproved(id, formData.get("on") === "1")) bus.emit(userChannel(id), { type: "approved" });
   revalidatePath("/admin");
   revalidatePath("/map");
+}
+
+// ---------- face-to-face interpreter ----------
+const talkHits = new Map<string, number[]>();
+
+export async function translateSpoken(text: string, from: string, to: string): Promise<{ text: string; ok: boolean } | null> {
+  if (!isLang(from) || !isLang(to)) return null;
+  const clean = String(text ?? "").trim().slice(0, 500);
+  if (!clean) return null;
+  // At most 30 lines a minute per visitor (no sign-in needed to talk with a local person).
+  const h = await headers();
+  const who = (await currentUser())?.id?.toString() ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
+  const now = Date.now();
+  const recent = (talkHits.get(who) ?? []).filter((x) => now - x < 60_000);
+  if (recent.length >= 30) return null;
+  talkHits.set(who, [...recent, now]);
+  return translate(clean, from, to);
 }

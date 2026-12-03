@@ -20,7 +20,7 @@ test("every main screen opens without errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await chooseLanguage(page, "English");
-  for (const path of ["/", "/map", "/map?kind=shop", "/places/1", "/chat", "/bookings", "/me", "/sos", "/u/2", "/help", "/help?kind=guide", "/signup", "/signin", "/language"]) {
+  for (const path of ["/", "/map", "/map?kind=shop", "/places/1", "/chat", "/bookings", "/me", "/sos", "/u/2", "/talk", "/admin", "/help", "/help?kind=guide", "/signup", "/signin", "/language"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBeLessThan(400);
     await expect(page.locator("main")).toBeVisible();

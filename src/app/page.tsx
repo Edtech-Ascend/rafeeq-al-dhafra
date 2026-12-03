@@ -33,7 +33,18 @@ export default async function Home() {
       </div>
       <Tile href="/map" icon="map" title={t.home.explore} hint={t.home.exploreHint} tone="palm" />
       <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} />
-      <Tile href="/chat" icon="chat" title={t.home.talk} hint={t.home.talkHint} />
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/talk" className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl border border-line bg-surface p-4">
+          <span className="text-2xl" aria-hidden="true">🗣️</span>
+          <span className="font-bold">{t.voice.open}</span>
+          <span className="text-xs text-ink-2">{t.voice.openHint}</span>
+        </Link>
+        <Link href="/chat" className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl border border-line bg-surface p-4">
+          <span className="text-2xl" aria-hidden="true">💬</span>
+          <span className="font-bold">{t.home.talk}</span>
+          <span className="text-xs text-ink-2">{t.home.talkHint}</span>
+        </Link>
+      </div>
       <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-2xl bg-danger px-4 text-lg font-bold text-white">
         <Icon name="sos" />
         {t.home.sos}
