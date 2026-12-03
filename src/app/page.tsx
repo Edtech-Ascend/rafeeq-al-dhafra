@@ -1,69 +1,50 @@
-import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Icon, type IconName } from "@/components/Icon";
+import { chosenLang, locale } from "@/lib/server/locale";
 
-export default function Home() {
+function Tile({ href, icon, title, hint, tone = "surface", soon }: { href?: string; icon: IconName; title: string; hint: string; tone?: "palm" | "surface"; soon?: string }) {
+  const body = (
+    <>
+      <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone === "palm" ? "bg-on-palm/15" : "bg-surface-2 text-palm"}`}>
+        <Icon name={icon} size={26} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-lg font-bold">{title}</span>
+        <span className={`block text-sm ${tone === "palm" ? "opacity-90" : "text-ink-2"}`}>{soon ?? hint}</span>
+      </span>
+    </>
+  );
+  const cls = `flex min-h-20 items-center gap-4 rounded-2xl p-4 ${
+    tone === "palm" ? "bg-palm text-on-palm" : "border border-line bg-surface text-ink"
+  }`;
+  if (!href) return <div className={`${cls} opacity-60`} aria-disabled="true">{body}</div>;
+  return <Link href={href} className={cls}>{body}</Link>;
+}
+
+export default async function Home() {
+  if (!(await chosenLang())) redirect("/language");
+  const { t } = await locale();
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <section className="space-y-3">
+      <div className="pb-2">
+        <h1 className="text-2xl font-bold">{t.home.hello}</h1>
+        <p className="text-ink-2">{t.app.tagline}</p>
+      </div>
+      <Tile href="/map" icon="map" title={t.home.findOnMap} hint={t.home.findOnMapHint} tone="palm" />
+      <Tile href="/map?kind=shop" icon="shop" title={t.home.familyShops} hint={t.home.familyShopsHint} />
+      <Tile href="/chat" icon="chat" title={t.home.talk} hint={t.home.talkHint} />
+      <Tile icon="guide" title={t.home.requestGuide} hint={t.home.requestGuideHint} soon={t.home.comingSoon} />
+      <Link href="/sos" className="flex min-h-14 items-center gap-3 rounded-2xl border border-danger/40 px-4 font-semibold text-danger">
+        <Icon name="sos" />
+        {t.home.sos}
+      </Link>
+      <div className="card mt-4 p-4">
+        <p className="text-ink">{t.home.becomeProvider}</p>
+        <Link href="/signup?as=local" className="btn-accent mt-3 w-full">
+          {t.home.becomeProviderCta}
+        </Link>
+      </div>
+    </section>
   );
 }
