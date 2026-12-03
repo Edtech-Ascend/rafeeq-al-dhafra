@@ -6,7 +6,11 @@ import { SignInPrompt } from "@/components/SignInPrompt";
 import { fmt } from "@/lib/i18n";
 import { langInfo } from "@/lib/i18n/languages";
 import { currentUser } from "@/lib/server/auth";
-import { placesOwnedBy, productsOf } from "@/lib/server/data";
+import { placesOwnedBy, productsOf, publicUser } from "@/lib/server/data";
+import { userStats } from "@/lib/server/reviews";
+import { Avatar } from "@/components/Avatar";
+import { ProfileForm } from "@/components/ProfileForm";
+import { RatingBadge } from "@/components/Stars";
 import { locale } from "@/lib/server/locale";
 
 export const metadata = { title: "My account" };
@@ -24,17 +28,27 @@ export default async function Me() {
     );
   }
   const places = placesOwnedBy(user.id);
+  const profile = publicUser(user.id);
   const seller = user.roles.some((r) => SELLER_ROLES.includes(r));
   return (
     <section className="space-y-5">
       <div className="card p-4">
-        <h1 className="text-2xl font-bold" dir="auto">{user.name}</h1>
-        <p className="text-ink-2" dir="ltr">{user.phone}</p>
+        <div className="flex items-center gap-3">
+          <Avatar name={user.name} photo={profile?.photo} id={user.id} size={56} />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold" dir="auto">{user.name}</h1>
+            <p className="text-ink-2" dir="ltr">{user.phone}</p>
+          </div>
+        </div>
+        <div className="mt-2"><RatingBadge stats={userStats(user.id)} newLabel={t.rating.new} topLabel={t.rating.top} /></div>
+        <Link href={`/u/${user.id}`} className="mt-2 inline-block text-sm font-semibold text-palm underline">{t.profile.title}</Link>
         <h2 className="mt-3 text-sm font-semibold">{t.me.roles}</h2>
         <ul className="mt-1 flex flex-wrap gap-2">{user.roles.map((r) => <li key={r} className="chip text-sm">{t.roles[r]}</li>)}</ul>
         {!user.approved && <p className="mt-3 rounded-xl bg-dune/15 px-3 py-2 text-sm font-semibold text-dune">{t.me.pending}</p>}
         <Link href="/language" className="btn-quiet mt-4 w-full"><Icon name="globe" size={18} /> {t.me.language}: {langInfo(lang).name}</Link>
       </div>
+
+      {profile && <ProfileForm t={t} bio={profile.bio} photo={profile.photo} name={user.name} id={user.id} />}
 
       {(seller || places.length > 0) && (
         <div className="space-y-3">

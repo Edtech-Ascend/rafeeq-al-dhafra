@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
   // language cookie and live data, so Cache Components brings no benefit here.
   cacheComponents: false,
   output: "standalone",
-  serverExternalPackages: ["better-sqlite3"],
+  serverExternalPackages: ["better-sqlite3", "sharp"],
+  // Profile photos are sent through a server action; they are shrunk on the server.
+  experimental: { serverActions: { bodySizeLimit: "9mb" } },
   turbopack: {
     rules: {
       "*.css": {
