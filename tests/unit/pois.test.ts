@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import fixture from "../fixtures/overpass-sample.json";
+import { categorize, overpassQuery, parseOverpass, poiName } from "@/lib/pois";
+
+describe("pois from OpenStreetMap", () => {
+  it("sorts OSM tags into the categories visitors need", () => {
+    expect(categorize({ amenity: "place_of_worship", religion: "muslim" })).toBe("mosque");
+    expect(categorize({ amenity: "place_of_worship", religion: "christian" })).toBeNull();
+    expect(categorize({ amenity: "bank", atm: "yes" })).toBe("atm");
+    expect(categorize({ amenity: "bank" })).toBeNull();
+    expect(categorize({ amenity: "cafe" })).toBe("food");
+    expect(categorize({ historic: "fort" })).toBe("heritage");
+    expect(categorize({ shop: "supermarket" })).toBe("shop");
+  });
+
+  it("reads nodes and ways (by their centre) and skips the rest", () => {
+    const pois = parseOverpass(fixture as Parameters<typeof parseOverpass>[0]);
+    expect(pois.map((p) => p.cat)).toEqual(["mosque", "atm", "fuel", "toilets"]);
+    expect(pois[2]).toMatchObject({ id: "w1003", lat: 23.141, lng: 53.788 });
+  });
+
+  it("shows the name in the visitor's language", () => {
+    const p = { name: "Test Mosque", nameAr: "مسجد الاختبار", nameEn: "" };
+    expect(poiName(p, "ar")).toBe("مسجد الاختبار");
+    expect(poiName(p, "ru")).toBe("Test Mosque");
+  });
+
+  it("asks only for the Al Dhafra area", () => {
+    expect(overpassQuery()).toContain("(22.6,51.5,24.3,54.4)");
+  });
+});

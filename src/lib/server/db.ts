@@ -6,6 +6,16 @@ import { seedDemo } from "./seed";
 import { seedReal } from "./seed-real";
 
 const SCHEMA = `
+CREATE TABLE IF NOT EXISTS pois (
+  id TEXT PRIMARY KEY,
+  cat TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT '',
+  name_ar TEXT NOT NULL DEFAULT '',
+  name_en TEXT NOT NULL DEFAULT '',
+  lat REAL NOT NULL,
+  lng REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,

@@ -1,0 +1,11 @@
+{
+  "_note": "Small Overpass-shaped answer for automated tests only. The app downloads the real list from OpenStreetMap.",
+  "elements": [
+    { "type": "node", "id": 1001, "lat": 23.1380, "lon": 53.7800, "tags": { "amenity": "place_of_worship", "religion": "muslim", "name": "Test Mosque", "name:ar": "مسجد الاختبار" } },
+    { "type": "node", "id": 1002, "lat": 23.1395, "lon": 53.7850, "tags": { "amenity": "atm", "name": "Test ATM" } },
+    { "type": "way", "id": 1003, "center": { "lat": 23.1410, "lon": 53.7880 }, "tags": { "amenity": "fuel", "name": "Test Fuel" } },
+    { "type": "node", "id": 1004, "lat": 23.1370, "lon": 53.7820, "tags": { "amenity": "toilets" } },
+    { "type": "node", "id": 1005, "lat": 23.1400, "lon": 53.7900, "tags": { "amenity": "place_of_worship", "religion": "christian", "name": "Not a mosque" } },
+    { "type": "node", "id": 1006, "lat": 23.1400, "lon": 53.7900, "tags": { "amenity": "bench" } }
+  ]
+}
