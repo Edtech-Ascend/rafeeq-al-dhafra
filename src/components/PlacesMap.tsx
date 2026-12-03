@@ -1,6 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import { addBaseMap } from "@/lib/basemap";
 import { useEffect, useRef } from "react";
 
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string };
@@ -16,10 +17,7 @@ export function PlacesMap({ places, center, openLabel }: { places: MapPlace[]; c
       const L = await import("leaflet");
       if (cancelled || !el.current) return;
       map = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(center, 11);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
+      addBaseMap(L, map).catch(() => {});
       const bounds: [number, number][] = [];
       for (const p of places) {
         const icon = L.divIcon({

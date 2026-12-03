@@ -1,6 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import { addBaseMap } from "@/lib/basemap";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { resolveMapsLink } from "@/app/actions";
 import { inUae, isShortMapsLink, parseLocation, type LatLng } from "@/lib/geo";
@@ -33,10 +34,7 @@ export function LocationPicker({ t, value, onChange, name = true }: { t: Message
       const L = await import("leaflet");
       if (cancelled || !el.current || mapRef.current) return;
       const map = L.map(el.current).setView(MAP_CENTER, 10);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
+      addBaseMap(L, map).catch(() => {});
       map.on("click", (e: import("leaflet").LeafletMouseEvent) => onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng }));
       mapRef.current = map;
     })();
