@@ -20,8 +20,15 @@ export type Product = { id: number; place_id: number; name: string; price_aed: n
 
 const PLACE_COLS = "id, owner_id, kind, name, story, story_lang, lat, lng, hours, icon, is_sample";
 
+/** Places visitors can see: no owner, or an owner approved by the team. */
 export function listPlaces(): Place[] {
-  return db().prepare(`SELECT ${PLACE_COLS} FROM places ORDER BY id`).all() as Place[];
+  return db()
+    .prepare(
+      `SELECT ${PLACE_COLS.split(", ").map((c) => `p.${c}`).join(", ")} FROM places p
+       LEFT JOIN users u ON u.id = p.owner_id
+       WHERE p.owner_id IS NULL OR u.approved = 1 ORDER BY p.id`,
+    )
+    .all() as Place[];
 }
 
 export function getPlace(id: number): Place | null {
