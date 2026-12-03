@@ -30,7 +30,7 @@ The app never handles money: every price says "pay cash to the provider". This k
 - Emergency numbers screen in every language.
 - Installable (PWA) with offline copies of visited screens.
 
-Only real data is shown. Each family picks its own spot by tapping the map, using their phone's location, or pasting a Google Maps link.
+Real places are checked and each shows its source. Demo shops and people for the hackathon are marked "Sample" on every screen. Each family picks its own spot by tapping the map, using their phone's location, or pasting a Google Maps link.
 
 ## Proof
 
@@ -47,7 +47,7 @@ npm run dev            # http://localhost:3000
 
 The database is a single SQLite file (`data/rafeeq.db`). On first start it gets only real, checked public places (each with its source). Families, shops and guides add themselves in the app and pick their spot on the map.
 
-Invented test data is loaded only for automated tests (`SEED=demo`), never in production. Test accounts (PIN `1234`):
+Demo shops and people (marked "Sample") are loaded by default for the hackathon demo; use `SEED=real` for a real launch. Demo accounts (PIN `1234` locally; in production set `SEED_PIN` in the hosting panel):
 
 | Who | Mobile |
 |---|---|
@@ -65,8 +65,8 @@ Invented test data is loaded only for automated tests (`SEED=demo`), never in pr
 | `ANTHROPIC_API_KEY` | Optional (paid) | Better AI translation, used only when `LIBRETRANSLATE_URL` is not set. Server-side only: set it in the hosting panel, never in the code. |
 | `AI_MODEL` | No | AI translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
-| `SEED` | No | `demo` adds invented test data (tests only); `off` adds nothing. |
-| `SEED_PIN` | Tests only | PIN for the test accounts. |
+| `SEED` | No | Default `demo`: real places plus demo shops and people marked "Sample". `real`: real places only. `off`: nothing. |
+| `SEED_PIN` | For the demo | PIN for the demo accounts. Set it in the hosting panel. |
 | `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |
 | `TRANSLATOR=mock` | Tests only | Fake translator that prefixes `[lang]`, used in CI. |
 

@@ -103,9 +103,11 @@ function open(): Database.Database {
   db.exec(SCHEMA);
   const { n } = db.prepare("SELECT COUNT(*) AS n FROM places").get() as { n: number };
   if (n === 0) {
-    // Real, checked places always; invented test data only when SEED=demo (automated tests).
-    if (process.env.SEED === "demo") seedDemo(db);
-    if (process.env.SEED !== "off") seedReal(db);
+    // Default: real, checked places plus demo shops and people (marked "Sample") for the hackathon demo.
+    // SEED=real loads only the real places (for a real launch); SEED=off loads nothing.
+    const seed = process.env.SEED ?? "demo";
+    if (seed === "demo") seedDemo(db);
+    if (seed !== "off") seedReal(db);
   }
   return db;
 }

@@ -2,7 +2,8 @@ import type Database from "better-sqlite3";
 import { randomBytes } from "node:crypto";
 import { hashPin } from "./pin";
 
-// Invented test data for automated tests only (SEED=demo). Never loaded in production.
+// Invented demo data for the hackathon demo and tests. Every row is marked is_sample and shown as "Sample".
+// For a real launch use SEED=real.
 // Test accounts use SEED_PIN; outside production it defaults to 1234.
 function seedPin(): string {
   if (process.env.SEED_PIN) return process.env.SEED_PIN;
@@ -54,8 +55,6 @@ const PLACES: SamplePlace[] = [
   { kind: "shop", owner: "0500000014", name: "Hamad's Camel Milk", icon: "🐪", lat: 23.0754, lng: 53.8251, hours: "6 AM – 11 AM",
     story: "أربّي الإبل في ليوا. الحليب يُحلب صباح كل يوم، ونستقبل الزوار لرؤية الإبل.",
     products: [["Fresh camel milk 1 L", 18, "🥛"], ["Camel milk chocolate", 25, "🍫"]] },
-  { kind: "heritage", name: "Moreeb Dune", icon: "⛰️", lat: 22.9805, lng: 54.0617, hours: "Open all day",
-    story: "من أعلى الكثبان الرملية في العالم، ويقام عنده سباق تحدّي الكثبان كل عام." },
   { kind: "heritage", name: "Mezaira'a Old Fort area", icon: "🏰", lat: 23.1431, lng: 53.7728, hours: "8 AM – 6 PM",
     story: "حصون ليوا القديمة كانت تحمي الواحات وآبار الماء. اسأل كبار السن عن قصص الحصن." },
   { kind: "market", name: "Liwa Date Festival grounds", icon: "🎪", lat: 23.1361, lng: 53.7785, hours: "July, during the festival",
