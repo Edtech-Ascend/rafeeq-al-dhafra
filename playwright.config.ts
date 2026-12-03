@@ -34,6 +34,7 @@ export default defineConfig({
       SEED: "demo",
       TRANSLATOR: "mock",
       SEED_PIN: "1234",
+      ADMIN_PHONES: "0500000002",
       POIS_FIXTURE: path.resolve("tests/fixtures/overpass-sample.json"),
       INSECURE_COOKIES: "1",
       NEXT_TELEMETRY_DISABLED: "1",

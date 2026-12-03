@@ -47,7 +47,7 @@ test("visitor orders, family accepts, translated chat", async ({ browser }, info
   // Family reads it in Arabic (mock translation marks the target language) and replies.
   await family.goto(new URL(chatUrl).pathname);
   await expect(family.getByTestId("message").last()).toContainText("[ar] Здравствуйте");
-  await family.getByTestId("message").last().getByRole("button").click();
+  await family.getByTestId("message").last().locator("button[aria-expanded]").click();
   await expect(family.getByTestId("original")).toContainText("Здравствуйте");
   await family.locator("#msg").fill("أهلًا! سنصل بعد السادسة مساءً");
   await family.locator("#msg").press("Enter");
