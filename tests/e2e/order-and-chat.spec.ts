@@ -18,9 +18,9 @@ test("visitor orders, family accepts, translated chat", async ({ browser }, info
   await expect(visitor.getByText(/^\[ru\] /).first()).toBeVisible(); // story translated for the visitor
   await visitor.getByRole("button", { name: /Khalas/ }).click();
   await visitor.getByRole("button", { name: /Khalas/ }).last().click(); // second "+" for the same product
-  await expect(visitor.getByText("AED 70").first()).toBeVisible();
+  await expect(visitor.getByText("70 AED").first()).toBeVisible();
   await visitor.locator("#note").fill("Camp near Moreeb dune, after 6 PM");
-  await visitor.getByRole("button", { name: "Send order" }).click();
+  await visitor.getByRole("button", { name: "Отправить заказ" }).click();
   await expect(visitor.getByRole("status")).toBeVisible();
 
   // Family: Arabic, Mohamed's shop account, accepts the order.
@@ -35,8 +35,8 @@ test("visitor orders, family accepts, translated chat", async ({ browser }, info
 
   // Visitor sees the accepted order (live update) and opens the chat.
   await visitor.goto("/bookings");
-  await expect(visitor.getByTestId("order").first()).toContainText("Accepted");
-  await visitor.getByTestId("order").first().getByRole("button", { name: "Chat" }).click();
+  await expect(visitor.getByTestId("order").first()).toContainText("Принят");
+  await visitor.getByTestId("order").first().getByRole("button", { name: "Чат" }).click();
   await expect(visitor).toHaveURL(/\/chat\/\d+/);
   const chatUrl = visitor.url();
 

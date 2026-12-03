@@ -29,3 +29,22 @@ describe("i18n", () => {
     expect(fmt("{a} {b}", { a: 1 })).toBe("1 {b}");
   });
 });
+
+describe("translated UI", () => {
+  it("every language has its own welcome screen and tab names", () => {
+    for (const l of LANGUAGES.filter((x) => x.code !== "en")) {
+      const m = getMessages(l.code);
+      expect(m.welcome.title, l.code).not.toBe(en.welcome.title);
+      expect(m.place.sendOrder, l.code).not.toBe(en.place.sendOrder);
+      expect(m.sos.title, l.code).not.toBe(en.sos.title);
+    }
+  });
+  it("keeps placeholders in every translation", () => {
+    for (const l of LANGUAGES) {
+      const m = getMessages(l.code);
+      expect(m.app.aed, l.code).toContain("{amount}");
+      expect(m.app.prepareCash, l.code).toContain("{amount}");
+      expect(m.chat.translated, l.code).toContain("{lang}");
+    }
+  });
+});
