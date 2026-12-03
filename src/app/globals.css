@@ -120,7 +120,8 @@ html.large-text {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
   font-size: 20px;
 }
-.place-pin::first-line {
+.place-pin > span {
+  transform: rotate(45deg);
   line-height: 1;
 }
 .leaflet-container .place-pop-link {

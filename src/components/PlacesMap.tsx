@@ -24,7 +24,7 @@ export function PlacesMap({ places, center, openLabel }: { places: MapPlace[]; c
       for (const p of places) {
         const icon = L.divIcon({
           className: "",
-          html: `<span class="place-pin" aria-hidden="true">${p.icon}</span>`,
+          html: `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`,
           iconSize: [40, 40],
           iconAnchor: [20, 38],
         });
