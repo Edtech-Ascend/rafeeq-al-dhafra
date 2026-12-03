@@ -1,32 +1,31 @@
+import { EmergencyPicker } from "@/components/EmergencyPicker";
 import { Icon } from "@/components/Icon";
+import { getMessages } from "@/lib/i18n";
+import { QUICK_NUMBERS } from "@/lib/emergency";
 import { locale } from "@/lib/server/locale";
 
 export const metadata = { title: "Emergency" };
 
 export default async function Sos() {
-  const { t } = await locale();
-  const numbers = [
-    { n: "999", label: t.sos.police },
-    { n: "998", label: t.sos.ambulance },
-    { n: "997", label: t.sos.fire },
-    { n: "901", label: t.sos.nonEmergency },
-  ];
+  const { lang, t } = await locale();
   return (
-    <section>
-      <h1 className="text-2xl font-bold">{t.sos.title}</h1>
-      <p className="mt-1 text-ink-2">{t.sos.hint}</p>
-      <ul className="mt-4 space-y-3">
-        {numbers.map((x) => (
-          <li key={x.n}>
-            <a href={`tel:${x.n}`} className="card flex min-h-16 items-center justify-between px-4">
-              <span className="text-lg font-semibold">{x.label}</span>
-              <span className="inline-flex items-center gap-2 text-2xl font-bold text-danger" dir="ltr">
-                <Icon name="phone" /> {x.n}
-              </span>
-            </a>
-          </li>
+    <section className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold text-danger">{t.sos.title}</h1>
+        <p className="mt-1 text-ink-2">{t.sos.hint}</p>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {QUICK_NUMBERS.map((x) => (
+          <a key={x.n} href={`tel:${x.n}`} className="card flex min-h-20 flex-col items-center justify-center gap-1 p-2 text-center">
+            <span className="inline-flex items-center gap-1 text-2xl font-bold text-danger" dir="ltr"><Icon name="phone" size={18} /> {x.n}</span>
+            <span className="text-xs font-semibold">{t.sos[x.key]}</span>
+          </a>
         ))}
-      </ul>
+      </div>
+      <EmergencyPicker t={t.sos} ar={getMessages("ar").sos} en={getMessages("en").sos} lang={lang} />
+      <p className="text-xs text-ink-2">
+        <a href="https://u.ae/en/information-and-services/justice-safety-and-the-law/handling-emergencies" target="_blank" rel="noopener noreferrer" className="underline">{t.sos.source}</a>
+      </p>
     </section>
   );
 }
