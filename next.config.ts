@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Classic dynamic rendering: almost every screen depends on the visitor's
+  // language cookie and live data, so Cache Components brings no benefit here.
+  cacheComponents: false,
+  output: "standalone",
+  serverExternalPackages: ["better-sqlite3"],
   turbopack: {
     rules: {
       "*.css": {
