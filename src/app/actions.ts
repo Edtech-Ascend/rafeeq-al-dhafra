@@ -13,6 +13,8 @@ import { bus, HELP_CHANNEL, userChannel } from "@/lib/server/bus";
 import * as data from "@/lib/server/data";
 import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
+import * as reviews from "@/lib/server/reviews";
+import { savePhoto } from "@/lib/server/photos";
 import { locale } from "@/lib/server/locale";
 import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
 
@@ -246,4 +248,33 @@ export async function moveHelpRequest(formData: FormData) {
     bus.emit(HELP_CHANNEL, { type: "help" });
   }
   revalidatePath("/help");
+}
+
+// ---------- ratings ----------
+export async function rate(input: { source: "order" | "help"; id: number; stars: number; text: string }) {
+  const user = await currentUser();
+  if (!user) return false;
+  const { lang } = await locale();
+  const source = input.source === "help" ? "help" : "order";
+  const ok = reviews.addReview(user.id, source, Number(input.id), Math.round(Number(input.stars)), String(input.text ?? "").trim(), lang);
+  // Lists elsewhere pick up the new rating on their next load; this screen keeps showing the thank-you.
+  if (ok) revalidatePath("/map");
+  return ok;
+}
+
+// ---------- profile ----------
+export async function saveProfile(_: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser("/me");
+  const { t } = await locale();
+  const bio = String(formData.get("bio") ?? "").trim().slice(0, 400);
+  const file = formData.get("photo");
+  let photo: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    photo = await savePhoto(file);
+    if (!photo) return { error: t.profile.photoBad };
+  }
+  data.updateProfile(user.id, bio, photo);
+  revalidatePath("/me");
+  revalidatePath(`/u/${user.id}`);
+  return { fields: { saved: "1" } };
 }

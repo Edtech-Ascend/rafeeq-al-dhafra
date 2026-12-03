@@ -20,7 +20,7 @@ test("every main screen opens without errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await chooseLanguage(page, "English");
-  for (const path of ["/", "/map", "/map?kind=shop", "/places/1", "/chat", "/bookings", "/me", "/sos", "/help", "/help?kind=guide", "/signup", "/signin", "/language"]) {
+  for (const path of ["/", "/map", "/map?kind=shop", "/places/1", "/chat", "/bookings", "/me", "/sos", "/u/2", "/help", "/help?kind=guide", "/signup", "/signin", "/language"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBeLessThan(400);
     await expect(page.locator("main")).toBeVisible();
@@ -37,6 +37,19 @@ test("map shows sample places with pins and a list", async ({ page }) => {
   await expect(page.locator(".maplibregl-canvas, .leaflet-tile-pane img").first()).toBeAttached();
   await expect(page.getByText(/OpenStreetMap/).first()).toBeAttached();
   await expect(page.getByRole("link", { name: /Mohamed's Family Dates/ })).toBeVisible();
+  // Best rated first, with a Top rated badge earned from real reviews.
+  const first = page.getByRole("main").getByRole("listitem").first();
+  await expect(first).toContainText("Mohamed's Family Dates");
+  await expect(first).toContainText("Top rated");
+});
+
+test("place page shows rating, reviews and the owner's profile", async ({ page }) => {
+  await chooseLanguage(page, "English");
+  await page.goto("/places/1");
+  await expect(page.getByTestId("rating").first()).toContainText("4.8");
+  await expect(page.getByTestId("reviews")).toContainText("Sarah");
+  await page.getByRole("link", { name: "Mohamed", exact: true }).click();
+  await expect(page.getByTestId("profile")).toContainText("Top rated");
 });
 
 test("map shows services from OpenStreetMap and offers Open with", async ({ page, context }) => {

@@ -34,6 +34,18 @@ test("visitor asks for help, a local guide accepts and they chat", async ({ brow
   await mine.getByRole("link", { name: "Open chat" }).click();
   await expect(visitor).toHaveURL(/\/chat\/\d+/);
 
+  // After the trip the guide marks it done and the visitor rates them.
+  await guide.goto("/help");
+  const job = guide.getByTestId("help-request").filter({ hasText: "Moreeb" }).first();
+  await job.getByRole("button", { name: "تم" }).click();
+  await expect(job).toHaveCount(0); // gone from the guide's list once done
+  await visitor.goto("/help");
+  const rateBox = visitor.getByTestId("rate-form").first();
+  await rateBox.getByRole("radio", { name: "Amazing!" }).click();
+  await rateBox.locator("textarea").fill("Great guide, very kind");
+  await rateBox.getByRole("button", { name: "Send rating" }).click();
+  await expect(visitor.getByText(/Thank you!/).first()).toBeVisible();
+
   await visitorCtx.close();
   await guideCtx.close();
 });

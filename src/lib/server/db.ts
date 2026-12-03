@@ -28,6 +28,21 @@ CREATE TABLE IF NOT EXISTS help_requests (
   chat_id INTEGER REFERENCES chats(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY,
+  author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  target_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  place_id INTEGER REFERENCES places(id) ON DELETE SET NULL,
+  source TEXT NOT NULL,
+  source_id INTEGER NOT NULL,
+  stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  text TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'en',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (author_id, source, source_id)
+);
+CREATE INDEX IF NOT EXISTS reviews_target ON reviews(target_id);
+CREATE INDEX IF NOT EXISTS reviews_place ON reviews(place_id);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
@@ -117,6 +132,19 @@ CREATE TABLE IF NOT EXISTS translations (
 );
 `;
 
+/** Add columns that newer versions need to an older database file. */
+function migrate(db: Database.Database) {
+  const has = (table: string, col: string) =>
+    (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === col);
+  const add: [string, string, string][] = [
+    ["users", "photo", "TEXT NOT NULL DEFAULT ''"],
+    ["users", "bio", "TEXT NOT NULL DEFAULT ''"],
+    ["users", "phone_verified", "INTEGER NOT NULL DEFAULT 0"],
+    ["users", "id_verified", "TEXT NOT NULL DEFAULT ''"], // '' or how: 'uaepass'
+  ];
+  for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+}
+
 function open(): Database.Database {
   const file = process.env.DB_PATH ?? path.join(process.cwd(), "data", "rafeeq.db");
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -124,6 +152,7 @@ function open(): Database.Database {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA);
+  migrate(db);
   const { n } = db.prepare("SELECT COUNT(*) AS n FROM places").get() as { n: number };
   if (n === 0) {
     // Default: real, checked places plus demo shops and people (marked "Sample") for the hackathon demo.

@@ -2,14 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { startChat, toggleFollow } from "@/app/actions";
 import { DirectionsButton } from "@/components/DirectionsSheet";
+import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
+import { RatingBadge, StarsLine } from "@/components/Stars";
 import { OrderForm } from "@/components/OrderForm";
 import type { Messages } from "@/lib/i18n";
-import { langInfo } from "@/lib/i18n/languages";
+import { isLang, langInfo } from "@/lib/i18n/languages";
 import { currentUser } from "@/lib/server/auth";
 import { getPlace, isFollowing, productsOf } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
 import { translate } from "@/lib/server/translate";
+import { placeStats, reviewsOfPlace } from "@/lib/server/reviews";
+import { reviewSummary } from "@/lib/server/summary";
 
 export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
   const id = Number((await params).id);
@@ -20,6 +24,12 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
   const story = place.story ? await translate(place.story, place.story_lang, lang) : null;
   const isOwner = user?.id === place.owner_id;
   const following = user ? isFollowing(user.id, place.id) : false;
+  const stats = placeStats(place.id);
+  const reviews = reviewsOfPlace(place.id);
+  const [summary, shown] = await Promise.all([
+    reviewSummary(reviews, lang),
+    Promise.all(reviews.slice(0, 10).map(async (r) => ({ ...r, view: r.text && isLang(r.lang) ? await translate(r.text, r.lang, lang) : null }))),
+  ]);
 
   return (
     <article className="space-y-5">
@@ -34,6 +44,13 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             {t.kinds[place.kind as keyof Messages["kinds"]] ?? place.kind}
             {place.hours && <> · <span dir="auto">{place.hours}</span></>}
           </p>
+          {place.owner_id && <div className="mt-1"><RatingBadge stats={stats} newLabel={t.rating.new} topLabel={t.rating.top} size="lg" /></div>}
+          {place.owner_name && place.owner_id && (
+            <Link href={`/u/${place.owner_id}`} className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-palm underline">
+              <Avatar name={place.owner_name} photo={place.owner_photo} id={place.owner_id} size={24} /> {place.owner_name}
+              {place.owner_verified && <span title={t.rating.verifiedId}>✓</span>}
+            </Link>
+          )}
         </div>
       </header>
 
@@ -90,6 +107,32 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
           <OrderForm t={t} placeId={place.id} products={products} signedIn={!!user} />
         )}
       </section>
+      {place.owner_id && (
+        <section data-testid="reviews">
+          <h2 className="mb-2 text-lg font-bold">{t.rating.reviews}</h2>
+          {summary && (
+            <div className="card mb-2 border-dune/40 p-4">
+              <p className="text-sm font-semibold text-ink-2">✨ {t.rating.summary}</p>
+              <p dir="auto">{summary}</p>
+            </div>
+          )}
+          {shown.length === 0 ? (
+            <p className="card p-4 text-ink-2">{t.rating.noReviews}</p>
+          ) : (
+            <ul className="space-y-2">
+              {shown.map((r) => (
+                <li key={r.id} className="card p-3">
+                  <p className="flex items-center gap-2 text-sm">
+                    <Avatar name={r.author_name} photo={r.author_photo} id={r.author_id} size={28} />
+                    <span className="font-semibold">{r.author_name}</span> <StarsLine stars={r.stars} />
+                  </p>
+                  {r.view && <p className="mt-1" dir="auto">{r.view.text}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
       {place.is_sample === 1 && <p className="pt-2 text-center text-xs text-ink-2">ⓘ {t.app.sampleNote}</p>}
     </article>
   );

@@ -34,6 +34,24 @@ export const SAMPLE_PEOPLE: [string, string, string[], string][] = [
   ["Aisha", "0500000015", ["kitchen"], "ar"],
   ["Anna", "0500000021", ["visitor"], "ru"],
   ["Ravi", "0500000022", ["visitor"], "hi"],
+  ["Sarah", "0500000023", ["visitor"], "en"],
+  ["Li Wei", "0500000024", ["visitor"], "zh"],
+  ["Omar", "0500000025", ["visitor"], "ar"],
+];
+
+// Finished demo orders with reviews, so ratings and ranking can be shown: [place name, visitor phone, stars, text, lang]
+const SAMPLE_REVIEWS: [string, string, number, string, string][] = [
+  ["Mohamed's Family Dates", "0500000023", 5, "The freshest dates I have ever tasted. Mohamed even showed us the palm farm!", "en"],
+  ["Mohamed's Family Dates", "0500000024", 5, "椰枣非常新鲜，包装也很漂亮。", "zh"],
+  ["Mohamed's Family Dates", "0500000025", 5, "تمر ممتاز وتعامل راقٍ، والدبس طعمه مثل بيت جدتي.", "ar"],
+  ["Mohamed's Family Dates", "0500000001", 4, "طلبت صندوق التمر باللوز، وصل في الموعد.", "ar"],
+  ["Aisha's Home Kitchen", "0500000023", 5, "Best machboos in Liwa. Delivered hot to our desert camp.", "en"],
+  ["Aisha's Home Kitchen", "0500000025", 5, "اللقيمات طازجة ولذيذة جدًا.", "ar"],
+  ["Aisha's Home Kitchen", "0500000024", 4, "很好吃，分量很足。", "zh"],
+  ["Sadu Weaving Stall", "0500000023", 5, "Beautiful handmade cushion. Mariam explained every pattern.", "en"],
+  ["Sadu Weaving Stall", "0500000001", 4, "شغل يدوي جميل.", "ar"],
+  ["Umm Khalid Home Products", "0500000024", 4, "香味很好闻。", "zh"],
+  ["Hamad's Camel Milk", "0500000025", 3, "الحليب طيب لكن انتظرنا طويلًا.", "ar"],
 ];
 
 const PLACES: SamplePlace[] = [
@@ -99,6 +117,16 @@ export function seedDemo(db: Database.Database) {
       const owner = p.owner ? (ids.get(p.owner) ?? null) : null;
       const r = addPlace.run(owner, p.kind, p.name, p.story, p.lat, p.lng, p.hours, p.icon);
       for (const [n, price, icon] of p.products ?? []) addProduct.run(r.lastInsertRowid, n, price, icon);
+    }
+    const addOrder = db.prepare("INSERT INTO orders (place_id, visitor_id, status, total_aed) VALUES (?, ?, 'done', ?)");
+    const addReview = db.prepare(
+      "INSERT INTO reviews (author_id, target_id, place_id, source, source_id, stars, text, lang) VALUES (?, ?, ?, 'order', ?, ?, ?, ?)",
+    );
+    for (const [placeName, phone, stars, text, lang] of SAMPLE_REVIEWS) {
+      const place = db.prepare("SELECT id, owner_id FROM places WHERE name = ?").get(placeName) as { id: number; owner_id: number };
+      const visitor = ids.get(phone)!;
+      const order = addOrder.run(place.id, visitor, 50);
+      addReview.run(visitor, place.owner_id, place.id, order.lastInsertRowid, stars, text, lang);
     }
   })();
 }

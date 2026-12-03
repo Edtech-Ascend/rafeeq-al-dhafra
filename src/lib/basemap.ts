@@ -24,12 +24,14 @@ function hasWebGL() {
 }
 
 export async function addBaseMap(L: typeof Leaflet, map: Leaflet.Map) {
+  const alive = () => !!map.getPane("mapPane")?.isConnected; // the map may be removed while we load
   if (hasWebGL()) {
     try {
       await import("maplibre-gl/dist/maplibre-gl.css");
       const maplibre = await import("maplibre-gl");
       maplibre.setWorkerUrl("/vendor/maplibre-gl-worker.mjs"); // copied there by scripts/copy-map-worker.mjs
       const { maplibreGL } = await import("@maplibre/maplibre-gl-leaflet");
+      if (!alive()) return;
       maplibreGL({ style: MAP_STYLE }).addTo(map);
       map.attributionControl?.addAttribution(ATTRIBUTION);
       return;
@@ -37,6 +39,7 @@ export async function addBaseMap(L: typeof Leaflet, map: Leaflet.Map) {
       console.warn("vector map failed, using raster tiles", err);
     }
   }
+  if (!alive()) return;
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

@@ -17,6 +17,7 @@ export type Place = {
   source: string;
   is_sample: number;
 };
+export type PlaceDetail = Place & { owner_name: string | null; owner_photo: string; owner_verified: boolean };
 export type Product = { id: number; place_id: number; name: string; price_aed: number; icon: string };
 
 const PLACE_COLS = "id, owner_id, kind, name, story, story_lang, lat, lng, hours, icon, source, is_sample";
@@ -32,8 +33,17 @@ export function listPlaces(): Place[] {
     .all() as Place[];
 }
 
-export function getPlace(id: number): Place | null {
-  return (db().prepare(`SELECT ${PLACE_COLS} FROM places WHERE id = ?`).get(id) as Place) ?? null;
+export function getPlace(id: number): PlaceDetail | null {
+  const row = db()
+    .prepare(
+      `SELECT ${PLACE_COLS.split(", ").map((c) => `p.${c}`).join(", ")}, u.name AS owner_name, COALESCE(u.photo, '') AS owner_photo,
+              COALESCE(u.id_verified, '') AS idv
+       FROM places p LEFT JOIN users u ON u.id = p.owner_id WHERE p.id = ?`,
+    )
+    .get(id) as (Place & { owner_name: string | null; owner_photo: string; idv: string }) | undefined;
+  if (!row) return null;
+  const { idv, ...rest } = row;
+  return { ...rest, owner_verified: idv !== "" };
 }
 
 export function placesOwnedBy(userId: number): Place[] {
@@ -204,4 +214,19 @@ export function messagesOf(chatId: number, afterId = 0): MessageRow[] {
 export function addMessage(chatId: number, senderId: number, text: string, lang: Lang): MessageRow {
   const r = db().prepare("INSERT INTO messages (chat_id, sender_id, text, lang) VALUES (?, ?, ?, ?)").run(chatId, senderId, text, lang);
   return db().prepare("SELECT id, chat_id, sender_id, text, lang, created_at FROM messages WHERE id = ?").get(r.lastInsertRowid) as MessageRow;
+}
+
+export type PublicUser = { id: number; name: string; roles: string[]; photo: string; bio: string; lang: string; phone_verified: boolean; id_verified: string; is_sample: boolean; created_at: string };
+
+export function publicUser(id: number): PublicUser | null {
+  const r = db()
+    .prepare("SELECT id, name, roles, photo, bio, lang, phone_verified, id_verified, is_sample, created_at FROM users WHERE id = ?")
+    .get(id) as { id: number; name: string; roles: string; photo: string; bio: string; lang: string; phone_verified: number; id_verified: string; is_sample: number; created_at: string } | undefined;
+  if (!r) return null;
+  return { ...r, roles: JSON.parse(r.roles), phone_verified: r.phone_verified === 1, is_sample: r.is_sample === 1 };
+}
+
+export function updateProfile(userId: number, bio: string, photo: string | null) {
+  if (photo) db().prepare("UPDATE users SET bio = ?, photo = ? WHERE id = ?").run(bio, photo, userId);
+  else db().prepare("UPDATE users SET bio = ? WHERE id = ?").run(bio, userId);
 }
