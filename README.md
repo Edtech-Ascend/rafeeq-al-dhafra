@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rafeeq Al Dhafra · رفيق الظفرة
 
-## Getting Started
+A phone-first web app that connects **visitors** to Al Dhafra with the **local people** who can host them: family producers, home kitchens, craftswomen, young guides and experience hosts. Every chat is translated live, payment is cash directly to the local person, and every family stall gets a QR code so visitors can order again after they go home.
 
-First, run the development server:
+Built for the **Tatweer Hackathon, Edition 2 (Al Dhafra), Track 2: Community — "From visitors to opportunity"**. Team leader: Mohamed Hassan Abdelgadir. Team member: Hossam Ibrahim Saber Aly.
+
+## The problem
+
+Hundreds of thousands of people visit Al Dhafra every year, most of them for Liwa Festival. Many do not speak Arabic, and most cannot find the families and young people who could host them or sell to them. Visitors buy from whatever stall they pass, and when the festival ends the connection ends too.
+
+## Who gains, and what they gain
+
+| Who | What they gain |
+|---|---|
+| Family producers, home kitchens, craftswomen | A shop page, a printable QR for their stall, orders from visitors they could not talk to before, and repeat orders after the festival. |
+| Young people of Al Dhafra | Paid work as guides, photographers, delivery riders and hosts (guide requests arrive by 15 Dec). |
+| Visitors | One place to find local people and places on a map, talk in their own language, and pay cash with no surprises. |
+
+The app never handles money: every price says "pay cash to the provider". This keeps the project free of payment licensing and fees.
+
+## What works now (Check-in 2 scope)
+
+- Language picker with 15 languages (Arabic, English, Hindi, Urdu, Bengali, Malayalam, Tamil, Tagalog, Persian, Russian, Chinese, French, German, Spanish, Turkish). Full right-to-left layout for Arabic, Urdu and Persian.
+- Sign-up with roles ("What do you want to do?"), sign-in with mobile number and PIN.
+- Map of sample places in Liwa and Mezaira'a (OpenStreetMap), with directions in Google Maps or Apple Maps.
+- Family shop page: story (translated for the visitor, original one tap away), products, cash order with a note and an optional map pin.
+- Printable QR card (A6) and sticker for each family stall.
+- Bookings screen: the family accepts, declines and completes orders; both sides see changes live.
+- Chat between visitor and family, translated in both directions as messages arrive.
+- Emergency numbers screen in every language.
+- Installable (PWA) with offline copies of visited screens.
+
+Sample data is clearly marked "Sample" in the app.
+
+## Proof
+
+Test results with real people will be added here for Milestone 3 (15 Dec): time to complete, messages understood, ratings, quotes, screenshots and a screen recording.
+
+## Run it
+
+Requirements: Node.js 22.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The database is a single SQLite file (`data/rafeeq.db`), created and filled with sample data on first start.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sample accounts (local development only, PIN `1234`):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Who | Mobile |
+|---|---|
+| Mohamed (visitor, Arabic) | 0500000001 |
+| Mohamed (family shop "Mohamed's Family Dates", Arabic) | 0500000002 |
+| Anna (visitor, Russian) | 0500000021 |
+| Ravi (visitor, Hindi) | 0500000022 |
 
-## Learn More
+### Settings (environment variables)
 
-To learn more about Next.js, take a look at the following resources:
+| Name | Needed | What it does |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | For real translation | Server-side only. Set it in the hosting panel, never in the code. Without it, chats show the original text. |
+| `AI_MODEL` | No | Translation model. Default `claude-opus-5-5`. |
+| `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
+| `SEED_PIN` | In production, for demo accounts | PIN for the sample accounts. Without it, sample accounts cannot sign in in production. |
+| `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |
+| `TRANSLATOR=mock` | Tests only | Fake translator that prefixes `[lang]`, used in CI. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run lint
+npm run typecheck
+npm test               # unit tests (Vitest)
+npm run build
+npx playwright test    # end-to-end, phone 375x812 and desktop 1440x900
+```
 
-## Deploy on Vercel
+The end-to-end suite runs the full flow: a Russian-speaking visitor orders from an Arabic-speaking family, the family accepts, and they chat with translation in both directions.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The `Dockerfile` builds a small production image. On Dokploy (or any Docker host):
+
+1. Create an application from this repository, build type **Dockerfile**.
+2. Add a volume mounted at `/data` so the database survives restarts.
+3. Add the environment variables above (at least `PUBLIC_URL`; `ANTHROPIC_API_KEY` for real translation).
+4. Expose port `3000` with HTTPS on your domain.
+
+## Technology
+
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Leaflet + OpenStreetMap, the Anthropic API for translation (server-side, cached per message and language), Vitest and Playwright.
+
+All code in this repository was written during the hackathon, from 1 December 2026. Open-source libraries are listed in `package.json`.
+
+## Plan
+
+See [docs/PLAN.md](docs/PLAN.md).
