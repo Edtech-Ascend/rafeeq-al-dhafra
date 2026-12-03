@@ -43,6 +43,11 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 CREATE INDEX IF NOT EXISTS reviews_target ON reviews(target_id);
 CREATE INDEX IF NOT EXISTS reviews_place ON reviews(place_id);
+CREATE TABLE IF NOT EXISTS phone_checks (
+  code TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
@@ -141,8 +146,10 @@ function migrate(db: Database.Database) {
     ["users", "bio", "TEXT NOT NULL DEFAULT ''"],
     ["users", "phone_verified", "INTEGER NOT NULL DEFAULT 0"],
     ["users", "id_verified", "TEXT NOT NULL DEFAULT ''"], // '' or how: 'uaepass'
+    ["users", "uaepass_uuid", "TEXT NOT NULL DEFAULT ''"],
   ];
   for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 
 function open(): Database.Database {

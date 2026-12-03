@@ -15,6 +15,7 @@ import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
 import { savePhoto } from "@/lib/server/photos";
+import { newPhoneCheck, whatsappEnabled } from "@/lib/server/whatsapp";
 import { locale } from "@/lib/server/locale";
 import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
 
@@ -277,4 +278,11 @@ export async function saveProfile(_: FormState, formData: FormData): Promise<For
   revalidatePath("/me");
   revalidatePath(`/u/${user.id}`);
   return { fields: { saved: "1" } };
+}
+
+// ---------- phone check (WhatsApp) ----------
+export async function startPhoneCheck(): Promise<{ link: string } | null> {
+  const user = await currentUser();
+  if (!user || !whatsappEnabled()) return null;
+  return { link: newPhoneCheck(user.id).link };
 }
