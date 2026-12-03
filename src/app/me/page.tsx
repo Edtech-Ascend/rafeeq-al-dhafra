@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { Icon } from "@/components/Icon";
-import { AddProductForm, CreateShopForm } from "@/components/ShopForms";
+import { AddProductForm, ChangeLocationForm, CreateShopForm } from "@/components/ShopForms";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { fmt } from "@/lib/i18n";
 import { langInfo } from "@/lib/i18n/languages";
@@ -50,6 +50,7 @@ export default async function Me() {
                 ))}
               </ul>
               <AddProductForm t={t} placeId={p.id} />
+              <ChangeLocationForm t={t} placeId={p.id} current={{ lat: p.lat, lng: p.lng }} />
               <Link href={`/places/${p.id}/qr`} className="btn-accent mt-3 w-full"><Icon name="qr" size={18} /> {t.place.qr}</Link>
             </div>
           ))}

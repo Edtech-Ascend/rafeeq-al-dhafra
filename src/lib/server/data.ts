@@ -51,6 +51,11 @@ export function createPlace(ownerId: number, p: { kind: string; name: string; st
   return Number(r.lastInsertRowid);
 }
 
+export function movePlace(ownerId: number, placeId: number, lat: number, lng: number) {
+  const r = db().prepare("UPDATE places SET lat = ?, lng = ? WHERE id = ? AND owner_id = ?").run(lat, lng, placeId, ownerId);
+  return r.changes === 1;
+}
+
 export function addProduct(ownerId: number, placeId: number, name: string, price: number, icon: string) {
   const place = getPlace(placeId);
   if (!place || place.owner_id !== ownerId) return false;

@@ -1,19 +1,15 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addProduct, createShop } from "@/app/actions";
+import { addProduct, createShop, updatePlaceLocation } from "@/app/actions";
+import type { LatLng } from "@/lib/geo";
 import type { Messages } from "@/lib/i18n";
 import { Icon } from "./Icon";
+import { LocationPicker } from "./LocationPicker";
 
 export function CreateShopForm({ t }: { t: Messages }) {
   const [state, action, pending] = useActionState(createShop, undefined);
-  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
-  const [posMsg, setPosMsg] = useState<string | null>(null);
-  const locate = () =>
-    navigator.geolocation?.getCurrentPosition(
-      (p) => { setPos({ lat: p.coords.latitude, lng: p.coords.longitude }); setPosMsg(t.place.pinSaved); },
-      () => setPosMsg(t.place.pinFailed),
-    );
+  const [pos, setPos] = useState<LatLng | null>(null);
   return (
     <form action={action} className="card space-y-4 p-4">
       <h3 className="text-lg font-bold">{t.me.createShop}</h3>
@@ -31,12 +27,12 @@ export function CreateShopForm({ t }: { t: Messages }) {
         <label htmlFor="shop-story" className="label">{t.me.shopStory}</label>
         <textarea id="shop-story" name="story" maxLength={600} rows={3} className="field py-3" dir="auto" />
       </div>
-      <input type="hidden" name="lat" value={pos?.lat ?? ""} />
-      <input type="hidden" name="lng" value={pos?.lng ?? ""} />
-      <button type="button" onClick={locate} className="btn-quiet w-full"><Icon name="pin" size={18} /> {t.me.shopLocation}</button>
-      {posMsg && <p role="status" className="text-sm text-ink-2">{posMsg}</p>}
+      <fieldset>
+        <legend className="label">{t.loc.title}</legend>
+        <LocationPicker t={t} value={pos} onChange={setPos} />
+      </fieldset>
       {state?.error && <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p>}
-      <button type="submit" disabled={pending} className="btn-primary w-full">{t.app.save}</button>
+      <button type="submit" disabled={pending || !pos} className="btn-primary w-full">{t.app.save}</button>
     </form>
   );
 }
@@ -53,5 +49,22 @@ export function AddProductForm({ t, placeId }: { t: Messages; placeId: number })
       {state?.error && <p role="alert" className="col-span-2 text-sm font-semibold text-danger">{state.error}</p>}
       <button type="submit" disabled={pending} className="btn-quiet col-span-2"><Icon name="plus" size={18} /> {t.me.addProduct}</button>
     </form>
+  );
+}
+
+export function ChangeLocationForm({ t, placeId, current }: { t: Messages; placeId: number; current: LatLng }) {
+  const [state, action, pending] = useActionState(updatePlaceLocation, undefined);
+  const [pos, setPos] = useState<LatLng>(current);
+  return (
+    <details className="mt-3">
+      <summary className="btn-quiet w-full cursor-pointer list-none"><Icon name="pin" size={18} /> {t.loc.change}</summary>
+      <form action={action} className="mt-3 space-y-3">
+        <input type="hidden" name="placeId" value={placeId} />
+        <LocationPicker t={t} value={pos} onChange={setPos} />
+        {state?.error && <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p>}
+        {state?.fields?.saved && <p role="status" className="text-sm font-semibold text-palm">{t.loc.saved}</p>}
+        <button type="submit" disabled={pending} className="btn-primary w-full">{t.app.save}</button>
+      </form>
+    </details>
   );
 }

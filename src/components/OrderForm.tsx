@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { placeOrder } from "@/app/actions";
 import { fmt, type Messages } from "@/lib/i18n";
 import { Icon } from "./Icon";
+import { LocationPicker } from "./LocationPicker";
 
 type Product = { id: number; name: string; price_aed: number; icon: string };
 
@@ -13,22 +14,12 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
   const [qty, setQty] = useState<Record<number, number>>({});
   const [note, setNote] = useState("");
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
-  const [posMsg, setPosMsg] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
   const [pending, start] = useTransition();
 
   const total = products.reduce((s, p) => s + (qty[p.id] ?? 0) * p.price_aed, 0);
   const lines = Object.entries(qty).filter(([, q]) => q > 0).map(([id, q]) => ({ productId: Number(id), qty: q }));
   const change = (id: number, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(99, (q[id] ?? 0) + d)) }));
-
-  function share() {
-    if (!navigator.geolocation) return setPosMsg(t.place.pinFailed);
-    navigator.geolocation.getCurrentPosition(
-      (p) => { setPos({ lat: p.coords.latitude, lng: p.coords.longitude }); setPosMsg(t.place.pinSaved); },
-      () => setPosMsg(t.place.pinFailed),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-  }
 
   function send() {
     if (!signedIn) return router.push(`/signin?next=/places/${placeId}`);
@@ -90,8 +81,10 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
             <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm font-semibold">{fmt(t.app.prepareCash, { amount: total })}</p>
             <label htmlFor="note" className="label">{t.place.note}</label>
             <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="field py-3" />
-            <button type="button" onClick={share} className="btn-quiet w-full"><Icon name="pin" size={18} /> {t.place.usePin}</button>
-            {posMsg && <p className="text-sm text-ink-2" role="status">{posMsg}</p>}
+            <details className="rounded-xl border border-line p-3">
+              <summary className="cursor-pointer font-semibold"><Icon name="pin" size={18} className="inline" /> {t.place.usePin}</summary>
+              <div className="mt-3"><LocationPicker t={t} value={pos} onChange={setPos} name={false} /></div>
+            </details>
             {status === "error" && <p role="alert" className="text-sm font-semibold text-danger">{t.app.error}</p>}
             <button type="button" onClick={send} disabled={pending || lines.length === 0} className="btn-primary w-full">
               {pending ? t.app.loading : t.place.sendOrder}

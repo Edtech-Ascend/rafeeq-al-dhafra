@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { inUae, isShortMapsLink, parseLocation, type LatLng } from "@/lib/geo";
 import { isLang, LANG_COOKIE } from "@/lib/i18n/languages";
 import type { OrderStatus } from "@/lib/orders";
 import { currentUser, endSession, ROLES, startSession, type Role } from "@/lib/server/auth";
@@ -135,21 +136,11 @@ export async function createShop(_: FormState, formData: FormData): Promise<Form
   const name = String(formData.get("name") ?? "").trim().slice(0, 60);
   const story = String(formData.get("story") ?? "").trim().slice(0, 600);
   const kind = String(formData.get("kind"));
-  const lat = Number(formData.get("lat"));
-  const lng = Number(formData.get("lng"));
+  const pos = readPos(formData);
   if (!name || !(KINDS as readonly string[]).includes(kind)) return { error: t.auth.invalid };
-  const hasPos = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+  if (!pos) return { error: t.loc.required };
   const icons: Record<string, string> = { shop: "🛍️", farm: "🌴", kitchen: "🍲", stall: "🧺" };
-  data.createPlace(user.id, {
-    kind,
-    name,
-    story,
-    storyLang: lang,
-    lat: hasPos ? lat : 23.1405,
-    lng: hasPos ? lng : 53.7865,
-    hours: "",
-    icon: icons[kind],
-  });
+  data.createPlace(user.id, { kind, name, story, storyLang: lang, lat: pos.lat, lng: pos.lng, hours: "", icon: icons[kind] });
   revalidatePath("/me");
   return undefined;
 }
@@ -165,4 +156,54 @@ export async function addProduct(_: FormState, formData: FormData): Promise<Form
   revalidatePath("/me");
   revalidatePath(`/places/${placeId}`);
   return undefined;
+}
+
+// ---------- locations ----------
+function readPos(formData: FormData): LatLng | null {
+  const lat = Number(formData.get("lat"));
+  const lng = Number(formData.get("lng"));
+  if (!formData.get("lat") || !formData.get("lng") || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const pos = { lat, lng };
+  return inUae(pos) ? pos : null;
+}
+
+export async function updatePlaceLocation(_: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser("/me");
+  const { t } = await locale();
+  const placeId = Number(formData.get("placeId"));
+  const pos = readPos(formData);
+  if (!pos) return { error: t.loc.required };
+  if (!data.movePlace(user.id, placeId, pos.lat, pos.lng)) return { error: t.app.error };
+  revalidatePath("/me");
+  revalidatePath(`/places/${placeId}`);
+  revalidatePath("/map");
+  return { fields: { saved: "1" } };
+}
+
+const MAPS_HOSTS = new Set(["maps.app.goo.gl", "goo.gl", "www.google.com", "google.com", "maps.google.com", "www.google.ae", "consent.google.com"]);
+
+/** Open a short Google Maps share link (only on Google hosts) and read the position it points to. */
+export async function resolveMapsLink(link: string): Promise<LatLng | null> {
+  if (!(await currentUser())) return null;
+  if (!isShortMapsLink(link)) return null;
+  let url = link.trim();
+  for (let hop = 0; hop < 5; hop++) {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || !MAPS_HOSTS.has(u.hostname)) return null;
+    const found = parseLocation(url);
+    if (found) return found;
+    try {
+      const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000), headers: { "User-Agent": "Mozilla/5.0" } });
+      const next = res.headers.get("location");
+      if (!next) {
+        const html = res.status === 200 ? (await res.text()).slice(0, 200_000) : "";
+        const m = html.match(/@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/);
+        return m ? parseLocation(`@${m[1]},${m[2]}`) : null;
+      }
+      url = new URL(next, url).toString();
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
