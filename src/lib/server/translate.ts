@@ -9,12 +9,57 @@ export type Translation = { text: string; ok: boolean };
 const MODEL = process.env.AI_MODEL ?? "claude-opus-5-5";
 const MAX_CHARS = 2000;
 
-/** Which translator runs: real AI when a key is set, a visible mock for tests, otherwise none. */
-export function translatorMode(): "ai" | "mock" | "off" {
+/**
+ * Which translator runs:
+ * - "free": our own LibreTranslate server (free, open source, self-hosted) when LIBRETRANSLATE_URL is set;
+ * - "ai": the Anthropic API (paid per use) when a key is set and no free server is;
+ * - "mock": a visible fake for tests; otherwise none (the original text is shown).
+ */
+export function translatorMode(): "free" | "ai" | "mock" | "off" {
   if (process.env.TRANSLATOR === "mock") return "mock";
+  if (process.env.LIBRETRANSLATE_URL) return "free";
   if (process.env.ANTHROPIC_API_KEY) return "ai";
   return "off";
 }
+
+// ---------- free: self-hosted LibreTranslate ----------
+let freeLangs: Promise<string[]> | null = null;
+
+function libreUrl(path: string) {
+  return new URL(path, process.env.LIBRETRANSLATE_URL!.replace(/\/?$/, "/")).toString();
+}
+
+/** The server's code for our language ("zh" may be "zh-Hans"), or null if it has no model for it. */
+export function pickLibreCode(codes: string[], lang: Lang): string | null {
+  return codes.find((c) => c === lang) ?? codes.find((c) => c.startsWith(`${lang}-`)) ?? null;
+}
+
+async function libreCode(lang: Lang) {
+  freeLangs ??= fetch(libreUrl("languages"), { signal: AbortSignal.timeout(5000) })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`languages ${r.status}`))))
+    .then((list: { code: string }[]) => list.map((l) => l.code))
+    .catch((err) => {
+      freeLangs = null; // try again next time
+      throw err;
+    });
+  return pickLibreCode(await freeLangs, lang);
+}
+
+async function freeTranslate(text: string, from: Lang, to: Lang) {
+  const [source, target] = await Promise.all([libreCode(from), libreCode(to)]);
+  if (!source || !target) return null;
+  const res = await fetch(libreUrl("translate"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ q: text, source, target, format: "text", api_key: process.env.LIBRETRANSLATE_KEY ?? "" }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`translate ${res.status}`);
+  const out = String(((await res.json()) as { translatedText?: string }).translatedText ?? "").trim();
+  return out ? { text: out, inTokens: 0, outTokens: 0 } : null;
+}
+
+// ---------- ai: Anthropic API ----------
 
 function cacheKey(text: string, from: Lang, to: Lang) {
   return createHash("sha256").update(`${from}\n${to}\n${text}`).digest("hex");
@@ -66,7 +111,7 @@ export async function translate(text: string, from: Lang, to: Lang): Promise<Tra
     result = { text: `[${to}] ${input}`, inTokens: 0, outTokens: 0 };
   } else {
     try {
-      result = await aiTranslate(input, from, to);
+      result = mode === "free" ? await freeTranslate(input, from, to) : await aiTranslate(input, from, to);
     } catch (err) {
       if (err instanceof Anthropic.RateLimitError) console.warn("translate: rate limited");
       else if (err instanceof Anthropic.APIError) console.error(`translate: API error ${err.status}`);

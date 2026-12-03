@@ -27,4 +27,12 @@ describe("translate", () => {
     const { n } = db().prepare("SELECT COUNT(*) AS n FROM translations").get() as { n: number };
     expect(n).toBe(1);
   });
+
+  it("finds the free server's code for each language", async () => {
+    const { pickLibreCode } = await import("@/lib/server/translate");
+    const codes = ["en", "ar", "zh-Hans", "zt"];
+    expect(pickLibreCode(codes, "ar")).toBe("ar");
+    expect(pickLibreCode(codes, "zh")).toBe("zh-Hans");
+    expect(pickLibreCode(codes, "ml")).toBeNull();
+  });
 });
