@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { startChat, toggleFollow } from "@/app/actions";
+import { DirectionsButton } from "@/components/DirectionsSheet";
 import { Icon } from "@/components/Icon";
 import { OrderForm } from "@/components/OrderForm";
 import type { Messages } from "@/lib/i18n";
 import { langInfo } from "@/lib/i18n/languages";
-import { directions } from "@/lib/places";
 import { currentUser } from "@/lib/server/auth";
 import { getPlace, isFollowing, productsOf } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
@@ -18,7 +18,6 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
   const [{ lang, t }, user] = await Promise.all([locale(), currentUser()]);
   const products = productsOf(place.id);
   const story = place.story ? await translate(place.story, place.story_lang, lang) : null;
-  const dir = directions(place.lat, place.lng);
   const isOwner = user?.id === place.owner_id;
   const following = user ? isFollowing(user.id, place.id) : false;
 
@@ -40,8 +39,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
       </header>
 
       <div className="grid grid-cols-2 gap-2">
-        <a href={dir.google} target="_blank" rel="noopener noreferrer" className="btn-quiet"><Icon name="map" size={18} /> {t.map.openGoogle}</a>
-        <a href={dir.apple} target="_blank" rel="noopener noreferrer" className="btn-quiet"><Icon name="map" size={18} /> {t.map.openApple}</a>
+        <DirectionsButton lat={place.lat} lng={place.lng} name={place.name} label={t.map.directions} className="btn-quiet col-span-2" />
         {place.owner_id && !isOwner && (
           <form action={startChat}>
             <input type="hidden" name="placeId" value={place.id} />

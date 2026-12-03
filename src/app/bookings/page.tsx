@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { moveOrder, startChat } from "@/app/actions";
+import { DirectionsButton } from "@/components/DirectionsSheet";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { fmt, type Messages } from "@/lib/i18n";
 import { NEXT_STATUS } from "@/lib/orders";
-import { directions } from "@/lib/places";
 import { currentUser } from "@/lib/server/auth";
 import { ordersForOwner, ordersOfVisitor, placesOwnedBy, type OrderRow } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
@@ -47,9 +47,7 @@ function OrderCard({ o, t, asOwner, otherId }: { o: OrderRow; t: Messages; asOwn
       {o.note && <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm" dir="auto">{o.note}</p>}
       <div className="flex flex-wrap gap-2">
         {o.lat !== null && o.lng !== null && (
-          <a href={directions(o.lat, o.lng).google} target="_blank" rel="noopener noreferrer" className="btn-quiet min-h-11 px-3 text-sm">
-            <Icon name="pin" size={18} /> {t.orders.location}
-          </a>
+          <DirectionsButton lat={o.lat} lng={o.lng} name={t.orders.location} label={t.orders.location} className="btn-quiet min-h-11 px-3 text-sm" />
         )}
         <form action={startChat}>
           <input type="hidden" name="placeId" value={o.place_id} />

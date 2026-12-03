@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { DirectionsSheet } from "@/components/DirectionsSheet";
 import { RegisterSW } from "@/components/RegisterSW";
 import { TabBar } from "@/components/TabBar";
 import { APP } from "@/lib/config";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28">{children}</main>
         <TabBar labels={t.tabs} />
+        <DirectionsSheet labels={t.map} />
         <RegisterSW />
       </body>
     </html>
