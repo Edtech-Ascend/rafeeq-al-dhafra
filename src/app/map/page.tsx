@@ -45,7 +45,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-ink-2">{t.app.sampleNote}</p>
+          {places.some((p) => p.is_sample === 1) && <p className="mt-3 text-xs text-ink-2">{t.app.sampleNote}</p>}
         </>
       )}
     </section>

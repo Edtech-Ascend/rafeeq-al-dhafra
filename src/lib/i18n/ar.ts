@@ -89,6 +89,8 @@ export const ar: Messages = {
     kitchen: "مطبخ منزلي",
     stall: "بسطة في السوق",
     market: "سوق",
+    landmark: "معلم",
+    town: "بلدة",
   },
   place: {
     story: "قصتنا",
@@ -110,6 +112,7 @@ export const ar: Messages = {
     follow: "متابعة",
     following: "تتابعه",
     noProducts: "لا توجد منتجات للطلب في هذا المكان بعد.",
+    source: "المصدر",
   },
   qr: {
     title: "رمز QR لبسطتك",

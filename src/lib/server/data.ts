@@ -14,11 +14,12 @@ export type Place = {
   lng: number;
   hours: string;
   icon: string;
+  source: string;
   is_sample: number;
 };
 export type Product = { id: number; place_id: number; name: string; price_aed: number; icon: string };
 
-const PLACE_COLS = "id, owner_id, kind, name, story, story_lang, lat, lng, hours, icon, is_sample";
+const PLACE_COLS = "id, owner_id, kind, name, story, story_lang, lat, lng, hours, icon, source, is_sample";
 
 /** Places visitors can see: no owner, or an owner approved by the team. */
 export function listPlaces(): Place[] {

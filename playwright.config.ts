@@ -30,6 +30,7 @@ export default defineConfig({
     env: {
       PORT: String(PORT),
       DB_PATH: `${process.cwd()}/test-results/e2e.db`,
+      SEED: "demo",
       TRANSLATOR: "mock",
       SEED_PIN: "1234",
       INSECURE_COOKIES: "1",

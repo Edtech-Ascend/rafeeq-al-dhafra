@@ -2,7 +2,8 @@ import "server-only";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import { seed } from "./seed";
+import { seedDemo } from "./seed";
+import { seedReal } from "./seed-real";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -32,6 +33,7 @@ CREATE TABLE IF NOT EXISTS places (
   lng REAL NOT NULL,
   hours TEXT NOT NULL DEFAULT '',
   icon TEXT NOT NULL DEFAULT '📍',
+  source TEXT NOT NULL DEFAULT '',
   is_sample INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -100,7 +102,11 @@ function open(): Database.Database {
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA);
   const { n } = db.prepare("SELECT COUNT(*) AS n FROM places").get() as { n: number };
-  if (n === 0 && process.env.SEED !== "off") seed(db);
+  if (n === 0) {
+    // Real, checked places always; invented test data only when SEED=demo (automated tests).
+    if (process.env.SEED === "demo") seedDemo(db);
+    if (process.env.SEED !== "off") seedReal(db);
+  }
   return db;
 }
 

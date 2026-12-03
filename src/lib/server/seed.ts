@@ -2,8 +2,8 @@ import type Database from "better-sqlite3";
 import { randomBytes } from "node:crypto";
 import { hashPin } from "./pin";
 
-// Demo data around Liwa and Mezaira'a. Everything here is marked as sample.
-// Sample accounts use SEED_PIN; outside production it defaults to 1234 for local tests.
+// Invented test data for automated tests only (SEED=demo). Never loaded in production.
+// Test accounts use SEED_PIN; outside production it defaults to 1234.
 function seedPin(): string {
   if (process.env.SEED_PIN) return process.env.SEED_PIN;
   if (process.env.NODE_ENV !== "production") return "1234";
@@ -81,7 +81,7 @@ const PLACES: SamplePlace[] = [
     products: [["Henna design (one hand)", 20, "✋"]] },
 ];
 
-export function seed(db: Database.Database) {
+export function seedDemo(db: Database.Database) {
   const pin = seedPin();
   const addUser = db.prepare(
     "INSERT INTO users (name, phone, pin_hash, lang, roles, approved, is_sample) VALUES (?, ?, ?, ?, ?, 1, 1)",

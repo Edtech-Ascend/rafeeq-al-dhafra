@@ -72,6 +72,14 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
               <p className="mt-1 text-xs">{langInfo(place.story_lang).name}</p>
             </details>
           )}
+          {place.source && (
+            <p className="mt-2 text-xs text-ink-2">
+              {t.place.source}:{" "}
+              <a href={place.source} target="_blank" rel="noopener noreferrer" className="underline" dir="ltr">
+                {new URL(place.source).hostname}
+              </a>
+            </p>
+          )}
         </section>
       )}
 

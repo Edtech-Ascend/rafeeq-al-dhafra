@@ -22,7 +22,7 @@ The app never handles money: every price says "pay cash to the provider". This k
 
 - Language picker with 15 languages (Arabic, English, Hindi, Urdu, Bengali, Malayalam, Tamil, Tagalog, Persian, Russian, Chinese, French, German, Spanish, Turkish). Full right-to-left layout for Arabic, Urdu and Persian.
 - Sign-up with roles ("What do you want to do?"), sign-in with mobile number and PIN.
-- Map of sample places in Liwa and Mezaira'a (OpenStreetMap), with directions in Google Maps or Apple Maps.
+- Map of real places in Al Dhafra (OpenStreetMap), each with its source, and directions in Google Maps or Apple Maps.
 - Family shop page: story (translated for the visitor, original one tap away), products, cash order with a note and an optional map pin.
 - Printable QR card (A6) and sticker for each family stall.
 - Bookings screen: the family accepts, declines and completes orders; both sides see changes live.
@@ -30,7 +30,7 @@ The app never handles money: every price says "pay cash to the provider". This k
 - Emergency numbers screen in every language.
 - Installable (PWA) with offline copies of visited screens.
 
-Sample data is clearly marked "Sample" in the app.
+Only real data is shown. Each family picks its own spot by tapping the map, using their phone's location, or pasting a Google Maps link.
 
 ## Proof
 
@@ -45,9 +45,9 @@ npm ci
 npm run dev            # http://localhost:3000
 ```
 
-The database is a single SQLite file (`data/rafeeq.db`), created and filled with sample data on first start.
+The database is a single SQLite file (`data/rafeeq.db`). On first start it gets only real, checked public places (each with its source). Families, shops and guides add themselves in the app and pick their spot on the map.
 
-Sample accounts (local development only, PIN `1234`):
+Invented test data is loaded only for automated tests (`SEED=demo`), never in production. Test accounts (PIN `1234`):
 
 | Who | Mobile |
 |---|---|
@@ -63,7 +63,8 @@ Sample accounts (local development only, PIN `1234`):
 | `ANTHROPIC_API_KEY` | For real translation | Server-side only. Set it in the hosting panel, never in the code. Without it, chats show the original text. |
 | `AI_MODEL` | No | Translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
-| `SEED_PIN` | In production, for demo accounts | PIN for the sample accounts. Without it, sample accounts cannot sign in in production. |
+| `SEED` | No | `demo` adds invented test data (tests only); `off` adds nothing. |
+| `SEED_PIN` | Tests only | PIN for the test accounts. |
 | `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |
 | `TRANSLATOR=mock` | Tests only | Fake translator that prefixes `[lang]`, used in CI. |
 

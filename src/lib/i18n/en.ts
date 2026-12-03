@@ -88,6 +88,8 @@ export const en = {
     kitchen: "Home kitchen",
     stall: "Market stall",
     market: "Market",
+    landmark: "Landmark",
+    town: "Town",
   },
   place: {
     story: "Our story",
@@ -109,6 +111,7 @@ export const en = {
     follow: "Follow",
     following: "Following",
     noProducts: "This place has no products to order yet.",
+    source: "Source",
   },
   qr: {
     title: "QR code for your stall",
