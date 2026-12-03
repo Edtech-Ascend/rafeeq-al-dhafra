@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { RegisterSW } from "@/components/RegisterSW";
 import { TabBar } from "@/components/TabBar";
 import { APP } from "@/lib/config";
 import { langInfo } from "@/lib/i18n/languages";
@@ -18,7 +19,7 @@ const plex = IBM_Plex_Sans_Arabic({
 export const metadata: Metadata = {
   title: { default: APP.name, template: `%s · ${APP.short}` },
   description: "Meet the people of Al Dhafra: local guides, family shops and experiences, with live translation.",
-  manifest: "/manifest.webmanifest",
+  icons: { apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: APP.short, statusBarStyle: "default" },
 };
 
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28">{children}</main>
         <TabBar labels={t.tabs} />
+        <RegisterSW />
       </body>
     </html>
   );
