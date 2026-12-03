@@ -1,0 +1,8 @@
+{
+  "name": "extract-design-scripts",
+  "private": true,
+  "description": "The extract-design skill's browser driver. Install once with: npm install --prefix <this folder>",
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
