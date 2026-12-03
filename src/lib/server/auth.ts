@@ -1,0 +1,64 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { isLang, type Lang } from "@/lib/i18n/languages";
+import { db } from "./db";
+import { hashToken, newToken } from "./pin";
+
+export const SESSION_COOKIE = "sid";
+const MAX_AGE = 60 * 60 * 24 * 90; // 90 days
+
+export type Role =
+  | "visitor" | "family" | "guide" | "photographer" | "storyteller"
+  | "delivery" | "host" | "kitchen" | "craft" | "rental";
+
+export const ROLES: Role[] = [
+  "visitor", "family", "guide", "photographer", "storyteller",
+  "delivery", "host", "kitchen", "craft", "rental",
+];
+
+export type User = {
+  id: number;
+  name: string;
+  phone: string;
+  lang: Lang;
+  roles: Role[];
+  approved: boolean;
+};
+
+type UserRow = { id: number; name: string; phone: string; lang: string; roles: string; approved: number };
+
+export function toUser(r: UserRow): User {
+  const roles = (JSON.parse(r.roles) as string[]).filter((x): x is Role => ROLES.includes(x as Role));
+  return { id: r.id, name: r.name, phone: r.phone, lang: isLang(r.lang) ? r.lang : "en", roles, approved: r.approved === 1 };
+}
+
+export async function currentUser(): Promise<User | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const row = db()
+    .prepare(
+      "SELECT u.id, u.name, u.phone, u.lang, u.roles, u.approved FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
+    )
+    .get(hashToken(token)) as UserRow | undefined;
+  return row ? toUser(row) : null;
+}
+
+/** Call only from a Server Function or Route Handler. */
+export async function startSession(userId: number) {
+  const token = newToken();
+  db().prepare("INSERT INTO sessions (token_hash, user_id) VALUES (?, ?)").run(hashToken(token), userId);
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1",
+    maxAge: MAX_AGE,
+    path: "/",
+  });
+}
+
+export async function endSession() {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (token) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+  store.delete(SESSION_COOKIE);
+}
