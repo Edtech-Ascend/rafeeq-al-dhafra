@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
+/* Warm desert palette: sand by day, night-sky blue by night, palm green for actions. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f6efe3;
+  --surface: #fffbf4;
+  --surface-2: #efe4d2;
+  --ink: #2a2118;
+  --ink-2: #67563f;
+  --line: #e2d4be;
+  --palm: #2e6a4d;
+  --on-palm: #ffffff;
+  --dune: #a95a25;
+  --on-dune: #ffffff;
+  --night: #1c2b42;
+  --danger: #b3261e;
+  --ok: #2e6a4d;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #10161f;
+    --surface: #18212d;
+    --surface-2: #212c3b;
+    --ink: #f3eadb;
+    --ink-2: #b9ac98;
+    --line: #2f3b4c;
+    --palm: #7cc39c;
+    --on-palm: #0d1a13;
+    --dune: #e29a62;
+    --on-dune: #1a0f06;
+    --night: #0b111a;
+    --danger: #ff8a80;
+    --ok: #7cc39c;
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-palm: var(--palm);
+  --color-on-palm: var(--on-palm);
+  --color-dune: var(--dune);
+  --color-on-dune: var(--on-dune);
+  --color-night: var(--night);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-plex-arabic), system-ui, "Noto Sans", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+html.large-text {
+  font-size: 118%;
+}
+
+/* Shared pieces, kept small on purpose. */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-palm text-on-palm hover:brightness-110;
+  }
+  .btn-accent {
+    @apply btn bg-dune text-on-dune hover:brightness-110;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+  }
+  .field {
+    @apply block w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/70 focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/30;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold text-ink;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--dune);
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
 }
