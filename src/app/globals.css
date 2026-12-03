@@ -67,31 +67,29 @@ html.large-text {
 }
 
 /* Shared pieces, kept small on purpose. */
-@layer components {
-  .card {
-    @apply rounded-2xl border border-line bg-surface;
-  }
-  .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:opacity-50;
-  }
-  .btn-primary {
-    @apply btn bg-palm text-on-palm hover:brightness-110;
-  }
-  .btn-accent {
-    @apply btn bg-dune text-on-dune hover:brightness-110;
-  }
-  .btn-quiet {
-    @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
-  }
-  .field {
-    @apply block w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/70 focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/30;
-  }
-  .label {
-    @apply mb-1 block text-sm font-semibold text-ink;
-  }
-  .chip {
-    @apply inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2;
-  }
+@utility card {
+@apply rounded-2xl border border-line bg-surface;
+}
+@utility btn {
+@apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:opacity-50;
+}
+@utility btn-primary {
+@apply btn bg-palm text-on-palm hover:brightness-110;
+}
+@utility btn-accent {
+@apply btn bg-dune text-on-dune hover:brightness-110;
+}
+@utility btn-quiet {
+@apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+@utility field {
+@apply block w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/70 focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/30;
+}
+@utility label {
+@apply mb-1 block text-sm font-semibold text-ink;
+}
+@utility chip {
+@apply inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2;
 }
 
 :focus-visible {
