@@ -23,12 +23,13 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: prod ? `npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
+    command: prod ? "npm run start:standalone" : `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}/language`,
     reuseExistingServer: false,
     timeout: 180_000,
     env: {
-      DB_PATH: "test-results/e2e.db",
+      PORT: String(PORT),
+      DB_PATH: `${process.cwd()}/test-results/e2e.db`,
       TRANSLATOR: "mock",
       SEED_PIN: "1234",
       INSECURE_COOKIES: "1",
