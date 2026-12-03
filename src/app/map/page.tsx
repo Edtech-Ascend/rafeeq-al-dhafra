@@ -26,8 +26,8 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
 
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{onlyShops ? t.home.familyShops : t.map.title}</h1>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold sm:text-2xl">{onlyShops ? t.home.familyShops : t.map.title}</h1>
         <div className="flex gap-2 text-sm" role="group">
           <Link href="/map" aria-pressed={!onlyShops} className={`chip min-h-9 px-3 ${!onlyShops ? "bg-palm! text-on-palm!" : ""}`}>{t.map.title}</Link>
           <Link href="/map?kind=shop" aria-pressed={onlyShops} className={`chip min-h-9 px-3 ${onlyShops ? "bg-palm! text-on-palm!" : ""}`}>{t.home.familyShops}</Link>
