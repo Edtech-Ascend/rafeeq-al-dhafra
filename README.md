@@ -66,6 +66,7 @@ Demo shops and people (marked "Sample") are loaded by default for the hackathon 
 | `AI_MODEL` | No | AI translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
 | `SEED` | No | Default `demo`: real places plus demo shops and people marked "Sample". `real`: real places only. `off`: nothing. |
+| `ADMIN_PHONES` | Yes | Mobile numbers of the Rafeeq team who approve new providers, comma separated. |
 | `SEED_PIN` | For the demo | PIN for the demo accounts. Set it in the hosting panel. |
 | `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |
 | `NEXT_PUBLIC_MAP_STYLE` | No | Map style. Default OpenFreeMap "liberty" (free, commercial use allowed). |
