@@ -4,13 +4,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isHelpKind } from "@/lib/help";
 import { inUae, isShortMapsLink, parseLocation, type LatLng } from "@/lib/geo";
 import { isLang, LANG_COOKIE } from "@/lib/i18n/languages";
 import type { OrderStatus } from "@/lib/orders";
 import { currentUser, endSession, ROLES, startSession, type Role } from "@/lib/server/auth";
-import { bus, userChannel } from "@/lib/server/bus";
+import { bus, HELP_CHANNEL, userChannel } from "@/lib/server/bus";
 import * as data from "@/lib/server/data";
 import { db } from "@/lib/server/db";
+import * as help from "@/lib/server/help";
 import { locale } from "@/lib/server/locale";
 import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
 
@@ -206,4 +208,42 @@ export async function resolveMapsLink(link: string): Promise<LatLng | null> {
     }
   }
   return null;
+}
+
+// ---------- help ----------
+export async function askHelp(_: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser("/help");
+  const { lang, t } = await locale();
+  const kind = formData.get("kind");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  if (!isHelpKind(kind)) return { error: t.auth.invalid };
+  if (kind === "other" && !note) return { error: t.help.noteRequired };
+  const pos = readPos(formData);
+  help.createHelp(user.id, kind, note, lang, pos?.lat ?? null, pos?.lng ?? null);
+  bus.emit(HELP_CHANNEL, { type: "help" });
+  revalidatePath("/help");
+  redirect("/help?sent=1");
+}
+
+export async function acceptHelpRequest(formData: FormData) {
+  const user = await requireUser("/help");
+  const h = help.acceptHelp(user, Number(formData.get("id")));
+  if (!h) {
+    revalidatePath("/help");
+    return;
+  }
+  bus.emit(userChannel(h.visitor_id), { type: "help" });
+  bus.emit(HELP_CHANNEL, { type: "help" });
+  redirect(`/chat/${h.chat_id}`);
+}
+
+export async function moveHelpRequest(formData: FormData) {
+  const user = await requireUser("/help");
+  const to = formData.get("to") === "done" ? "done" : "cancelled";
+  const h = help.moveHelp(user.id, Number(formData.get("id")), to);
+  if (h) {
+    for (const id of [h.visitor_id, h.helper_id]) if (id) bus.emit(userChannel(id), { type: "help" });
+    bus.emit(HELP_CHANNEL, { type: "help" });
+  }
+  revalidatePath("/help");
 }

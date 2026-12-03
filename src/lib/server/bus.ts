@@ -8,3 +8,6 @@ export const bus: EventEmitter = (g.__rafeeqBus ??= Object.assign(new EventEmitt
 
 export const chatChannel = (chatId: number) => `chat:${chatId}`;
 export const userChannel = (userId: number) => `user:${userId}`;
+
+/** New or taken help requests, for every local person who can help. */
+export const HELP_CHANNEL = "help";
