@@ -63,6 +63,7 @@ export function setFollow(userId: number, placeId: number, on: boolean) {
 export type OrderRow = {
   id: number;
   place_id: number;
+  owner_id: number;
   place_name: string;
   place_icon: string;
   visitor_id: number;
@@ -77,7 +78,7 @@ export type OrderRow = {
 };
 
 const ORDER_SELECT = `
-  SELECT o.id, o.place_id, p.name AS place_name, p.icon AS place_icon, o.visitor_id, u.name AS visitor_name,
+  SELECT o.id, o.place_id, p.owner_id, p.name AS place_name, p.icon AS place_icon, o.visitor_id, u.name AS visitor_name,
          o.status, o.note, o.lat, o.lng, o.total_aed, o.created_at
   FROM orders o JOIN places p ON p.id = o.place_id JOIN users u ON u.id = o.visitor_id`;
 

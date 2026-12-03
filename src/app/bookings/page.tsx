@@ -1,0 +1,112 @@
+import Link from "next/link";
+import { moveOrder, startChat } from "@/app/actions";
+import { Icon } from "@/components/Icon";
+import { LiveRefresh } from "@/components/LiveRefresh";
+import { SignInPrompt } from "@/components/SignInPrompt";
+import { fmt, type Messages } from "@/lib/i18n";
+import { NEXT_STATUS } from "@/lib/orders";
+import { directions } from "@/lib/places";
+import { currentUser } from "@/lib/server/auth";
+import { ordersForOwner, ordersOfVisitor, placesOwnedBy, type OrderRow } from "@/lib/server/data";
+import { locale } from "@/lib/server/locale";
+
+export const metadata = { title: "Bookings" };
+
+const STATUS_STYLE: Record<string, string> = {
+  new: "bg-dune/15 text-dune",
+  accepted: "bg-palm/15 text-palm",
+  done: "bg-surface-2 text-ink-2",
+  declined: "bg-danger/10 text-danger",
+};
+
+function OrderCard({ o, t, asOwner, otherId }: { o: OrderRow; t: Messages; asOwner: boolean; otherId: number }) {
+  const status = t.orders[`status_${o.status}` as keyof Messages["orders"]];
+  const actions = asOwner ? NEXT_STATUS[o.status] : [];
+  const label: Record<string, string> = { accepted: t.orders.accept, declined: t.orders.decline, done: t.orders.done };
+  return (
+    <li className="card space-y-3 p-4" data-testid="order">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-bold" dir="auto">{o.place_icon} {o.place_name}</p>
+          {asOwner && <p className="text-sm text-ink-2">{fmt(t.orders.from, { name: o.visitor_name })}</p>}
+        </div>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLE[o.status]}`}>{status}</span>
+      </div>
+      <ul className="text-sm">
+        {o.items.map((i, k) => (
+          <li key={k} className="flex justify-between gap-2">
+            <span dir="auto">{i.qty} × {i.name}</span>
+            <span>{fmt(t.app.aed, { amount: i.qty * i.price_aed })}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="flex justify-between border-t border-line pt-2 font-bold">
+        <span>{t.place.total}</span>
+        <span>{fmt(t.app.aed, { amount: o.total_aed })}</span>
+      </p>
+      {o.note && <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm" dir="auto">{o.note}</p>}
+      <div className="flex flex-wrap gap-2">
+        {o.lat !== null && o.lng !== null && (
+          <a href={directions(o.lat, o.lng).google} target="_blank" rel="noopener noreferrer" className="btn-quiet min-h-11 px-3 text-sm">
+            <Icon name="pin" size={18} /> {t.orders.location}
+          </a>
+        )}
+        <form action={startChat}>
+          <input type="hidden" name="placeId" value={o.place_id} />
+          <input type="hidden" name="otherId" value={otherId} />
+          <button type="submit" className="btn-quiet min-h-11 px-3 text-sm"><Icon name="chat" size={18} /> {t.orders.chat}</button>
+        </form>
+        {actions.map((to) => (
+          <form key={to} action={moveOrder}>
+            <input type="hidden" name="id" value={o.id} />
+            <input type="hidden" name="to" value={to} />
+            <button type="submit" className={`${to === "declined" ? "btn-quiet" : "btn-primary"} min-h-11 px-4 text-sm`}>{label[to]}</button>
+          </form>
+        ))}
+      </div>
+    </li>
+  );
+}
+
+export default async function Bookings() {
+  const [{ t }, user] = await Promise.all([locale(), currentUser()]);
+  if (!user) {
+    return (
+      <section>
+        <h1 className="mb-4 text-2xl font-bold">{t.orders.title}</h1>
+        <SignInPrompt t={t} next="/bookings" />
+      </section>
+    );
+  }
+  const owns = placesOwnedBy(user.id).length > 0;
+  const incoming = owns ? ordersForOwner(user.id) : [];
+  const mine = ordersOfVisitor(user.id);
+  return (
+    <section className="space-y-6">
+      <LiveRefresh />
+      <h1 className="text-2xl font-bold">{t.orders.title}</h1>
+      {owns && (
+        <div>
+          <h2 className="mb-2 text-lg font-bold">{t.orders.incoming}</h2>
+          {incoming.length === 0 ? (
+            <p className="card p-4 text-ink-2">{t.orders.empty}</p>
+          ) : (
+            <ul className="space-y-3">{incoming.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner otherId={o.visitor_id} />)}</ul>
+          )}
+        </div>
+      )}
+      <div>
+        <h2 className="mb-2 text-lg font-bold">{t.orders.mine}</h2>
+        {mine.length === 0 ? (
+          <div className="card space-y-3 p-5 text-center">
+            <p className="font-semibold">{t.orders.empty}</p>
+            <p className="text-sm text-ink-2">{t.orders.emptyHint}</p>
+            <Link href="/map?kind=shop" className="btn-primary w-full">{t.home.familyShops}</Link>
+          </div>
+        ) : (
+          <ul className="space-y-3">{mine.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner={false} otherId={o.owner_id} />)}</ul>
+        )}
+      </div>
+    </section>
+  );
+}
