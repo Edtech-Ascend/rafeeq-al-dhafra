@@ -1,0 +1,168 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { isLang, LANG_COOKIE } from "@/lib/i18n/languages";
+import type { OrderStatus } from "@/lib/orders";
+import { currentUser, endSession, ROLES, startSession, type Role } from "@/lib/server/auth";
+import { bus, userChannel } from "@/lib/server/bus";
+import * as data from "@/lib/server/data";
+import { db } from "@/lib/server/db";
+import { locale } from "@/lib/server/locale";
+import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
+
+/** Only allow same-site relative paths as a "go back to" target. */
+function safeNext(v: FormDataEntryValue | null, fallback = "/") {
+  const s = typeof v === "string" ? v : "";
+  return s.startsWith("/") && !s.startsWith("//") ? s : fallback;
+}
+
+// ---------- language ----------
+export async function setLanguage(formData: FormData) {
+  const lang = formData.get("lang");
+  if (!isLang(lang)) return;
+  (await cookies()).set(LANG_COOKIE, lang, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+  const user = await currentUser();
+  if (user) db().prepare("UPDATE users SET lang = ? WHERE id = ?").run(lang, user.id);
+  redirect(safeNext(formData.get("next")));
+}
+
+// ---------- accounts ----------
+export type FormState = { error?: string; fields?: Record<string, string> } | undefined;
+
+export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
+  const { lang, t } = await locale();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 40);
+  const phone = normalizePhone(String(formData.get("phone") ?? ""));
+  const pin = String(formData.get("pin") ?? "");
+  const roles = formData.getAll("roles").filter((r): r is Role => ROLES.includes(r as Role));
+  const fields = { name, phone: String(formData.get("phone") ?? "") };
+  if (!name) return { error: t.auth.nameRequired, fields };
+  if (!phone) return { error: t.auth.phoneInvalid, fields };
+  if (!PIN_RE.test(pin)) return { error: t.auth.pinInvalid, fields };
+  if (roles.length === 0) return { error: t.auth.rolesRequired, fields };
+  const exists = db().prepare("SELECT 1 FROM users WHERE phone = ?").get(phone);
+  if (exists) return { error: t.auth.phoneTaken, fields };
+  // Visitors need no approval; providers wait for the team (ID is checked offline).
+  const approved = roles.every((r) => r === "visitor") ? 1 : 0;
+  const r = db()
+    .prepare("INSERT INTO users (name, phone, pin_hash, lang, roles, approved) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(name, phone, hashPin(pin), lang, JSON.stringify(roles), approved);
+  await startSession(Number(r.lastInsertRowid));
+  redirect(safeNext(formData.get("next"), "/me"));
+}
+
+export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
+  const { t } = await locale();
+  const phone = normalizePhone(String(formData.get("phone") ?? ""));
+  const pin = String(formData.get("pin") ?? "");
+  const fields = { phone: String(formData.get("phone") ?? "") };
+  const row = phone
+    ? (db().prepare("SELECT id, pin_hash FROM users WHERE phone = ?").get(phone) as { id: number; pin_hash: string } | undefined)
+    : undefined;
+  if (!row || !PIN_RE.test(pin) || !verifyPin(pin, row.pin_hash)) return { error: t.auth.wrongPin, fields };
+  await startSession(row.id);
+  redirect(safeNext(formData.get("next"), "/"));
+}
+
+export async function signOut() {
+  await endSession();
+  redirect("/");
+}
+
+async function requireUser(next: string) {
+  const user = await currentUser();
+  if (!user) redirect(`/signin?next=${encodeURIComponent(next)}`);
+  return user;
+}
+
+// ---------- orders ----------
+const OrderInput = z.object({
+  placeId: z.number().int().positive(),
+  lines: z.array(z.object({ productId: z.number().int().positive(), qty: z.number().int().min(1).max(99) })).min(1).max(30),
+  note: z.string().max(500),
+  lat: z.number().min(-90).max(90).nullable(),
+  lng: z.number().min(-180).max(180).nullable(),
+});
+
+export async function placeOrder(input: z.infer<typeof OrderInput>): Promise<{ ok: true; id: number } | { ok: false; reason: "auth" | "invalid" }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, reason: "auth" };
+  const parsed = OrderInput.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { placeId, lines, note, lat, lng } = parsed.data;
+  const order = data.createOrder(user.id, placeId, lines, note, lat, lng);
+  if (!order) return { ok: false, reason: "invalid" };
+  bus.emit(userChannel(order.ownerId), { type: "order" });
+  revalidatePath("/bookings");
+  return { ok: true, id: order.id };
+}
+
+export async function moveOrder(formData: FormData) {
+  const user = await requireUser("/bookings");
+  const id = Number(formData.get("id"));
+  const to = String(formData.get("to")) as OrderStatus;
+  const moved = data.moveOrder(user.id, id, to);
+  if (moved) bus.emit(userChannel(moved.visitorId), { type: "order" });
+  revalidatePath("/bookings");
+}
+
+// ---------- follows ----------
+export async function toggleFollow(formData: FormData) {
+  const placeId = Number(formData.get("placeId"));
+  const user = await requireUser(`/places/${placeId}`);
+  data.setFollow(user.id, placeId, formData.get("on") === "1");
+  revalidatePath(`/places/${placeId}`);
+}
+
+// ---------- chat ----------
+export async function startChat(formData: FormData) {
+  const placeId = Number(formData.get("placeId")) || null;
+  const otherId = Number(formData.get("otherId"));
+  const user = await requireUser(placeId ? `/places/${placeId}` : "/chat");
+  const chatId = data.openChat(user.id, otherId, placeId);
+  redirect(chatId ? `/chat/${chatId}` : "/chat");
+}
+
+// ---------- my shop ----------
+const KINDS = ["shop", "farm", "kitchen", "stall"] as const;
+
+export async function createShop(_: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser("/me");
+  const { lang, t } = await locale();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const story = String(formData.get("story") ?? "").trim().slice(0, 600);
+  const kind = String(formData.get("kind"));
+  const lat = Number(formData.get("lat"));
+  const lng = Number(formData.get("lng"));
+  if (!name || !(KINDS as readonly string[]).includes(kind)) return { error: t.auth.invalid };
+  const hasPos = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+  const icons: Record<string, string> = { shop: "🛍️", farm: "🌴", kitchen: "🍲", stall: "🧺" };
+  data.createPlace(user.id, {
+    kind,
+    name,
+    story,
+    storyLang: lang,
+    lat: hasPos ? lat : 23.1405,
+    lng: hasPos ? lng : 53.7865,
+    hours: "",
+    icon: icons[kind],
+  });
+  revalidatePath("/me");
+  return undefined;
+}
+
+export async function addProduct(_: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser("/me");
+  const { t } = await locale();
+  const placeId = Number(formData.get("placeId"));
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const price = Math.round(Number(formData.get("price")));
+  if (!name || !Number.isFinite(price) || price < 1 || price > 100000) return { error: t.auth.invalid };
+  if (!data.addProduct(user.id, placeId, name, price, "🛍️")) return { error: t.app.error };
+  revalidatePath("/me");
+  revalidatePath(`/places/${placeId}`);
+  return undefined;
+}
