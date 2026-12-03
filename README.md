@@ -60,8 +60,10 @@ Invented test data is loaded only for automated tests (`SEED=demo`), never in pr
 
 | Name | Needed | What it does |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | For real translation | Server-side only. Set it in the hosting panel, never in the code. Without it, chats show the original text. |
-| `AI_MODEL` | No | Translation model. Default `claude-opus-5-5`. |
+| `LIBRETRANSLATE_URL` | For free translation (default) | Address of our own LibreTranslate server, e.g. `http://libretranslate:5000`. Free and open source. Without any translator, chats show the original text. |
+| `LIBRETRANSLATE_KEY` | No | Only if your LibreTranslate server requires keys. |
+| `ANTHROPIC_API_KEY` | Optional (paid) | Better AI translation, used only when `LIBRETRANSLATE_URL` is not set. Server-side only: set it in the hosting panel, never in the code. |
+| `AI_MODEL` | No | AI translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
 | `SEED` | No | `demo` adds invented test data (tests only); `off` adds nothing. |
 | `SEED_PIN` | Tests only | PIN for the test accounts. |
@@ -86,12 +88,13 @@ The `Dockerfile` builds a small production image. On Dokploy (or any Docker host
 
 1. Create an application from this repository, build type **Dockerfile**.
 2. Add a volume mounted at `/data` so the database survives restarts.
-3. Add the environment variables above (at least `PUBLIC_URL`; `ANTHROPIC_API_KEY` for real translation).
-4. Expose port `3000` with HTTPS on your domain.
+3. Add a second application from the Docker image `libretranslate/libretranslate` (port 5000, a volume at `/home/libretranslate/.local` so models download once). Optional: `LT_LOAD_ONLY=en,ar,hi,ur,bn,ru,zh,fr,de,es,tr,fa,tl` to load only the languages we use.
+4. Add the environment variables above (at least `PUBLIC_URL` and `LIBRETRANSLATE_URL`).
+5. Expose port `3000` with HTTPS on your domain.
 
 ## Technology
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Leaflet + OpenStreetMap, the Anthropic API for translation (server-side, cached per message and language), Vitest and Playwright.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Leaflet + OpenStreetMap, free self-hosted LibreTranslate for translation (optional Anthropic API), cached per message and language, Vitest and Playwright.
 
 All code in this repository was written during the hackathon, from 1 December 2026. Open-source libraries are listed in `package.json`.
 

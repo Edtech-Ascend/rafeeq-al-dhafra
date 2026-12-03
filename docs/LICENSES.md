@@ -18,7 +18,8 @@ Checked 3 Dec 2026 with `license-checker-rseidelsohn --production`. Everything b
 | Service | Cost | Notes |
 |---|---|---|
 | OpenStreetMap tile server (`tile.openstreetmap.org`) | Free | Fine for the hackathon and the demo. Its usage policy does not allow heavy commercial traffic, so before a real launch switch to a free-tier tile provider or self-hosted tiles (one config line). |
-| Anthropic API (translation, AI guide) | Paid per use | Pay-as-you-go, no licence fee; the app's own code and output stay ours. Translations are cached so each message is translated once per language. |
+| LibreTranslate (default translator, our own server) | Free | Open source (AGPL-3.0), run as a separate Docker service; the app only calls its web API, so our code stays under our own licence. Translation models come from Argos Translate (open models, free for commercial use). No account, no per-message cost. |
+| Anthropic API (optional, better translation) | Paid per use | Pay-as-you-go, no licence fee; the app's own code and output stay ours. Translations are cached so each message is translated once per language. |
 | Google Maps / Apple Maps | Free links only | The app only opens directions links; it does not embed Google's map or use a Google API key. |
 
 The app's own code is written from scratch for the hackathon (from 1 Dec 2026). No ready-made app or template is used.
