@@ -31,7 +31,7 @@ export default async function ChatPage({ params }: PageProps<"/chat/[id]">) {
           </p>
         </div>
       </header>
-      <ChatThread chatId={chat.id} initial={initial} t={t} />
+      <ChatThread chatId={chat.id} initial={initial} t={t} lang={lang} />
     </section>
   );
 }

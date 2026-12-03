@@ -5,15 +5,19 @@ import { fmt, type Messages } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/i18n/languages";
 import type { ChatMessageView } from "@/lib/server/chat-view";
 import { Icon } from "./Icon";
+import { MicButton, SpeakButton } from "./VoiceButtons";
 
 const langName = (code: string) => LANGUAGES.find((l) => l.code === code)?.name ?? code;
 
-function Bubble({ m, t }: { m: ChatMessageView; t: Messages }) {
+function Bubble({ m, t, lang }: { m: ChatMessageView; t: Messages; lang: string }) {
   const [showOriginal, setShowOriginal] = useState(false);
   return (
     <li className={`flex ${m.mine ? "justify-end" : "justify-start"}`} data-testid="message">
       <div className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.mine ? "rounded-ee-sm bg-palm text-on-palm" : "rounded-es-sm border border-line bg-surface"}`}>
-        <p dir="auto" className="whitespace-pre-wrap break-words">{m.text}</p>
+        <p dir="auto" className="whitespace-pre-wrap break-words">
+          {m.text}
+          {!m.mine && <SpeakButton text={m.text} lang={m.failed ? m.originalLang : lang} label={t.voice.listen} className="ms-1 align-middle" />}
+        </p>
         {m.translated && (
           <div className="mt-1 text-xs opacity-80">
             <button type="button" onClick={() => setShowOriginal((v) => !v)} aria-expanded={showOriginal} className="min-h-6 underline">
@@ -28,7 +32,7 @@ function Bubble({ m, t }: { m: ChatMessageView; t: Messages }) {
   );
 }
 
-export function ChatThread({ chatId, initial, t }: { chatId: number; initial: ChatMessageView[]; t: Messages }) {
+export function ChatThread({ chatId, initial, t, lang }: { chatId: number; initial: ChatMessageView[]; t: Messages; lang: string }) {
   const [msgs, setMsgs] = useState<ChatMessageView[]>(initial);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -80,13 +84,14 @@ export function ChatThread({ chatId, initial, t }: { chatId: number; initial: Ch
       {msgs.length === 0 ? (
         <p className="card p-5 text-center text-ink-2">{t.chat.placeholder}</p>
       ) : (
-        <ul className="space-y-2" aria-live="polite">{msgs.map((m) => <Bubble key={m.id} m={m} t={t} />)}</ul>
+        <ul className="space-y-2" aria-live="polite">{msgs.map((m) => <Bubble key={m.id} m={m} t={t} lang={lang} />)}</ul>
       )}
       <div ref={end} />
       <form onSubmit={send} className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] mt-4 flex gap-2 border-t border-line bg-bg py-3">
         <label htmlFor="msg" className="sr-only">{t.chat.placeholder}</label>
         <input id="msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} autoComplete="off"
           placeholder={t.chat.placeholder} dir="auto" className="field flex-1" />
+        <MicButton lang={lang} onText={setText} onFinal={(v) => v && setText(v)} label={t.voice.speak} stopLabel={t.voice.stop} />
         <button type="submit" disabled={sending || !text.trim()} className="btn-primary size-12 shrink-0 px-0" aria-label={t.chat.send}>
           <Icon name="send" size={20} flip />
         </button>
