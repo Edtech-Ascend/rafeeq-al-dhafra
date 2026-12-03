@@ -10,6 +10,11 @@ import { placesOwnedBy, productsOf, publicUser } from "@/lib/server/data";
 import { userStats } from "@/lib/server/reviews";
 import { Avatar } from "@/components/Avatar";
 import { ProfileForm } from "@/components/ProfileForm";
+import { VerifyCard } from "@/components/VerifyCard";
+import { LiveRefresh } from "@/components/LiveRefresh";
+import { isHelper } from "@/lib/server/help";
+import { uaepassConfig } from "@/lib/server/uaepass";
+import { whatsappEnabled } from "@/lib/server/whatsapp";
 import { RatingBadge } from "@/components/Stars";
 import { locale } from "@/lib/server/locale";
 
@@ -17,7 +22,8 @@ export const metadata = { title: "My account" };
 
 const SELLER_ROLES = ["family", "kitchen", "craft", "host", "rental"];
 
-export default async function Me() {
+export default async function Me({ searchParams }: PageProps<"/me">) {
+  const verifyResult = (await searchParams).verify;
   const [{ lang, t }, user] = await Promise.all([locale(), currentUser()]);
   if (!user) {
     return (
@@ -32,6 +38,7 @@ export default async function Me() {
   const seller = user.roles.some((r) => SELLER_ROLES.includes(r));
   return (
     <section className="space-y-5">
+      <LiveRefresh />
       <div className="card p-4">
         <div className="flex items-center gap-3">
           <Avatar name={user.name} photo={profile?.photo} id={user.id} size={56} />
@@ -48,6 +55,11 @@ export default async function Me() {
         <Link href="/language" className="btn-quiet mt-4 w-full"><Icon name="globe" size={18} /> {t.me.language}: {langInfo(lang).name}</Link>
       </div>
 
+      {profile && (isHelper(user.roles) || whatsappEnabled()) && (
+        <VerifyCard t={t} idVerified={!!profile.id_verified} phoneVerified={profile.phone_verified}
+          showId={isHelper(user.roles) && uaepassConfig().enabled} showPhone={whatsappEnabled()}
+          result={typeof verifyResult === "string" && /^(ok|basic|failed|cancelled|used|off)$/.test(verifyResult) ? verifyResult : null} />
+      )}
       {profile && <ProfileForm t={t} bio={profile.bio} photo={profile.photo} name={user.name} id={user.id} />}
 
       {(seller || places.length > 0) && (

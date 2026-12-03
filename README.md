@@ -68,6 +68,11 @@ Demo shops and people (marked "Sample") are loaded by default for the hackathon 
 | `SEED` | No | Default `demo`: real places plus demo shops and people marked "Sample". `real`: real places only. `off`: nothing. |
 | `SEED_PIN` | For the demo | PIN for the demo accounts. Set it in the hosting panel. |
 | `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |
+| `NEXT_PUBLIC_MAP_STYLE` | No | Map style. Default OpenFreeMap "liberty" (free, commercial use allowed). |
+| `OVERPASS_URL` | No | Where everyday services (mosques, toilets, ATMs…) are read from OpenStreetMap. Default `https://overpass-api.de/api/interpreter`, refreshed weekly. `POIS=off` turns it off. |
+| `UAEPASS_ENV` | No | `staging` (default, UAE PASS public test client) or `production`. |
+| `UAEPASS_CLIENT_ID`, `UAEPASS_CLIENT_SECRET` | For production | Our own UAE PASS client after onboarding (UAE trade licence needed). Hosting panel only. |
+| `WHATSAPP_NUMBER`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | For phone checks | WhatsApp Cloud API number and webhook secrets. The webhook is `/api/whatsapp/webhook`. Receiving messages is free. Hosting panel only. |
 | `TRANSLATOR=mock` | Tests only | Fake translator that prefixes `[lang]`, used in CI. |
 
 ## Tests
