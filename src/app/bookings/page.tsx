@@ -3,12 +3,15 @@ import { moveOrder, startChat } from "@/app/actions";
 import { DirectionsButton } from "@/components/DirectionsSheet";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { RateForm } from "@/components/RateForm";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { fmt, type Messages } from "@/lib/i18n";
 import { NEXT_STATUS } from "@/lib/orders";
 import { currentUser } from "@/lib/server/auth";
 import { ordersForOwner, ordersOfVisitor, placesOwnedBy, type OrderRow } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
+import { reviewedIds } from "@/lib/server/reviews";
+import { rateLabels } from "@/lib/rate-labels";
 
 export const metadata = { title: "Bookings" };
 
@@ -19,7 +22,7 @@ const STATUS_STYLE: Record<string, string> = {
   declined: "bg-danger/10 text-danger",
 };
 
-function OrderCard({ o, t, asOwner, otherId }: { o: OrderRow; t: Messages; asOwner: boolean; otherId: number }) {
+function OrderCard({ o, t, asOwner, otherId, canRate, rated }: { o: OrderRow; t: Messages; asOwner: boolean; otherId: number; canRate?: boolean; rated?: boolean }) {
   const status = t.orders[`status_${o.status}` as keyof Messages["orders"]];
   const actions = asOwner ? NEXT_STATUS[o.status] : [];
   const label: Record<string, string> = { accepted: t.orders.accept, declined: t.orders.decline, done: t.orders.done };
@@ -62,6 +65,8 @@ function OrderCard({ o, t, asOwner, otherId }: { o: OrderRow; t: Messages; asOwn
           </form>
         ))}
       </div>
+      {canRate && <RateForm source="order" id={o.id} name={o.place_name} labels={rateLabels(t)} />}
+      {rated && <p className="text-sm font-semibold text-palm">🎉 {t.rating.thanks}</p>}
     </li>
   );
 }
@@ -79,6 +84,7 @@ export default async function Bookings() {
   const owns = placesOwnedBy(user.id).length > 0;
   const incoming = owns ? ordersForOwner(user.id) : [];
   const mine = ordersOfVisitor(user.id);
+  const rated = reviewedIds(user.id, "order");
   return (
     <section className="space-y-6">
       <LiveRefresh />
@@ -102,7 +108,7 @@ export default async function Bookings() {
             <Link href="/map?kind=shop" className="btn-primary w-full">{t.home.familyShops}</Link>
           </div>
         ) : (
-          <ul className="space-y-3">{mine.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner={false} otherId={o.owner_id} />)}</ul>
+          <ul className="space-y-3">{mine.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner={false} otherId={o.owner_id} canRate={o.status === "done" && !rated.has(o.id)} rated={rated.has(o.id)} />)}</ul>
         )}
       </div>
     </section>

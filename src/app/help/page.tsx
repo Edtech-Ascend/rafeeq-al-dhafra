@@ -4,12 +4,16 @@ import { DirectionsButton } from "@/components/DirectionsSheet";
 import { HelpForm } from "@/components/HelpForm";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { RateForm } from "@/components/RateForm";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { HELP_ICON, HELP_KINDS, isHelpKind } from "@/lib/help";
 import { fmt, type Messages } from "@/lib/i18n";
 import { currentUser } from "@/lib/server/auth";
 import { helpForHelper, helpOfVisitor, isHelper, type HelpRow } from "@/lib/server/help";
 import { locale } from "@/lib/server/locale";
+import { reviewedIds, userStats } from "@/lib/server/reviews";
+import { rateLabels } from "@/lib/rate-labels";
+import { RatingBadge } from "@/components/Stars";
 import { translate } from "@/lib/server/translate";
 import { isLang } from "@/lib/i18n/languages";
 
@@ -22,7 +26,7 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: "bg-surface-2 text-ink-2",
 };
 
-async function RequestCard({ h, t, lang, as }: { h: HelpRow; t: Messages; lang: string; as: "visitor" | "helper" }) {
+async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: Messages; lang: string; as: "visitor" | "helper"; canRate?: boolean; rated?: boolean }) {
   const status = t.help[`status_${h.status}` as keyof Messages["help"]];
   const note = h.note && isLang(h.lang) && isLang(lang) ? await translate(h.note, h.lang, lang) : null;
   return (
@@ -31,7 +35,12 @@ async function RequestCard({ h, t, lang, as }: { h: HelpRow; t: Messages; lang: 
         <div className="min-w-0">
           <p className="font-bold"><span aria-hidden="true">{HELP_ICON[h.kind]}</span> {t.help[h.kind]}</p>
           {as === "helper" && <p className="text-sm text-ink-2">{fmt(t.help.from, { name: h.visitor_name })}</p>}
-          {as === "visitor" && h.helper_name && h.status === "accepted" && <p className="text-sm font-semibold text-palm">{fmt(t.help.by, { name: h.helper_name })}</p>}
+          {as === "visitor" && h.helper_name && h.helper_id && h.status === "accepted" && (
+            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-palm">
+              <Link href={`/u/${h.helper_id}`} className="underline">{fmt(t.help.by, { name: h.helper_name })}</Link>
+              <RatingBadge stats={userStats(h.helper_id)} newLabel={t.rating.new} topLabel={t.rating.top} />
+            </p>
+          )}
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLE[h.status]}`}>{status}</span>
       </div>
@@ -69,6 +78,8 @@ async function RequestCard({ h, t, lang, as }: { h: HelpRow; t: Messages; lang: 
           </form>
         )}
       </div>
+      {canRate && h.helper_name && <RateForm source="help" id={h.id} name={h.helper_name} labels={rateLabels(t)} />}
+      {rated && <p className="text-sm font-semibold text-palm">🎉 {t.rating.thanks}</p>}
     </li>
   );
 }
@@ -78,6 +89,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
   const [{ lang, t }, user] = await Promise.all([locale(), currentUser()]);
   const kind = isHelpKind(sp.kind) ? sp.kind : null;
   const mine = user ? helpOfVisitor(user.id) : [];
+  const rated = user ? reviewedIds(user.id, "help") : new Set<number>();
   const helper = user && isHelper(user.roles) ? helpForHelper(user) : null;
 
   return (
@@ -129,7 +141,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
       {mine.length > 0 && (
         <div>
           <h2 className="mb-2 text-lg font-bold">{t.help.mine}</h2>
-          <ul className="space-y-3">{mine.map((h) => <RequestCard key={h.id} h={h} t={t} lang={lang} as="visitor" />)}</ul>
+          <ul className="space-y-3">{mine.map((h) => <RequestCard key={h.id} h={h} t={t} lang={lang} as="visitor" canRate={h.status === "done" && !rated.has(h.id)} rated={rated.has(h.id)} />)}</ul>
         </div>
       )}
     </section>
