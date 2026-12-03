@@ -138,6 +138,8 @@ export type ChatSummary = {
   place_icon: string | null;
   last_text: string | null;
   last_at: string | null;
+  last_sender: number | null;
+  last_lang: string | null;
 };
 
 /** Find or create the chat between two people (optionally about one place). */
@@ -158,7 +160,7 @@ export function chatsOf(userId: number): ChatSummary[] {
       `SELECT c.id,
               CASE WHEN c.a_id = ? THEN c.b_id ELSE c.a_id END AS other_id,
               u.name AS other_name, p.name AS place_name, p.icon AS place_icon,
-              m.text AS last_text, m.created_at AS last_at
+              m.text AS last_text, m.created_at AS last_at, m.sender_id AS last_sender, m.lang AS last_lang
        FROM chats c
        JOIN users u ON u.id = CASE WHEN c.a_id = ? THEN c.b_id ELSE c.a_id END
        LEFT JOIN places p ON p.id = c.place_id

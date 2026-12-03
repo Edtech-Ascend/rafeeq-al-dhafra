@@ -3,12 +3,14 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { currentUser } from "@/lib/server/auth";
 import { chatsOf } from "@/lib/server/data";
+import { isLang } from "@/lib/i18n/languages";
 import { locale } from "@/lib/server/locale";
+import { translate } from "@/lib/server/translate";
 
 export const metadata = { title: "Chats" };
 
 export default async function Chats() {
-  const [{ t }, user] = await Promise.all([locale(), currentUser()]);
+  const [{ lang, t }, user] = await Promise.all([locale(), currentUser()]);
   if (!user) {
     return (
       <section>
@@ -17,7 +19,13 @@ export default async function Chats() {
       </section>
     );
   }
-  const chats = chatsOf(user.id);
+  // Show the last message in the reader's language too.
+  const chats = await Promise.all(
+    chatsOf(user.id).map(async (c) => {
+      if (!c.last_text || c.last_sender === user.id || !isLang(c.last_lang)) return c;
+      return { ...c, last_text: (await translate(c.last_text, c.last_lang, lang)).text };
+    }),
+  );
   return (
     <section>
       <LiveRefresh />
