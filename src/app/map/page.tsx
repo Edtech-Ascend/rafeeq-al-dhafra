@@ -40,12 +40,10 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
                     <span className="block truncate font-semibold" dir="auto">{p.name}</span>
                     <span className="block text-sm text-ink-2">{kindLabel(p.kind)} · <span dir="auto">{p.hours}</span></span>
                   </span>
-                  {p.is_sample === 1 && <span className="chip">{t.app.sample}</span>}
                 </Link>
               </li>
             ))}
           </ul>
-          {places.some((p) => p.is_sample === 1) && <p className="mt-3 text-xs text-ink-2">{t.app.sampleNote}</p>}
         </>
       )}
     </section>

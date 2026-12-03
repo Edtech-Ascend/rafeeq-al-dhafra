@@ -34,7 +34,6 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             {t.kinds[place.kind as keyof Messages["kinds"]] ?? place.kind}
             {place.hours && <> · <span dir="auto">{place.hours}</span></>}
           </p>
-          {place.is_sample === 1 && <span className="chip mt-1">{t.app.sampleNote}</span>}
         </div>
       </header>
 
@@ -91,6 +90,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
           <OrderForm t={t} placeId={place.id} products={products} signedIn={!!user} />
         )}
       </section>
+      {place.is_sample === 1 && <p className="pt-2 text-center text-xs text-ink-2">ⓘ {t.app.sampleNote}</p>}
     </article>
   );
 }
