@@ -1,0 +1,110 @@
+import "server-only";
+import Database from "better-sqlite3";
+import fs from "node:fs";
+import path from "node:path";
+import { seed } from "./seed";
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL UNIQUE,
+  pin_hash TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'en',
+  roles TEXT NOT NULL DEFAULT '["visitor"]',
+  approved INTEGER NOT NULL DEFAULT 0,
+  is_sample INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS places (
+  id INTEGER PRIMARY KEY,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  story TEXT NOT NULL DEFAULT '',
+  story_lang TEXT NOT NULL DEFAULT 'ar',
+  lat REAL NOT NULL,
+  lng REAL NOT NULL,
+  hours TEXT NOT NULL DEFAULT '',
+  icon TEXT NOT NULL DEFAULT '📍',
+  is_sample INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY,
+  place_id INTEGER NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  price_aed INTEGER NOT NULL,
+  icon TEXT NOT NULL DEFAULT '🛍️'
+);
+CREATE TABLE IF NOT EXISTS follows (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  place_id INTEGER NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, place_id)
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY,
+  place_id INTEGER NOT NULL REFERENCES places(id),
+  visitor_id INTEGER NOT NULL REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT 'new',
+  note TEXT NOT NULL DEFAULT '',
+  lat REAL,
+  lng REAL,
+  total_aed INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS order_items (
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id),
+  name TEXT NOT NULL,
+  qty INTEGER NOT NULL,
+  price_aed INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS chats (
+  id INTEGER PRIMARY KEY,
+  a_id INTEGER NOT NULL REFERENCES users(id),
+  b_id INTEGER NOT NULL REFERENCES users(id),
+  place_id INTEGER REFERENCES places(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (a_id, b_id, place_id)
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY,
+  chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+  sender_id INTEGER NOT NULL REFERENCES users(id),
+  text TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS messages_chat ON messages(chat_id, id);
+CREATE TABLE IF NOT EXISTS translations (
+  key TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`;
+
+function open(): Database.Database {
+  const file = process.env.DB_PATH ?? path.join(process.cwd(), "data", "rafeeq.db");
+  if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
+  const db = new Database(file);
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  db.exec(SCHEMA);
+  const { n } = db.prepare("SELECT COUNT(*) AS n FROM places").get() as { n: number };
+  if (n === 0 && process.env.SEED !== "off") seed(db);
+  return db;
+}
+
+// One connection per server process (kept across hot reloads in dev).
+const g = globalThis as unknown as { __rafeeqDb?: Database.Database };
+export function db(): Database.Database {
+  g.__rafeeqDb ??= open();
+  return g.__rafeeqDb;
+}
