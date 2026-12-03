@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import path from "node:path";
 
 const PORT = 3200;
 const prod = !!process.env.CI;
@@ -33,6 +34,7 @@ export default defineConfig({
       SEED: "demo",
       TRANSLATOR: "mock",
       SEED_PIN: "1234",
+      POIS_FIXTURE: path.resolve("tests/fixtures/overpass-sample.json"),
       INSECURE_COOKIES: "1",
       NEXT_TELEMETRY_DISABLED: "1",
     },

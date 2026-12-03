@@ -1,51 +1,186 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import type * as Leaflet from "leaflet";
+import { useEffect, useRef, useState } from "react";
 import { addBaseMap } from "@/lib/basemap";
-import { useEffect, useRef } from "react";
+import { googleSearchNear } from "@/lib/places";
+import { POI_CATS, POI_ICON, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
+import { openDirections } from "./DirectionsSheet";
 
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string };
 
-/** OpenStreetMap with one marker per place. Leaflet only runs in the browser. */
-export function PlacesMap({ places, center, openLabel }: { places: MapPlace[]; center: [number, number]; openLabel: string }) {
-  const el = useRef<HTMLDivElement>(null);
+type Labels = {
+  open: string; directions: string; nearMe: string; services: string; zoomIn: string; noServices: string; findInGoogle: string; findHint: string;
+  poi: Record<PoiCat, string>;
+};
 
+const MIN_POI_ZOOM = 12;
+const MAX_POI_PINS = 400;
+
+function popupFor(title: string, sub: string, actions: HTMLElement[]) {
+  const box = document.createElement("div");
+  const t = document.createElement("strong");
+  t.textContent = title;
+  t.dir = "auto";
+  const s = document.createElement("div");
+  s.textContent = sub;
+  box.append(t, s, ...actions);
+  return box;
+}
+
+function dirButton(label: string, lat: number, lng: number, name: string) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "place-pop-link";
+  b.textContent = label;
+  b.onclick = () => openDirections({ lat, lng, name });
+  return b;
+}
+
+/**
+ * The main map: our people and places, plus everyday services from OpenStreetMap
+ * (mosques, toilets, ATMs…) that visitors can switch on and off. Leaflet only runs in the browser.
+ */
+export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels }) {
+  const el = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<Leaflet.Map | null>(null);
+  const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const [ready, setReady] = useState(false);
+  const [pois, setPois] = useState<Poi[] | null>(null);
+  const [on, setOn] = useState<Set<PoiCat>>(() => new Set(POI_CATS));
+  const [view, setView] = useState({ zoom: 0, lat: center[0], lng: center[1] });
+
+  // Create the map and our own pins.
   useEffect(() => {
-    let map: import("leaflet").Map | undefined;
     let cancelled = false;
     (async () => {
       const L = await import("leaflet");
       if (cancelled || !el.current) return;
-      map = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(center, 11);
+      const map = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(center, 11);
+      mapRef.current = map;
       addBaseMap(L, map).catch(() => {});
       const bounds: [number, number][] = [];
       for (const p of places) {
-        const icon = L.divIcon({
-          className: "",
-          html: `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`,
-          iconSize: [40, 40],
-          iconAnchor: [20, 38],
-        });
-        const popup = document.createElement("div");
-        const title = document.createElement("strong");
-        title.textContent = p.name;
-        const kind = document.createElement("div");
-        kind.textContent = p.kindLabel;
+        const icon = L.divIcon({ className: "", html: `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`, iconSize: [40, 40], iconAnchor: [20, 38] });
         const link = document.createElement("a");
         link.href = `/places/${p.id}`;
-        link.textContent = openLabel;
+        link.textContent = labels.open;
         link.className = "place-pop-link";
-        popup.append(title, kind, link);
-        L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name }).addTo(map).bindPopup(popup);
+        L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name, zIndexOffset: 1000 })
+          .addTo(map)
+          .bindPopup(popupFor(p.name, p.kindLabel, [link, dirButton(labels.directions, p.lat, p.lng, p.name)]));
         bounds.push([p.lat, p.lng]);
       }
       if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+      poiLayer.current = L.layerGroup().addTo(map);
+      const track = () => {
+        const c = map.getCenter();
+        setView({ zoom: map.getZoom(), lat: c.lat, lng: c.lng });
+      };
+      map.on("moveend", track);
+      track();
+      setReady(true);
     })();
     return () => {
       cancelled = true;
-      map?.remove();
+      mapRef.current?.remove();
+      mapRef.current = null;
+      poiLayer.current = null;
     };
-  }, [places, center, openLabel]);
+  }, [places, center, labels.open, labels.directions]);
 
-  return <div ref={el} className="h-[52dvh] min-h-72 w-full overflow-hidden rounded-2xl border border-line" data-testid="map" />;
+  // Load everyday services once.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/pois")
+      .then((r) => (r.ok ? r.json() : { pois: [] }))
+      .then((d: { pois: [string, PoiCat, string, string, string, number, number][] }) => {
+        if (!cancelled) setPois(d.pois.map(([id, cat, name, nameAr, nameEn, lat, lng]) => ({ id, cat, name, nameAr, nameEn, lat, lng })));
+      })
+      .catch(() => !cancelled && setPois([]));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Draw the services that are switched on and inside the view.
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = poiLayer.current;
+    if (!ready || !map || !layer || !pois) return;
+    let cancelled = false;
+    (async () => {
+      const L = await import("leaflet");
+      if (cancelled) return;
+      layer.clearLayers();
+      if (view.zoom < MIN_POI_ZOOM) return;
+      const box = map.getBounds().pad(0.2);
+      let n = 0;
+      for (const p of pois) {
+        if (!on.has(p.cat) || !box.contains([p.lat, p.lng])) continue;
+        if (++n > MAX_POI_PINS) break;
+        const kind = labels.poi[p.cat];
+        const title = poiName(p, lang) || kind;
+        const icon = L.divIcon({ className: "", html: `<span class="poi-pin" aria-hidden="true">${POI_ICON[p.cat]}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
+        L.marker([p.lat, p.lng], { icon, title, alt: title, keyboard: false })
+          .bindPopup(popupFor(title, kind, [dirButton(labels.directions, p.lat, p.lng, title)]))
+          .addTo(layer);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, pois, on, view, lang, labels.poi, labels.directions]);
+
+  const toggle = (c: PoiCat) =>
+    setOn((s) => {
+      const next = new Set(s);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      return next;
+    });
+
+  const hint = pois && pois.length === 0 ? labels.noServices : view.zoom < MIN_POI_ZOOM ? labels.zoomIn : null;
+
+  // Jump to the visitor's own spot (or zoom in where they are looking) so nearby services show.
+  function nearMe() {
+    const map = mapRef.current;
+    if (!map) return;
+    const fallback = () => map.setView(map.getCenter(), Math.max(map.getZoom(), MIN_POI_ZOOM + 1));
+    if (!navigator.geolocation) return fallback();
+    navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), fallback, { timeout: 8000 });
+  }
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <h2 className="mb-2 text-sm font-semibold text-ink-2">{labels.services}</h2>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={labels.services} data-testid="poi-filters">
+          {POI_CATS.map((c) => (
+            <button key={c} type="button" aria-pressed={on.has(c)} onClick={() => toggle(c)}
+              className={`chip min-h-9 shrink-0 px-3 ${on.has(c) ? "bg-palm! text-on-palm!" : ""}`}>
+              <span aria-hidden="true">{POI_ICON[c]}</span> {labels.poi[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div ref={el} className="h-[52dvh] min-h-72 w-full overflow-hidden rounded-2xl border border-line" data-testid="map" />
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={nearMe} disabled={!ready} className="btn-quiet min-h-11 shrink-0 px-4">📍 {labels.nearMe}</button>
+        {hint && <p className="text-sm text-ink-2" role="status">{hint}</p>}
+      </div>
+      <details className="card p-3">
+        <summary className="cursor-pointer font-semibold">{labels.findInGoogle}</summary>
+        <p className="mt-1 text-xs text-ink-2">{labels.findHint}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {POI_CATS.map((c) => (
+            <a key={c} href={googleSearchNear(POI_SEARCH[c], view.lat, view.lng)} target="_blank" rel="noopener noreferrer" className="chip min-h-9 px-3">
+              <span aria-hidden="true">{POI_ICON[c]}</span> {labels.poi[c]}
+            </a>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
 }

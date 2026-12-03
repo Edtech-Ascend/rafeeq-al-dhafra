@@ -9,7 +9,7 @@ import { locale } from "@/lib/server/locale";
 export const metadata = { title: "Map" };
 
 export default async function MapPage({ searchParams }: PageProps<"/map">) {
-  const { t } = await locale();
+  const { lang, t } = await locale();
   const onlyShops = (await searchParams).kind === "shop";
   const all = listPlaces();
   const places = onlyShops ? all.filter((p) => (SELLING_KINDS as readonly string[]).includes(p.kind)) : all;
@@ -29,7 +29,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
         <p className="card p-6 text-center text-ink-2">{t.map.empty}</p>
       ) : (
         <>
-          <PlacesMap places={pins} center={MAP_CENTER} openLabel={t.map.open} />
+          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} />
           <h2 className="mt-5 mb-2 text-lg font-bold">{t.map.list}</h2>
           <ul className="space-y-2">
             {places.map((p) => (

@@ -130,3 +130,23 @@ html.large-text {
   font-weight: 700;
   color: #2e6a4d;
 }
+.poi-pin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  font-size: 15px;
+  line-height: 1;
+}
+.leaflet-container button.place-pop-link {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}

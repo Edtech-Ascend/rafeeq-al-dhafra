@@ -39,6 +39,32 @@ test("map shows sample places with pins and a list", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Mohamed's Family Dates/ })).toBeVisible();
 });
 
+test("map shows services from OpenStreetMap and offers Open with", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 23.139, longitude: 53.785 }); // Mezaira'a
+  await chooseLanguage(page, "English");
+  await page.goto("/map");
+  const filters = page.getByTestId("poi-filters");
+  await expect(filters.getByRole("button", { name: /Mosques/ })).toHaveAttribute("aria-pressed", "true");
+  // (retry: the dev server may rebuild the page once while it first compiles)
+  await expect(async () => {
+    await page.getByRole("button", { name: /Near me/ }).click();
+    await expect(page.locator(".poi-pin")).toHaveCount(4, { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
+  // Switching a category off hides its pins.
+  const before = await page.locator(".poi-pin").count();
+  await filters.getByRole("button", { name: /Mosques/ }).click();
+  await expect(page.locator(".poi-pin")).toHaveCount(before - 1);
+  // Directions sheet from a place page.
+  await page.goto("/places/1");
+  await page.getByRole("button", { name: "Directions" }).click();
+  const sheet = page.getByTestId("directions-sheet");
+  await expect(sheet.getByRole("link", { name: /Google Maps/ })).toHaveAttribute("href", /travelmode=driving/);
+  await sheet.getByRole("button", { name: /Walking/ }).click();
+  await expect(sheet.getByRole("link", { name: /Google Maps/ })).toHaveAttribute("href", /travelmode=walking/);
+  await expect(sheet.getByRole("link", { name: /Waze/ })).toHaveCount(0);
+});
+
 test("page fits a phone without sideways scrolling", async ({ page }) => {
   await chooseLanguage(page, "English");
   for (const path of ["/", "/map", "/places/1", "/signup"]) {
