@@ -18,6 +18,10 @@ import { uaepassConfig } from "@/lib/server/uaepass";
 import { whatsappEnabled } from "@/lib/server/whatsapp";
 import { RatingBadge } from "@/components/Stars";
 import { locale } from "@/lib/server/locale";
+import { setVerifiedOnly } from "@/app/actions";
+import { TrustBadge } from "@/components/TrustBadge";
+import { trustOf } from "@/lib/server/trust";
+import { db } from "@/lib/server/db";
 
 export const metadata = { title: "My account" };
 
@@ -37,6 +41,8 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   const places = placesOwnedBy(user.id);
   const profile = publicUser(user.id);
   const seller = user.roles.some((r) => SELLER_ROLES.includes(r));
+  const trust = trustOf(user.id);
+  const verifiedOnly = !!(db().prepare("SELECT verified_only FROM users WHERE id = ?").get(user.id) as { verified_only: number } | undefined)?.verified_only;
   return (
     <section className="space-y-5">
       <LiveRefresh />
@@ -48,6 +54,8 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
             <p className="text-ink-2" dir="ltr">{user.phone}</p>
           </div>
         </div>
+        <TrustBadge t={t} info={trust} />
+        {trust.frozen && <p role="alert" className="mt-2 rounded-xl bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">{t.trust.frozen}</p>}
         <div className="mt-2"><RatingBadge stats={userStats(user.id)} newLabel={t.rating.new} topLabel={t.rating.top} /></div>
         <Link href={`/u/${user.id}`} className="mt-2 inline-block text-sm font-semibold text-palm underline">{t.profile.title}</Link>
         {isAdmin(user) && <Link href="/admin" className="btn-accent mt-3 w-full">{t.admin.open}</Link>}
@@ -83,6 +91,18 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
             </div>
           ))}
           {places.length === 0 && <CreateShopForm t={t} />}
+          {places.length > 0 && (
+            <form action={setVerifiedOnly} className="card flex items-center justify-between gap-3 p-4">
+              <div>
+                <p className="font-bold">{t.trust.verifiedOnly}</p>
+                <p className="text-sm text-ink-2">{t.trust.verifiedOnlyHint}</p>
+              </div>
+              <input type="hidden" name="on" value={verifiedOnly ? "0" : "1"} />
+              <button type="submit" aria-pressed={verifiedOnly} className={`${verifiedOnly ? "btn-primary" : "btn-quiet"} min-h-10 shrink-0 px-4 text-sm`}>
+                {verifiedOnly ? t.trust.on : t.trust.off}
+              </button>
+            </form>
+          )}
         </div>
       )}
 

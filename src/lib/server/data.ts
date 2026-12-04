@@ -1,3 +1,5 @@
+import { PLACE_REPORT_HIDE } from "@/lib/trust";
+import { afterNoShow, isBlocked, orderBlocked } from "./trust";
 import "server-only";
 import { isLang, type Lang } from "@/lib/i18n/languages";
 import { canMove, priceOrder, type CartLine, type OrderStatus } from "@/lib/orders";
@@ -28,7 +30,9 @@ export function listPlaces(): Place[] {
     .prepare(
       `SELECT ${PLACE_COLS.split(", ").map((c) => `p.${c}`).join(", ")} FROM places p
        LEFT JOIN users u ON u.id = p.owner_id
-       WHERE p.owner_id IS NULL OR u.approved = 1 ORDER BY p.id`,
+       WHERE (p.owner_id IS NULL OR (u.approved = 1 AND u.banned = 0))
+         AND (SELECT COUNT(DISTINCT reporter_id) FROM reports r WHERE r.place_id = p.id AND r.status = 'open') < ${PLACE_REPORT_HIDE}
+       ORDER BY p.id`,
     )
     .all() as Place[];
 }
@@ -37,13 +41,13 @@ export function getPlace(id: number): PlaceDetail | null {
   const row = db()
     .prepare(
       `SELECT ${PLACE_COLS.split(", ").map((c) => `p.${c}`).join(", ")}, u.name AS owner_name, COALESCE(u.photo, '') AS owner_photo,
-              COALESCE(u.id_verified, '') AS idv
+              (COALESCE(u.id_verified, '') != '' OR COALESCE(u.team_verified, 0) = 1) AS idv
        FROM places p LEFT JOIN users u ON u.id = p.owner_id WHERE p.id = ?`,
     )
-    .get(id) as (Place & { owner_name: string | null; owner_photo: string; idv: string }) | undefined;
+    .get(id) as (Place & { owner_name: string | null; owner_photo: string; idv: number }) | undefined;
   if (!row) return null;
   const { idv, ...rest } = row;
-  return { ...rest, owner_verified: idv !== "" };
+  return { ...rest, owner_verified: idv === 1 };
 }
 
 export function placesOwnedBy(userId: number): Place[] {
@@ -123,6 +127,8 @@ export function createOrder(visitorId: number, placeId: number, lines: CartLine[
   if (!place || !place.owner_id || place.owner_id === visitorId) return null;
   const priced = priceOrder(lines, productsOf(placeId));
   if (!priced) return null;
+  const blocked = orderBlocked(visitorId, place.owner_id, lat !== null && lng !== null);
+  if (blocked) return { blocked } as const;
   const d = db();
   return d.transaction(() => {
     const r = d
@@ -131,7 +137,7 @@ export function createOrder(visitorId: number, placeId: number, lines: CartLine[
     const id = Number(r.lastInsertRowid);
     const add = d.prepare("INSERT INTO order_items (order_id, product_id, name, qty, price_aed) VALUES (?, ?, ?, ?, ?)");
     for (const i of priced.items) add.run(id, i.productId, i.name, i.qty, i.price_aed);
-    return { id, ownerId: place.owner_id!, total: priced.total };
+    return { id, ownerId: place.owner_id!, total: priced.total, blocked: null };
   })();
 }
 
@@ -142,6 +148,7 @@ export function moveOrder(ownerId: number, orderId: number, to: OrderStatus) {
     .get(orderId) as { status: OrderStatus; owner_id: number; visitor_id: number } | undefined;
   if (!row || row.owner_id !== ownerId || !canMove(row.status, to)) return null;
   db().prepare("UPDATE orders SET status = ? WHERE id = ?").run(to, orderId);
+  if (to === "noshow") afterNoShow(row.visitor_id);
   return { visitorId: row.visitor_id };
 }
 
@@ -160,7 +167,7 @@ export type ChatSummary = {
 
 /** Find or create the chat between two people (optionally about one place). */
 export function openChat(userId: number, otherId: number, placeId: number | null) {
-  if (userId === otherId) return null;
+  if (userId === otherId || isBlocked(userId, otherId)) return null;
   const [a, b] = userId < otherId ? [userId, otherId] : [otherId, userId];
   const d = db();
   const found = d
@@ -220,7 +227,7 @@ export type PublicUser = { id: number; name: string; roles: string[]; photo: str
 
 export function publicUser(id: number): PublicUser | null {
   const r = db()
-    .prepare("SELECT id, name, roles, photo, bio, lang, phone_verified, id_verified, is_sample, created_at FROM users WHERE id = ?")
+    .prepare("SELECT id, name, roles, photo, bio, lang, phone_verified, CASE WHEN id_verified = '' AND team_verified = 1 THEN 'team' ELSE id_verified END AS id_verified, is_sample, created_at FROM users WHERE id = ?")
     .get(id) as { id: number; name: string; roles: string; photo: string; bio: string; lang: string; phone_verified: number; id_verified: string; is_sample: number; created_at: string } | undefined;
   if (!r) return null;
   return { ...r, roles: JSON.parse(r.roles), phone_verified: r.phone_verified === 1, is_sample: r.is_sample === 1 };

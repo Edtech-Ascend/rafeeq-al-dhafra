@@ -1,12 +1,13 @@
 // Pure order rules, shared by server code and tests.
 
-export type OrderStatus = "new" | "accepted" | "declined" | "done";
+export type OrderStatus = "new" | "accepted" | "declined" | "done" | "noshow";
 
 export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
   new: ["accepted", "declined"],
-  accepted: ["done"],
+  accepted: ["done", "noshow"],
   declined: [],
   done: [],
+  noshow: [],
 };
 
 export function canMove(from: OrderStatus, to: OrderStatus): boolean {

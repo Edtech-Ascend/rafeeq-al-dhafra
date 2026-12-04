@@ -8,7 +8,9 @@ import { isHelpKind } from "@/lib/help";
 import { inUae, isShortMapsLink, parseLocation, type LatLng } from "@/lib/geo";
 import { isLang, LANG_COOKIE } from "@/lib/i18n/languages";
 import type { OrderStatus } from "@/lib/orders";
-import { currentUser, endSession, ROLES, startSession, type Role } from "@/lib/server/auth";
+import { currentDevice, currentUser, endSession, ROLES, startSession, type Role } from "@/lib/server/auth";
+import * as trust from "@/lib/server/trust";
+import { isReportKind, NEEDS_VERIFIED } from "@/lib/trust";
 import { bus, HELP_CHANNEL, userChannel } from "@/lib/server/bus";
 import * as data from "@/lib/server/data";
 import { db } from "@/lib/server/db";
@@ -53,13 +55,27 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   if (roles.length === 0) return { error: t.auth.rolesRequired, fields };
   const exists = db().prepare("SELECT 1 FROM users WHERE phone = ?").get(phone);
   if (exists) return { error: t.auth.phoneTaken, fields };
+  if (trust.isBanned("phone", phone)) return { error: t.trust.banned, fields };
+  if (await tooManySignUps()) return { error: t.trust.slowDown, fields };
+  // A new account on a banned browser starts frozen until the team checks it.
+  const frozen = trust.isBanned("device", await currentDevice()) ? 1 : 0;
   // Visitors need no approval; providers wait for the team (ID is checked offline).
   const approved = roles.every((r) => r === "visitor") ? 1 : 0;
   const r = db()
-    .prepare("INSERT INTO users (name, phone, pin_hash, lang, roles, approved) VALUES (?, ?, ?, ?, ?, ?)")
-    .run(name, phone, hashPin(pin), lang, JSON.stringify(roles), approved);
+    .prepare("INSERT INTO users (name, phone, pin_hash, lang, roles, approved, frozen) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(name, phone, hashPin(pin), lang, JSON.stringify(roles), approved, frozen);
   await startSession(Number(r.lastInsertRowid));
   redirect(safeNext(formData.get("next"), "/me"));
+}
+
+// At most 5 new accounts an hour from one network.
+const signUpHits = new Map<string, number[]>();
+async function tooManySignUps() {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const now = Date.now();
+  const list = (signUpHits.get(ip) ?? []).filter((x) => now - x < 3_600_000);
+  signUpHits.set(ip, [...list, now]);
+  return list.length >= 5;
 }
 
 export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
@@ -71,6 +87,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
     ? (db().prepare("SELECT id, pin_hash FROM users WHERE phone = ?").get(phone) as { id: number; pin_hash: string } | undefined)
     : undefined;
   if (!row || !PIN_RE.test(pin) || !verifyPin(pin, row.pin_hash)) return { error: t.auth.wrongPin, fields };
+  if (trust.isBanned("phone", phone)) return { error: t.trust.banned, fields };
   await startSession(row.id);
   redirect(safeNext(formData.get("next"), "/"));
 }
@@ -95,7 +112,8 @@ const OrderInput = z.object({
   lng: z.number().min(-180).max(180).nullable(),
 });
 
-export async function placeOrder(input: z.infer<typeof OrderInput>): Promise<{ ok: true; id: number } | { ok: false; reason: "auth" | "invalid" }> {
+export type OrderRefusal = "auth" | "invalid" | "frozen" | "limit" | "delivery" | "verifiedOnly" | "blocked";
+export async function placeOrder(input: z.infer<typeof OrderInput>): Promise<{ ok: true; id: number } | { ok: false; reason: OrderRefusal }> {
   const user = await currentUser();
   if (!user) return { ok: false, reason: "auth" };
   const parsed = OrderInput.safeParse(input);
@@ -103,6 +121,7 @@ export async function placeOrder(input: z.infer<typeof OrderInput>): Promise<{ o
   const { placeId, lines, note, lat, lng } = parsed.data;
   const order = data.createOrder(user.id, placeId, lines, note, lat, lng);
   if (!order) return { ok: false, reason: "invalid" };
+  if (order.blocked) return { ok: false, reason: order.blocked };
   bus.emit(userChannel(order.ownerId), { type: "order" });
   revalidatePath("/bookings");
   return { ok: true, id: order.id };
@@ -223,6 +242,9 @@ export async function askHelp(_: FormState, formData: FormData): Promise<FormSta
   const note = String(formData.get("note") ?? "").trim().slice(0, 500);
   if (!isHelpKind(kind)) return { error: t.auth.invalid };
   if (kind === "other" && !note) return { error: t.help.noteRequired };
+  const tr = trust.trustOf(user.id);
+  if (tr.frozen) return { error: t.trust.frozen };
+  if ((NEEDS_VERIFIED as readonly string[]).includes(kind) && !tr.verified) return { error: t.trust.needVerified };
   const pos = readPos(formData);
   help.createHelp(user.id, kind, note, lang, pos?.lat ?? null, pos?.lng ?? null);
   bus.emit(HELP_CHANNEL, { type: "help" });
@@ -287,6 +309,53 @@ export async function startPhoneCheck(): Promise<{ link: string } | null> {
   const user = await currentUser();
   if (!user || !whatsappEnabled()) return null;
   return { link: newPhoneCheck(user.id).link };
+}
+
+// ---------- safety: block, report, provider options ----------
+export async function blockUser(formData: FormData) {
+  const user = await requireUser("/chat");
+  const other = Number(formData.get("otherId"));
+  trust.setBlock(user.id, other, formData.get("on") === "1");
+  const back = safeNext(formData.get("next"), "/chat");
+  revalidatePath(back);
+  redirect(back);
+}
+
+export async function report(_: FormState, formData: FormData): Promise<FormState> {
+  const back = safeNext(formData.get("next"), "/");
+  const user = await requireUser(back);
+  const { t } = await locale();
+  const kind = formData.get("kind");
+  if (!isReportKind(kind)) return { error: t.auth.invalid };
+  const num = (k: string) => Number(formData.get(k)) || null;
+  const chatId = num("chatId");
+  // Only report a chat you are in.
+  if (chatId && !data.chatFor(user.id, chatId)) return { error: t.auth.invalid };
+  trust.addReport(user.id, { kind, targetId: num("targetId"), placeId: num("placeId"), chatId, note: String(formData.get("note") ?? "").trim() });
+  revalidatePath("/admin");
+  return { fields: { sent: "1" } };
+}
+
+export async function setVerifiedOnly(formData: FormData) {
+  const user = await requireUser("/me");
+  trust.setVerifiedOnly(user.id, formData.get("on") === "1");
+  revalidatePath("/me");
+}
+
+// ---------- team: trust decisions ----------
+export async function teamAction(formData: FormData) {
+  const user = await requireUser("/admin");
+  if (!isAdmin(user)) return;
+  const id = Number(formData.get("id"));
+  const on = formData.get("on") === "1";
+  switch (formData.get("do")) {
+    case "verify": trust.setTeamVerified(id, on); break;
+    case "freeze": trust.setFrozen(id, on); break;
+    case "ban": if (id !== user.id) trust.ban(id); break;
+    case "close": trust.closeReport(id); break;
+  }
+  revalidatePath("/admin");
+  revalidatePath("/map");
 }
 
 // ---------- team: hide a suspicious review ----------

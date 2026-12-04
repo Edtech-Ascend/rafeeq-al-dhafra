@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { fmt, type Messages } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/i18n/languages";
 import type { ChatMessageView } from "@/lib/server/chat-view";
+import { riskyMessage } from "@/lib/trust";
 import { Icon } from "./Icon";
 import { MicButton, SpeakButton } from "./VoiceButtons";
 
@@ -27,6 +28,9 @@ function Bubble({ m, t, lang }: { m: ChatMessageView; t: Messages; lang: string 
           </div>
         )}
         {m.failed && <p className="mt-1 text-xs opacity-80">{t.chat.noTranslation}</p>}
+        {!m.mine && (riskyMessage(m.text) || riskyMessage(m.original ?? "")) && (
+          <p role="alert" className="mt-1 rounded-lg bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">⚠️ {t.trust.riskyWarning}</p>
+        )}
       </div>
     </li>
   );

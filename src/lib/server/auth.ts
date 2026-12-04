@@ -42,7 +42,7 @@ export async function currentUser(): Promise<User | null> {
   if (!token) return null;
   const row = db()
     .prepare(
-      "SELECT u.id, u.name, u.phone, u.lang, u.roles, u.approved FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
+      "SELECT u.id, u.name, u.phone, u.lang, u.roles, u.approved FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND u.banned = 0",
     )
     .get(hashToken(token)) as UserRow | undefined;
   if (row) rememberDevice(row.id, (await cookies()).get(DEVICE_COOKIE)?.value);
@@ -68,6 +68,11 @@ export async function startSession(userId: number) {
     maxAge: MAX_AGE,
     path: "/",
   });
+}
+
+/** This browser's id, if it has one. */
+export async function currentDevice() {
+  return (await cookies()).get(DEVICE_COOKIE)?.value;
 }
 
 export async function endSession() {

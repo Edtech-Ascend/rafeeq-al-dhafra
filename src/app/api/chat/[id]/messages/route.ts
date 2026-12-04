@@ -4,6 +4,7 @@ import { bus, chatChannel, userChannel } from "@/lib/server/bus";
 import { viewMessage } from "@/lib/server/chat-view";
 import { addMessage, chatFor } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
+import { isBlocked } from "@/lib/server/trust";
 
 const Body = z.object({ text: z.string().trim().min(1).max(1000) });
 
@@ -24,6 +25,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/chat/[id]/m
   if (!chat) return Response.json({ error: "not_found" }, { status: 404 });
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid" }, { status: 400 });
+  if (isBlocked(user.id, chat.other.id)) return Response.json({ error: "blocked" }, { status: 403 });
   if (tooMany(user.id)) return Response.json({ error: "slow_down" }, { status: 429 });
   const { lang } = await locale();
   const msg = addMessage(chat.id, user.id, parsed.data.text, lang);

@@ -9,6 +9,8 @@ import { SignInPrompt } from "@/components/SignInPrompt";
 import { HELP_ICON, HELP_KINDS, isHelpKind } from "@/lib/help";
 import { fmt, type Messages } from "@/lib/i18n";
 import { currentUser } from "@/lib/server/auth";
+import { TrustBadge } from "@/components/TrustBadge";
+import { trustOf } from "@/lib/server/trust";
 import { helpForHelper, helpOfVisitor, isHelper, type HelpRow } from "@/lib/server/help";
 import { locale } from "@/lib/server/locale";
 import { reviewedIds, userStats } from "@/lib/server/reviews";
@@ -35,6 +37,7 @@ async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: 
         <div className="min-w-0">
           <p className="font-bold"><span aria-hidden="true">{HELP_ICON[h.kind]}</span> {t.help[h.kind]}</p>
           {as === "helper" && <p className="text-sm text-ink-2">{fmt(t.help.from, { name: h.visitor_name })}</p>}
+          {as === "helper" && <TrustBadge t={t} info={trustOf(h.visitor_id)} />}
           {as === "visitor" && h.helper_name && h.helper_id && h.status === "accepted" && (
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-palm">
               <Link href={`/u/${h.helper_id}`} className="underline">{fmt(t.help.by, { name: h.helper_name })}</Link>

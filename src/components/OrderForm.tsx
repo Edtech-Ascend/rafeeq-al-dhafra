@@ -15,6 +15,7 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
   const [note, setNote] = useState("");
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
+  const [refusal, setRefusal] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const total = products.reduce((s, p) => s + (qty[p.id] ?? 0) * p.price_aed, 0);
@@ -27,7 +28,7 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
       const r = await placeOrder({ placeId, lines, note, lat: pos?.lat ?? null, lng: pos?.lng ?? null });
       if (r.ok) { setStatus("sent"); setQty({}); setNote(""); }
       else if (r.reason === "auth") router.push(`/signin?next=/places/${placeId}`);
-      else setStatus("error");
+      else { setStatus("error"); setRefusal(r.reason === "frozen" ? t.trust.frozen : r.reason === "invalid" ? null : t.trust[`refuse_${r.reason}`]); }
     });
   }
 
@@ -85,7 +86,7 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
               <summary className="cursor-pointer font-semibold"><Icon name="pin" size={18} className="inline" /> {t.place.usePin}</summary>
               <div className="mt-3"><LocationPicker t={t} value={pos} onChange={setPos} name={false} /></div>
             </details>
-            {status === "error" && <p role="alert" className="text-sm font-semibold text-danger">{t.app.error}</p>}
+            {status === "error" && <p role="alert" className="text-sm font-semibold text-danger">{refusal ?? t.app.error}</p>}
             <button type="button" onClick={send} disabled={pending || lines.length === 0} className="btn-primary w-full">
               {pending ? t.app.loading : t.place.sendOrder}
             </button>

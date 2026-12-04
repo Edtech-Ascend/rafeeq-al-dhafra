@@ -148,9 +148,20 @@ function migrate(db: Database.Database) {
     ["users", "id_verified", "TEXT NOT NULL DEFAULT ''"], // '' or how: 'uaepass'
     ["users", "uaepass_uuid", "TEXT NOT NULL DEFAULT ''"],
     ["reviews", "hidden", "INTEGER NOT NULL DEFAULT 0"], // 1 = hidden by the team
+    ["reviews", "held", "TEXT NOT NULL DEFAULT ''"], // '' counted; 'new' or 'suspicious' = waits for the team
+    ["users", "team_verified", "INTEGER NOT NULL DEFAULT 0"],
+    ["users", "frozen", "INTEGER NOT NULL DEFAULT 0"], // 1 = cannot order or ask until the team checks
+    ["users", "banned", "INTEGER NOT NULL DEFAULT 0"],
+    ["users", "verified_only", "INTEGER NOT NULL DEFAULT 0"], // provider accepts verified visitors only
   ];
   for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
   // Which browsers each account used, so one person can't review themselves from a second account.
+  db.exec(`CREATE TABLE IF NOT EXISTS blocks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, blocked_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (user_id, blocked_id));
+    CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      target_id INTEGER REFERENCES users(id) ON DELETE CASCADE, place_id INTEGER REFERENCES places(id) ON DELETE CASCADE,
+      chat_id INTEGER REFERENCES chats(id) ON DELETE SET NULL, kind TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE TABLE IF NOT EXISTS bans (kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (kind, value));`);
   db.exec("CREATE TABLE IF NOT EXISTS user_devices (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, device TEXT NOT NULL, PRIMARY KEY (user_id, device))");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }

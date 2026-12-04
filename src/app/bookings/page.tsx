@@ -12,6 +12,8 @@ import { ordersForOwner, ordersOfVisitor, placesOwnedBy, type OrderRow } from "@
 import { locale } from "@/lib/server/locale";
 import { reviewedIds } from "@/lib/server/reviews";
 import { rateLabels } from "@/lib/rate-labels";
+import { trustOf, type TrustInfo } from "@/lib/server/trust";
+import { TrustBadge } from "@/components/TrustBadge";
 
 export const metadata = { title: "Bookings" };
 
@@ -20,18 +22,20 @@ const STATUS_STYLE: Record<string, string> = {
   accepted: "bg-palm/15 text-palm",
   done: "bg-surface-2 text-ink-2",
   declined: "bg-danger/10 text-danger",
+  noshow: "bg-danger/10 text-danger",
 };
 
-function OrderCard({ o, t, asOwner, otherId, canRate, rated }: { o: OrderRow; t: Messages; asOwner: boolean; otherId: number; canRate?: boolean; rated?: boolean }) {
+function OrderCard({ o, t, asOwner, otherId, canRate, rated, visitor }: { o: OrderRow; t: Messages; asOwner: boolean; otherId: number; canRate?: boolean; rated?: boolean; visitor?: TrustInfo }) {
   const status = t.orders[`status_${o.status}` as keyof Messages["orders"]];
   const actions = asOwner ? NEXT_STATUS[o.status] : [];
-  const label: Record<string, string> = { accepted: t.orders.accept, declined: t.orders.decline, done: t.orders.done };
+  const label: Record<string, string> = { accepted: t.orders.accept, declined: t.orders.decline, done: t.orders.done, noshow: t.trust.noShow };
   return (
     <li className="card space-y-3 p-4" data-testid="order">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-bold" dir="auto">{o.place_icon} {o.place_name}</p>
           {asOwner && <p className="text-sm text-ink-2">{fmt(t.orders.from, { name: o.visitor_name })}</p>}
+          {visitor && <TrustBadge t={t} info={visitor} />}
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLE[o.status]}`}>{status}</span>
       </div>
@@ -61,7 +65,7 @@ function OrderCard({ o, t, asOwner, otherId, canRate, rated }: { o: OrderRow; t:
           <form key={to} action={moveOrder}>
             <input type="hidden" name="id" value={o.id} />
             <input type="hidden" name="to" value={to} />
-            <button type="submit" className={`${to === "declined" ? "btn-quiet" : "btn-primary"} min-h-11 px-4 text-sm`}>{label[to]}</button>
+            <button type="submit" className={`${to === "declined" || to === "noshow" ? "btn-quiet" : "btn-primary"} min-h-11 px-4 text-sm`}>{label[to]}</button>
           </form>
         ))}
       </div>
@@ -95,7 +99,7 @@ export default async function Bookings() {
           {incoming.length === 0 ? (
             <p className="card p-4 text-ink-2">{t.orders.empty}</p>
           ) : (
-            <ul className="space-y-3">{incoming.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner otherId={o.visitor_id} />)}</ul>
+            <ul className="space-y-3">{incoming.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner otherId={o.visitor_id} visitor={trustOf(o.visitor_id)} />)}</ul>
           )}
         </div>
       )}

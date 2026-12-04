@@ -1,6 +1,8 @@
 import "server-only";
 import type { RatingStats } from "@/lib/ratings";
+import { looksSuspicious } from "@/lib/trust";
 import { db } from "./db";
+import { trustOf } from "./trust";
 
 export type ReviewRow = { id: number; author_id: number; author_name: string; author_photo: string; stars: number; text: string; lang: string; created_at: string };
 export type ReviewSource = "order" | "help";
@@ -27,28 +29,43 @@ export function addReview(authorId: number, source: ReviewSource, sourceId: numb
   // Same browser as the person being reviewed: most likely their own second account.
   if (sharesDevice(authorId, target.target_id)) return false;
   const r = d.prepare(
-    `INSERT OR IGNORE INTO reviews (author_id, target_id, place_id, source, source_id, stars, text, lang)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(authorId, target.target_id, target.place_id, source, sourceId, stars, text.slice(0, 500), lang);
+    `INSERT OR IGNORE INTO reviews (author_id, target_id, place_id, source, source_id, stars, text, lang, held)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(authorId, target.target_id, target.place_id, source, sourceId, stars, text.slice(0, 500), lang, holdReason(authorId, target.target_id, stars));
   return r.changes > 0;
+}
+
+/** '' = counted now; otherwise the rating waits for the team: 'new' (unverified author) or 'suspicious'. */
+function holdReason(authorId: number, targetId: number, stars: number) {
+  const d = db();
+  const a = d.prepare("SELECT julianday('now') - julianday(created_at) AS age FROM users WHERE id = ?").get(authorId) as { age: number };
+  const targets = (d.prepare("SELECT COUNT(DISTINCT target_id) AS n FROM reviews WHERE author_id = ?").get(authorId) as { n: number }).n + 1;
+  const burst = (d.prepare(
+    `SELECT COUNT(*) AS n FROM reviews r JOIN users u ON u.id = r.author_id
+     WHERE r.target_id = ? AND r.created_at > datetime('now', '-1 day') AND u.created_at > datetime('now', '-7 days')`,
+  ).get(targetId) as { n: number }).n;
+  const alreadyThere = (d.prepare("SELECT COUNT(DISTINCT target_id) AS n FROM reviews WHERE author_id = ? AND target_id = ?").get(authorId, targetId) as { n: number }).n;
+  if (looksSuspicious({ authorAgeDays: a.age, authorTargets: targets - alreadyThere, stars, newReviewsSameTargetToday: burst })) return "suspicious";
+  return trustOf(authorId).verified ? "" : "new";
 }
 
 export function sharesDevice(a: number, b: number) {
   return !!db().prepare("SELECT 1 FROM user_devices x JOIN user_devices y ON x.device = y.device WHERE x.user_id = ? AND y.user_id = ?").get(a, b);
 }
 
-export type AdminReview = { id: number; stars: number; text: string; hidden: number; author_id: number; author_name: string; target_id: number; target_name: string; created_at: string };
+export type AdminReview = { id: number; stars: number; text: string; hidden: number; held: string; author_id: number; author_name: string; target_id: number; target_name: string; created_at: string };
 
 /** Latest reviews for the team page, hidden ones included. */
 export function latestReviews(limit = 30) {
   return db().prepare(
-    `SELECT r.id, r.stars, r.text, r.hidden, r.created_at, a.id AS author_id, a.name AS author_name, t.id AS target_id, t.name AS target_name
+    `SELECT r.id, r.stars, r.text, r.hidden, r.held, r.created_at, a.id AS author_id, a.name AS author_name, t.id AS target_id, t.name AS target_name
      FROM reviews r JOIN users a ON a.id = r.author_id JOIN users t ON t.id = r.target_id ORDER BY r.id DESC LIMIT ?`,
   ).all(limit) as AdminReview[];
 }
 
 export function setReviewHidden(id: number, hidden: boolean) {
-  return db().prepare("UPDATE reviews SET hidden = ? WHERE id = ?").run(hidden ? 1 : 0, id).changes > 0;
+  // Any team decision clears the hold: shown = counted, hidden = not counted.
+  return db().prepare("UPDATE reviews SET hidden = ?, held = '' WHERE id = ?").run(hidden ? 1 : 0, id).changes > 0;
 }
 
 export function hasReviewed(authorId: number, source: ReviewSource, sourceId: number) {
@@ -70,7 +87,7 @@ function jobsOf(userId: number) {
 }
 
 export function userStats(userId: number): RatingStats {
-  const r = db().prepare("SELECT AVG(stars) AS avg, COUNT(*) AS count FROM reviews WHERE target_id = ? AND hidden = 0").get(userId) as { avg: number | null; count: number };
+  const r = db().prepare("SELECT AVG(stars) AS avg, COUNT(*) AS count FROM reviews WHERE target_id = ? AND hidden = 0 AND held = ''").get(userId) as { avg: number | null; count: number };
   return { avg: r.avg ?? 0, count: r.count, jobs: jobsOf(userId) };
 }
 
@@ -79,7 +96,7 @@ export function placeStatsAll(): Map<number, RatingStats> {
   const rows = db().prepare(
     `SELECT p.id, AVG(r.stars) AS avg, COUNT(r.id) AS count,
             (SELECT COUNT(*) FROM orders o WHERE o.place_id = p.id AND o.status = 'done') AS jobs
-     FROM places p LEFT JOIN reviews r ON r.place_id = p.id GROUP BY p.id`,
+     FROM places p LEFT JOIN reviews r ON r.place_id = p.id AND r.hidden = 0 AND r.held = '' GROUP BY p.id`,
   ).all() as { id: number; avg: number | null; count: number; jobs: number }[];
   return new Map(rows.map((r) => [r.id, { avg: r.avg ?? 0, count: r.count, jobs: r.jobs }]));
 }
@@ -91,13 +108,13 @@ export function placeStats(placeId: number): RatingStats {
 export function reviewsOfPlace(placeId: number, limit = 20) {
   return db().prepare(
     `SELECT r.id, r.author_id, u.name AS author_name, u.photo AS author_photo, r.stars, r.text, r.lang, r.created_at
-     FROM reviews r JOIN users u ON u.id = r.author_id WHERE r.place_id = ? AND r.hidden = 0 ORDER BY r.id DESC LIMIT ?`,
+     FROM reviews r JOIN users u ON u.id = r.author_id WHERE r.place_id = ? AND r.hidden = 0 AND r.held = '' ORDER BY r.id DESC LIMIT ?`,
   ).all(placeId, limit) as ReviewRow[];
 }
 
 export function reviewsOfUser(userId: number, limit = 20) {
   return db().prepare(
     `SELECT r.id, r.author_id, u.name AS author_name, u.photo AS author_photo, r.stars, r.text, r.lang, r.created_at
-     FROM reviews r JOIN users u ON u.id = r.author_id WHERE r.target_id = ? AND r.hidden = 0 ORDER BY r.id DESC LIMIT ?`,
+     FROM reviews r JOIN users u ON u.id = r.author_id WHERE r.target_id = ? AND r.hidden = 0 AND r.held = '' ORDER BY r.id DESC LIMIT ?`,
   ).all(userId, limit) as ReviewRow[];
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { approveProvider, hideReview } from "@/app/actions";
+import { approveProvider, hideReview, teamAction } from "@/app/actions";
+import { frozenUsers, openReports, sharedDevices } from "@/lib/server/trust";
 import { Avatar } from "@/components/Avatar";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { SignInPrompt } from "@/components/SignInPrompt";
@@ -26,6 +27,7 @@ function Row({ u, t, approved }: { u: PendingUser; t: Messages; approved: boolea
       <div className="flex flex-wrap gap-2 text-xs font-semibold">
         {u.id_verified && <span className="text-palm">✓ {t.rating.verifiedId}</span>}
         {u.phone_verified === 1 && <span className="text-palm">✓ {t.rating.verifiedPhone}</span>}
+        {u.team_verified === 1 && <span className="text-palm">✓ {t.trust.teamVerified}</span>}
       </div>
       {u.bio && <p className="text-sm" dir="auto">{u.bio}</p>}
       <form action={approveProvider}>
@@ -33,7 +35,22 @@ function Row({ u, t, approved }: { u: PendingUser; t: Messages; approved: boolea
         <input type="hidden" name="on" value={approved ? "0" : "1"} />
         <button type="submit" className={`${approved ? "btn-quiet" : "btn-primary"} w-full`}>{approved ? t.admin.hide : t.admin.approve}</button>
       </form>
+      <div className="flex flex-wrap gap-2">
+        <Team id={u.id} act="verify" on={!u.team_verified} label={u.team_verified ? t.trust.unverify : t.trust.verify} />
+        <Team id={u.id} act="ban" on label={t.trust.ban} danger />
+      </div>
     </li>
+  );
+}
+
+function Team({ id, act, on, label, danger }: { id: number; act: string; on: boolean; label: string; danger?: boolean }) {
+  return (
+    <form action={teamAction}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="do" value={act} />
+      <input type="hidden" name="on" value={on ? "1" : "0"} />
+      <button type="submit" className={`btn-quiet min-h-10 px-3 text-sm ${danger ? "text-danger" : ""}`}>{label}</button>
+    </form>
   );
 }
 
@@ -44,6 +61,9 @@ export default async function Admin() {
   const pending = pendingProviders();
   const approved = approvedProviders();
   const recent = latestReviews();
+  const reports = openReports();
+  const paused = frozenUsers();
+  const shared = sharedDevices();
   return (
     <section className="space-y-5">
       <LiveRefresh />
@@ -51,6 +71,52 @@ export default async function Admin() {
         <h1 className="text-2xl font-bold">{t.admin.title}</h1>
         <p className="text-sm text-ink-2">{t.admin.hint}</p>
       </div>
+      <div>
+        <h2 className="mb-2 text-lg font-bold">{t.trust.reports} ({reports.length})</h2>
+        {reports.length === 0 ? <p className="card p-4 text-ink-2">{t.trust.noReports}</p> : (
+          <ul className="space-y-2">
+            {reports.map((r) => (
+              <li key={r.id} className="card space-y-2 p-3 text-sm" data-testid="report-row">
+                <p className="font-semibold">⚑ {t.trust[`kind_${r.kind}` as keyof Messages["trust"]] ?? r.kind}</p>
+                <p>
+                  <Link href={`/u/${r.reporter_id}`} className="underline" dir="auto">{r.reporter_name}</Link>
+                  {r.target_id && <> → <Link href={`/u/${r.target_id}`} className="underline" dir="auto">{r.target_name}</Link></>}
+                  {r.place_id && <> · <Link href={`/places/${r.place_id}`} className="underline" dir="auto">{r.place_name}</Link></>}
+                </p>
+                {r.note && <p className="text-ink-2" dir="auto">{r.note}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Team id={r.id} act="close" on label={t.trust.close} />
+                  {r.target_id && <Team id={r.target_id} act="freeze" on label={t.trust.freeze} />}
+                  {r.target_id && <Team id={r.target_id} act="ban" on label={t.trust.ban} danger />}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {paused.length > 0 && (
+        <div>
+          <h2 className="mb-2 text-lg font-bold">{t.trust.paused}</h2>
+          <ul className="space-y-2">
+            {paused.map((u) => (
+              <li key={u.id} className="card flex items-center justify-between gap-2 p-3 text-sm">
+                <span><Link href={`/u/${u.id}`} className="font-semibold underline" dir="auto">{u.name}</Link> · {u.no_shows} {t.trust.noShow}
+                  {u.banned ? <span className="chip ms-2">{t.trust.bannedChip}</span> : null}</span>
+                {!u.banned && <Team id={u.id} act="freeze" on={false} label={t.trust.unfreeze} />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {shared.length > 0 && (
+        <div>
+          <h2 className="mb-1 text-lg font-bold">{t.trust.sharedDevices}</h2>
+          <p className="mb-2 text-sm text-ink-2">{t.trust.sharedHint}</p>
+          <ul className="space-y-2">
+            {shared.map((d) => <li key={d.device} className="card p-3 text-sm" dir="auto">{d.n} · {d.names}</li>)}
+          </ul>
+        </div>
+      )}
       <div>
         <h2 className="mb-2 text-lg font-bold">{t.admin.pending} ({pending.length})</h2>
         {pending.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : <ul className="space-y-3">{pending.map((u) => <Row key={u.id} u={u} t={t} approved={false} />)}</ul>}
@@ -70,14 +136,26 @@ export default async function Admin() {
                   <span aria-label={`${r.stars}/5`}>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)}</span>{" "}
                   <Link href={`/u/${r.author_id}`} className="underline" dir="auto">{r.author_name}</Link> → <Link href={`/u/${r.target_id}`} className="underline" dir="auto">{r.target_name}</Link>
                   {r.hidden ? <span className="chip ms-2">{t.admin.hidden}</span> : null}
+                  {r.held ? <span className={`chip ms-2 ${r.held === "suspicious" ? "text-danger" : ""}`}>{r.held === "suspicious" ? t.trust.held_suspicious : t.trust.held_new}</span> : null}
                 </p>
                 {r.text && <p className="text-ink-2" dir="auto">{r.text}</p>}
               </div>
-              <form action={hideReview}>
-                <input type="hidden" name="id" value={r.id} />
-                <input type="hidden" name="on" value={r.hidden ? "0" : "1"} />
-                <button type="submit" className="btn-quiet min-h-10 px-3 text-sm">{r.hidden ? t.admin.showReview : t.admin.hideReview}</button>
-              </form>
+              <div className="flex flex-col gap-1">
+                {(r.held || r.hidden) ? (
+                  <form action={hideReview}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="on" value="0" />
+                    <button type="submit" className="btn-quiet min-h-10 px-3 text-sm">{r.held ? t.trust.count : t.admin.showReview}</button>
+                  </form>
+                ) : null}
+                {!r.hidden && (
+                  <form action={hideReview}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="on" value="1" />
+                    <button type="submit" className="btn-quiet min-h-10 px-3 text-sm">{t.admin.hideReview}</button>
+                  </form>
+                )}
+              </div>
             </li>
           ))}
         </ul>

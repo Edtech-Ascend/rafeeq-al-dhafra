@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { RatingBadge, StarsLine } from "@/components/Stars";
 import { OrderForm } from "@/components/OrderForm";
+import { ReportForm } from "@/components/ReportForm";
 import type { Messages } from "@/lib/i18n";
 import { isLang, langInfo } from "@/lib/i18n/languages";
 import { currentUser } from "@/lib/server/auth";
@@ -107,6 +108,9 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
           <OrderForm t={t} placeId={place.id} products={products} signedIn={!!user} />
         )}
       </section>
+      {user && !isOwner && (
+        <ReportForm t={t} kinds={["not_here", "price", "fake", "other"]} next={`/places/${place.id}`} placeId={place.id} targetId={place.owner_id ?? undefined} />
+      )}
       {place.owner_id && (
         <section data-testid="reviews">
           <h2 className="mb-2 text-lg font-bold">{t.rating.reviews}</h2>

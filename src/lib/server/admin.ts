@@ -13,12 +13,12 @@ export function isAdmin(user: Pick<User, "phone"> | null) {
   return list.includes(normalizePhone(user.phone));
 }
 
-export type PendingUser = { id: number; name: string; phone: string; roles: string; photo: string; bio: string; phone_verified: number; id_verified: string; created_at: string; places: number };
+export type PendingUser = { id: number; name: string; phone: string; roles: string; photo: string; bio: string; phone_verified: number; id_verified: string; team_verified: number; created_at: string; places: number };
 
 export function pendingProviders(): PendingUser[] {
   return db()
     .prepare(
-      `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.created_at,
+      `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.team_verified, u.created_at,
               (SELECT COUNT(*) FROM places p WHERE p.owner_id = u.id) AS places
        FROM users u WHERE u.approved = 0 ORDER BY u.id`,
     )
@@ -28,7 +28,7 @@ export function pendingProviders(): PendingUser[] {
 export function approvedProviders(): PendingUser[] {
   return db()
     .prepare(
-      `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.created_at,
+      `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.team_verified, u.created_at,
               (SELECT COUNT(*) FROM places p WHERE p.owner_id = u.id) AS places
        FROM users u WHERE u.approved = 1 AND u.roles != '["visitor"]' ORDER BY u.id DESC LIMIT 100`,
     )
