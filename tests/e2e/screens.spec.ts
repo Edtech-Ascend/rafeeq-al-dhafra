@@ -58,16 +58,19 @@ test("map shows services from OpenStreetMap and offers Open with", async ({ page
   await chooseLanguage(page, "English");
   await page.goto("/map");
   const filters = page.getByTestId("poi-filters");
-  await expect(filters.getByRole("button", { name: /Mosques/ })).toHaveAttribute("aria-pressed", "true");
+  const mosques = filters.getByRole("button", { name: /Mosques/ });
+  await expect(mosques).toHaveAttribute("aria-pressed", "false");
+  // Choosing a chip shows that service without zooming in.
   // (retry: the dev server may rebuild the page once while it first compiles)
   await expect(async () => {
-    await page.getByRole("button", { name: /Near me/ }).click();
-    await expect(page.locator(".poi-pin")).toHaveCount(4, { timeout: 2000 });
+    if ((await mosques.getAttribute("aria-pressed")) !== "true") await mosques.click();
+    await expect(page.locator(".poi-pin")).toHaveCount(1, { timeout: 2000 });
   }).toPass({ timeout: 15000 });
-  // Switching a category off hides its pins.
-  const before = await page.locator(".poi-pin").count();
-  await filters.getByRole("button", { name: /Mosques/ }).click();
-  await expect(page.locator(".poi-pin")).toHaveCount(before - 1);
+  // With no chip chosen, zooming in near me shows every service.
+  await mosques.click();
+  await expect(mosques).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: /Near me/ }).click();
+  await expect(page.locator(".poi-pin")).toHaveCount(4);
   // Directions sheet from a place page.
   await page.goto("/places/1");
   await page.getByRole("button", { name: "Directions" }).click();

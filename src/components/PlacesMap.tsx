@@ -5,7 +5,7 @@ import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { addBaseMap } from "@/lib/basemap";
 import { googleSearchNear } from "@/lib/places";
-import { POI_CATS, POI_ICON, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
+import { gridCluster, POI_CATS, POI_ICON, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
 import { openDirections } from "./DirectionsSheet";
 
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string };
@@ -17,6 +17,9 @@ type Labels = {
 
 const MIN_POI_ZOOM = 12;
 const MAX_POI_PINS = 400;
+/** Below this zoom, pins that sit close together join into one bubble with a count. */
+const CLUSTER_UNTIL_ZOOM = 15;
+const CLUSTER_CELL_PX = 56;
 
 function popupFor(title: string, sub: string, actions: HTMLElement[]) {
   const box = document.createElement("div");
@@ -48,7 +51,9 @@ export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]
   const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
   const [ready, setReady] = useState(false);
   const [pois, setPois] = useState<Poi[] | null>(null);
-  const [on, setOn] = useState<Set<PoiCat>>(() => new Set(POI_CATS));
+  // No chip chosen: all services, only when zoomed in (keeps the map clean).
+  // Chips chosen: only those services, at any zoom.
+  const [on, setOn] = useState<Set<PoiCat>>(() => new Set());
   const [view, setView] = useState({ zoom: 0, lat: center[0], lng: center[1] });
 
   // Create the map and our own pins.
@@ -114,12 +119,27 @@ export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]
       const L = await import("leaflet");
       if (cancelled) return;
       layer.clearLayers();
-      if (view.zoom < MIN_POI_ZOOM) return;
+      const picked = on.size > 0;
+      if (!picked && view.zoom < MIN_POI_ZOOM) return;
       const box = map.getBounds().pad(0.2);
+      const shown = pois.filter((p) => (!picked || on.has(p.cat)) && box.contains([p.lat, p.lng]));
+      const groups = view.zoom < CLUSTER_UNTIL_ZOOM
+        ? gridCluster(shown, (p) => map.project([p.lat, p.lng], view.zoom), CLUSTER_CELL_PX)
+        : shown.map((p) => [p]);
       let n = 0;
-      for (const p of pois) {
-        if (!on.has(p.cat) || !box.contains([p.lat, p.lng])) continue;
+      for (const g of groups) {
         if (++n > MAX_POI_PINS) break;
+        if (g.length > 1) {
+          const b = L.latLngBounds(g.map((p) => [p.lat, p.lng] as [number, number]));
+          const cats = new Set(g.map((p) => p.cat));
+          const face = cats.size === 1 ? POI_ICON[g[0].cat] : "";
+          const icon = L.divIcon({ className: "", html: `<span class="poi-cluster" aria-hidden="true">${face}<b>${g.length}</b></span>`, iconSize: [40, 40], iconAnchor: [20, 20] });
+          L.marker(b.getCenter(), { icon, title: String(g.length), alt: String(g.length), keyboard: false })
+            .on("click", () => map.fitBounds(b, { padding: [40, 40], maxZoom: CLUSTER_UNTIL_ZOOM }))
+            .addTo(layer);
+          continue;
+        }
+        const p = g[0];
         const kind = labels.poi[p.cat];
         const title = poiName(p, lang) || kind;
         const icon = L.divIcon({ className: "", html: `<span class="poi-pin" aria-hidden="true">${POI_ICON[p.cat]}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
@@ -133,15 +153,20 @@ export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]
     };
   }, [ready, pois, on, view, lang, labels.poi, labels.directions]);
 
-  const toggle = (c: PoiCat) =>
-    setOn((s) => {
-      const next = new Set(s);
-      if (next.has(c)) next.delete(c);
-      else next.add(c);
-      return next;
-    });
+  // Choosing a chip shows that service everywhere and moves the map to fit it.
+  function toggle(c: PoiCat) {
+    const next = new Set(on);
+    if (next.has(c)) next.delete(c);
+    else next.add(c);
+    setOn(next);
+    const map = mapRef.current;
+    if (!map || !pois || !next.has(c)) return;
+    const pts = pois.filter((p) => p.cat === c).map((p) => [p.lat, p.lng] as [number, number]);
+    if (pts.length === 1) map.setView(pts[0], Math.max(map.getZoom(), 14));
+    else if (pts.length > 1) map.fitBounds(pts, { padding: [24, 24], maxZoom: 14 });
+  }
 
-  const hint = pois && pois.length === 0 ? labels.noServices : view.zoom < MIN_POI_ZOOM ? labels.zoomIn : null;
+  const hint = pois && pois.length === 0 ? labels.noServices : on.size === 0 && view.zoom < MIN_POI_ZOOM ? labels.zoomIn : null;
 
   // Jump to the visitor's own spot (or zoom in where they are looking) so nearby services show.
   function nearMe() {

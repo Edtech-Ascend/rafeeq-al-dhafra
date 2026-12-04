@@ -92,7 +92,7 @@ export const en = {
     otherApp: "Other map app",
     close: "Close",
     services: "Services near you",
-    zoomIn: "Zoom in to see services.",
+    zoomIn: "Pick a service above, or zoom in to see them all.",
     noServices: "Services are loading from OpenStreetMap. Try again in a minute.",
     findInGoogle: "Find in Google Maps",
     findHint: "Google Maps shows the latest opening hours and reviews.",
