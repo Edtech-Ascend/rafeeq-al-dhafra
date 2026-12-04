@@ -15,11 +15,23 @@ function Tile({ href, icon, title, hint, tone = "surface", soon }: { href?: stri
       </span>
     </>
   );
-  const cls = `flex min-h-20 items-center gap-4 rounded-2xl p-4 ${
+  const cls = `flex min-h-20 items-center gap-4 rounded-[20px] p-4 ${
     tone === "palm" ? "bg-palm text-on-palm" : "border border-line bg-surface text-ink"
   }`;
   if (!href) return <div className={`${cls} opacity-60`} aria-disabled="true">{body}</div>;
   return <Link href={href} className={cls}>{body}</Link>;
+}
+
+/** Noon-style round shortcut: icon in a soft tile, short label under it. */
+function Circle({ href, icon, emoji, label }: { href: string; icon?: IconName; emoji?: string; label: string }) {
+  return (
+    <Link href={href} className="flex flex-col items-center gap-1.5 text-center">
+      <span className="grid size-16 place-items-center rounded-[20px] bg-surface-2 text-palm" aria-hidden="true">
+        {icon ? <Icon name={icon} size={28} /> : <span className="text-2xl">{emoji}</span>}
+      </span>
+      <span className="text-xs font-semibold leading-tight text-ink">{label}</span>
+    </Link>
+  );
 }
 
 export default async function Home() {
@@ -31,21 +43,15 @@ export default async function Home() {
         <h1 className="text-2xl font-bold">{t.home.hello}</h1>
         <p className="text-ink-2">{t.app.tagline}</p>
       </div>
+      <div className="grid grid-cols-4 gap-2">
+        <Circle href="/talk" emoji="🗣️" label={t.voice.open} />
+        <Circle href="/map?kind=shop" icon="shop" label={t.home.familyShops} />
+        <Circle href="/chat" icon="chat" label={t.home.talk} />
+        <Circle href="/bookings" icon="bag" label={t.tabs.bookings} />
+      </div>
       <Tile href="/map" icon="map" title={t.home.explore} hint={t.home.exploreHint} tone="palm" />
       <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} />
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/talk" className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl border border-line bg-surface p-4">
-          <span className="text-2xl" aria-hidden="true">🗣️</span>
-          <span className="font-bold">{t.voice.open}</span>
-          <span className="text-xs text-ink-2">{t.voice.openHint}</span>
-        </Link>
-        <Link href="/chat" className="flex min-h-24 flex-col justify-center gap-1 rounded-2xl border border-line bg-surface p-4">
-          <span className="text-2xl" aria-hidden="true">💬</span>
-          <span className="font-bold">{t.home.talk}</span>
-          <span className="text-xs text-ink-2">{t.home.talkHint}</span>
-        </Link>
-      </div>
-      <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-2xl bg-danger px-4 text-lg font-bold text-white">
+      <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-full bg-danger px-4 text-lg font-bold text-white">
         <Icon name="sos" />
         {t.home.sos}
       </Link>

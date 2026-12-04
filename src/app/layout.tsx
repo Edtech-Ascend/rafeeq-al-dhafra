@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Readex_Pro } from "next/font/google";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { DirectionsSheet } from "@/components/DirectionsSheet";
@@ -10,8 +10,8 @@ import { langInfo } from "@/lib/i18n/languages";
 import { locale } from "@/lib/server/locale";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
+const readex = Readex_Pro({
+  variable: "--font-readex",
   subsets: ["arabic", "latin"],
   weight: ["400", "600", "700"],
   display: "swap",
@@ -28,8 +28,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6efe3" },
-    { media: "(prefers-color-scheme: dark)", color: "#10161f" },
+    { media: "(prefers-color-scheme: light)", color: "#e2530a" },
+    { media: "(prefers-color-scheme: dark)", color: "#121110" },
   ],
 };
 
@@ -37,11 +37,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { lang, dir, t } = await locale();
   const name = lang === "ar" ? APP.nameAr : APP.name;
   return (
-    <html lang={lang} dir={dir} className={`${plex.variable} h-full antialiased`}>
+    <html lang={lang} dir={dir} className={`${readex.variable} h-full antialiased`}>
       <body className="min-h-dvh">
-        <header className="no-print sticky top-0 z-[1000] border-b border-line bg-bg/95 backdrop-blur">
+        <header className="no-print sticky top-0 z-[1000] bg-palm text-on-palm shadow-sm">
           <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between px-4">
-            <Link href="/" className="text-lg font-bold text-ink">
+            <Link href="/" className="text-lg font-bold">
               {name}
             </Link>
             <div className="flex items-center gap-2">
@@ -51,12 +51,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <Link
               href="/language"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-ink"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-on-palm/15 px-3 text-sm font-semibold"
             >
               <Icon name="globe" size={18} />
               <span>{langInfo(lang).name}</span>
             </Link>
             </div>
+          </div>
+          <div className="mx-auto max-w-[480px] px-4 pb-3">
+            <Link href="/map" className="flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm text-ink-2 shadow-sm">
+              <Icon name="search" size={18} />
+              <span className="truncate">{t.home.findOnMapHint}</span>
+            </Link>
           </div>
         </header>
         <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28">{children}</main>

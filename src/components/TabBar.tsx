@@ -32,7 +32,9 @@ export function TabBar({ labels }: { labels: { home: string; map: string; chat: 
                   active ? "text-palm" : "text-ink-2"
                 }`}
               >
-                <Icon name={t.icon} size={24} />
+                <span className={`grid h-8 w-14 place-items-center rounded-full ${active ? "bg-palm/12" : ""}`}>
+                  <Icon name={t.icon} size={24} />
+                </span>
                 <span>{t.label}</span>
               </Link>
             </li>

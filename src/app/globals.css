@@ -1,36 +1,36 @@
 @import "tailwindcss";
 
-/* Warm desert palette: sand by day, night-sky blue by night, palm green for actions. */
+/* Souq palette (design 2): white cards on light grey, souq orange for actions, date brown accent. --palm is the primary colour. */
 :root {
-  --bg: #f6efe3;
-  --surface: #fffbf4;
-  --surface-2: #efe4d2;
-  --ink: #2a2118;
-  --ink-2: #67563f;
-  --line: #e2d4be;
-  --palm: #2e6a4d;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #f4ede3;
+  --ink: #262626;
+  --ink-2: #6b6258;
+  --line: #e8e2da;
+  --palm: #e2530a;
   --on-palm: #ffffff;
-  --dune: #a95a25;
+  --dune: #411517;
   --on-dune: #ffffff;
-  --night: #1c2b42;
-  --danger: #b3261e;
-  --ok: #2e6a4d;
+  --night: #411517;
+  --danger: #c4271d;
+  --ok: #2e7d4f;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #10161f;
-    --surface: #18212d;
-    --surface-2: #212c3b;
-    --ink: #f3eadb;
-    --ink-2: #b9ac98;
-    --line: #2f3b4c;
-    --palm: #7cc39c;
-    --on-palm: #0d1a13;
-    --dune: #e29a62;
-    --on-dune: #1a0f06;
-    --night: #0b111a;
+    --bg: #121110;
+    --surface: #1c1a18;
+    --surface-2: #2a2521;
+    --ink: #f5f0ea;
+    --ink-2: #b7ada2;
+    --line: #36302b;
+    --palm: #ff7a33;
+    --on-palm: #1d0b02;
+    --dune: #f1c7a6;
+    --on-dune: #2a1308;
+    --night: #0b0a09;
     --danger: #ff8a80;
     --ok: #7cc39c;
     color-scheme: dark;
@@ -51,7 +51,7 @@
   --color-night: var(--night);
   --color-danger: var(--danger);
   --color-ok: var(--ok);
-  --font-sans: var(--font-plex-arabic), system-ui, "Noto Sans", sans-serif;
+  --font-sans: var(--font-readex), system-ui, "Noto Sans", sans-serif;
 }
 
 html {
@@ -68,10 +68,10 @@ html.large-text {
 
 /* Shared pieces, kept small on purpose. */
 @utility card {
-@apply rounded-2xl border border-line bg-surface;
+@apply rounded-[20px] border border-line bg-surface;
 }
 @utility btn {
-@apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:opacity-50;
+@apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition-colors disabled:opacity-50;
 }
 @utility btn-primary {
 @apply btn bg-palm text-on-palm hover:brightness-110;
@@ -128,7 +128,7 @@ html.large-text {
   display: inline-block;
   margin-top: 6px;
   font-weight: 700;
-  color: #2e6a4d;
+  color: var(--palm);
 }
 .poi-pin {
   display: grid;
