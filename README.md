@@ -64,6 +64,8 @@ Demo shops and people (marked "Sample") are loaded by default for the hackathon 
 | `LIBRETRANSLATE_KEY` | No | Only if your LibreTranslate server requires keys. |
 | `ANTHROPIC_API_KEY` | Optional (paid) | Better AI translation, used only when `LIBRETRANSLATE_URL` is not set. Server-side only: set it in the hosting panel, never in the code. |
 | `AI_FOR_ARABIC` | No | `1` = messages to or from Arabic use the AI (understands Emirati, Saudi and other dialects) while other languages stay on the free translator. Needs `ANTHROPIC_API_KEY`. |
+| `LOCAL_AI_URL` | No | Free dialect translation: an OpenAI-style server (llama.cpp) running Jais 2, e.g. `https://jais.example.com/v1`. Arabic to or from English goes to it; Arabic to another language goes Jais (to English) then LibreTranslate. If it is off or slower than `LOCAL_AI_TIMEOUT_MS` (default 12000), the free translator is used. |
+| `LOCAL_AI_KEY` | No | The key that server expects. Set it in the hosting panel only. |
 | `AI_MODEL` | No | AI translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
 | `SEED` | No | Default `demo`: real places plus demo shops and people marked "Sample". `real`: real places only. `off`: nothing. |

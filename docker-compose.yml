@@ -25,6 +25,9 @@ services:
       # Optional, paid: AI translation for Arabic dialects (AI_FOR_ARABIC=1 + key). See README.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_FOR_ARABIC: ${AI_FOR_ARABIC:-}
+      # Optional, free: our own Jais model for Arabic dialects (office machine via a tunnel). See README.
+      LOCAL_AI_URL: ${LOCAL_AI_URL:-}
+      LOCAL_AI_KEY: ${LOCAL_AI_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
     volumes:
       - rafeeq-data:/data
