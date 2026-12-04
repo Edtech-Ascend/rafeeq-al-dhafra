@@ -27,7 +27,8 @@ export default async function LanguagePage({ searchParams }: PageProps<"/languag
               current === l.code ? "border-palm ring-2 ring-palm/40" : ""
             }`}
           >
-            <span aria-hidden="true" className="text-2xl">{l.flag}</span>
+            {/* Picture flags: Windows does not draw flag emoji. Flags from flag-icons (MIT). */}
+            <img src={`/flags/${l.country}.svg`} alt="" width={32} height={24} className="h-6 w-8 shrink-0 rounded-sm object-cover shadow-sm" />
             <span>{l.name}</span>
           </button>
         ))}

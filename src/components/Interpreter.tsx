@@ -31,7 +31,7 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
 
   const picker = (side: Side, set: (f: (s: Side) => Side) => void, id: string) => (
     <select id={id} value={side.lang} onChange={(e) => set((s) => ({ ...s, lang: e.target.value }))} className="field max-w-40 py-1 text-sm">
-      {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.name}</option>)}
+      {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
     </select>
   );
 
