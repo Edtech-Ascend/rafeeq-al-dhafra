@@ -167,3 +167,18 @@ html.large-text {
   cursor: pointer;
   font: inherit;
 }
+
+/* Mixed-language text: keep it aligned with the page (right in Arabic, left in English),
+   even when its own direction differs (an English name or a phone number on an Arabic page). */
+@layer base {
+  html[dir="rtl"] :is([dir="auto"], [dir="ltr"]):not(input, textarea) {
+    text-align: right;
+  }
+  html[dir="ltr"] :is([dir="auto"], [dir="rtl"]):not(input, textarea) {
+    text-align: left;
+  }
+  /* A phone field is left-to-right for the digits, but its Arabic hint reads right-to-left. */
+  html[dir="rtl"] input[dir="ltr"]:placeholder-shown {
+    direction: rtl;
+  }
+}
