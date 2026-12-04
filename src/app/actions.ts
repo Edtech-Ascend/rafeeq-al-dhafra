@@ -289,6 +289,15 @@ export async function startPhoneCheck(): Promise<{ link: string } | null> {
   return { link: newPhoneCheck(user.id).link };
 }
 
+// ---------- team: hide a suspicious review ----------
+export async function hideReview(formData: FormData) {
+  const user = await requireUser("/admin");
+  if (!isAdmin(user)) return;
+  reviews.setReviewHidden(Number(formData.get("id")), formData.get("on") === "1");
+  revalidatePath("/admin");
+  revalidatePath("/map");
+}
+
 // ---------- team: approve providers ----------
 export async function approveProvider(formData: FormData) {
   const user = await requireUser("/admin");

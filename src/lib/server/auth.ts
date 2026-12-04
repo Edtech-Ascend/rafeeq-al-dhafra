@@ -6,6 +6,11 @@ import { hashToken, newToken } from "./pin";
 
 export const SESSION_COOKIE = "sid";
 const MAX_AGE = 60 * 60 * 24 * 90; // 90 days
+const DEVICE_COOKIE = "dev"; // random id of this browser, kept 2 years
+
+function rememberDevice(userId: number, device: string | undefined) {
+  if (device && /^[a-f0-9]{32,64}$/.test(device)) db().prepare("INSERT OR IGNORE INTO user_devices (user_id, device) VALUES (?, ?)").run(userId, device);
+}
 
 export type Role =
   | "visitor" | "family" | "guide" | "photographer" | "storyteller"
@@ -40,6 +45,7 @@ export async function currentUser(): Promise<User | null> {
       "SELECT u.id, u.name, u.phone, u.lang, u.roles, u.approved FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
     )
     .get(hashToken(token)) as UserRow | undefined;
+  if (row) rememberDevice(row.id, (await cookies()).get(DEVICE_COOKIE)?.value);
   return row ? toUser(row) : null;
 }
 
@@ -47,7 +53,15 @@ export async function currentUser(): Promise<User | null> {
 export async function startSession(userId: number) {
   const token = newToken();
   db().prepare("INSERT INTO sessions (token_hash, user_id) VALUES (?, ?)").run(hashToken(token), userId);
-  (await cookies()).set(SESSION_COOKIE, token, {
+  const store = await cookies();
+  let device = store.get(DEVICE_COOKIE)?.value;
+  if (!device || !/^[a-f0-9]{32,64}$/.test(device)) {
+    device = newToken().replace(/[^a-f0-9]/g, "").padEnd(32, "0").slice(0, 32);
+    store.set(DEVICE_COOKIE, device, { httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 730, path: "/",
+      secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1" });
+  }
+  rememberDevice(userId, device);
+  store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1",

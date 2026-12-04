@@ -243,6 +243,11 @@ export const en = {
     places: "{n} places",
     open: "Team page",
     notAllowed: "This page is for the Rafeeq team.",
+    reviews: "Latest ratings",
+    reviewsHint: "Hide a rating that looks fake. Hidden ratings don't count in the stars.",
+    hideReview: "Hide rating",
+    showReview: "Show again",
+    hidden: "Hidden",
   },
   voice: {
     speak: "Speak",

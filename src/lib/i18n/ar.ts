@@ -244,6 +244,11 @@ export const ar: Messages = {
     places: "{n} أماكن",
     open: "صفحة الفريق",
     notAllowed: "هذه الصفحة لفريق رفيق فقط.",
+    reviews: "أحدث التقييمات",
+    reviewsHint: "أخفِ أي تقييم يبدو مزيفًا. التقييم المخفي لا يُحسب في النجوم.",
+    hideReview: "إخفاء التقييم",
+    showReview: "إظهاره مجددًا",
+    hidden: "مخفي",
   },
   voice: {
     speak: "تحدّث",

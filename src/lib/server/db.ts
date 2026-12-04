@@ -147,8 +147,11 @@ function migrate(db: Database.Database) {
     ["users", "phone_verified", "INTEGER NOT NULL DEFAULT 0"],
     ["users", "id_verified", "TEXT NOT NULL DEFAULT ''"], // '' or how: 'uaepass'
     ["users", "uaepass_uuid", "TEXT NOT NULL DEFAULT ''"],
+    ["reviews", "hidden", "INTEGER NOT NULL DEFAULT 0"], // 1 = hidden by the team
   ];
   for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+  // Which browsers each account used, so one person can't review themselves from a second account.
+  db.exec("CREATE TABLE IF NOT EXISTS user_devices (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, device TEXT NOT NULL, PRIMARY KEY (user_id, device))");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 
