@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./Icon";
 
 type Tab = { href: string; icon: IconName; label: string };
 
-export function TabBar({ labels }: { labels: { home: string; map: string; chat: string; bookings: string; me: string } }) {
+export function TabBar({ labels, top }: { labels: { home: string; map: string; chat: string; bookings: string; me: string }; top?: boolean }) {
   const path = usePathname();
   const tabs: Tab[] = [
     { href: "/", icon: "home", label: labels.home },
@@ -15,10 +15,24 @@ export function TabBar({ labels }: { labels: { home: string; map: string; chat: 
     { href: "/bookings", icon: "bag", label: labels.bookings },
     { href: "/me", icon: "user", label: labels.me },
   ];
+  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  // Computers: the same tabs as links in the top bar.
+  if (top)
+    return (
+      <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} aria-current={isActive(t.href) ? "page" : undefined}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold ${isActive(t.href) ? "bg-on-palm/20" : "hover:bg-on-palm/10"}`}>
+            <Icon name={t.icon} size={18} />
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+    );
   return (
     <nav
       aria-label="Main"
-      className="no-print fixed inset-x-0 bottom-0 z-[1000] border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+      className="no-print fixed inset-x-0 bottom-0 z-[1000] lg:hidden border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid max-w-[480px] grid-cols-5">
         {tabs.map((t) => {

@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
-/* Souq palette (design 2): white cards on light grey, souq orange for actions, date brown accent. --palm is the primary colour. */
+/* Souq design (2) in Abu Dhabi teal: white cards on light grey, teal for actions, deep navy accent. --palm is the primary colour. */
 :root {
   --bg: #f5f5f7;
   --surface: #ffffff;
-  --surface-2: #f4ede3;
+  --surface-2: #e6f1f0;
   --ink: #262626;
-  --ink-2: #6b6258;
-  --line: #e8e2da;
-  --palm: #e2530a;
+  --ink-2: #5b6b75;
+  --line: #dfe6e8;
+  --palm: #00605f;
   --on-palm: #ffffff;
-  --dune: #411517;
+  --dune: #003451;
   --on-dune: #ffffff;
-  --night: #411517;
+  --night: #003451;
   --danger: #c4271d;
   --ok: #2e7d4f;
   color-scheme: light;
@@ -22,14 +22,14 @@
   :root {
     --bg: #121110;
     --surface: #1c1a18;
-    --surface-2: #2a2521;
+    --surface-2: #1d2a2a;
     --ink: #f5f0ea;
     --ink-2: #b7ada2;
     --line: #36302b;
-    --palm: #ff7a33;
-    --on-palm: #1d0b02;
-    --dune: #f1c7a6;
-    --on-dune: #2a1308;
+    --palm: #4fc1b6;
+    --on-palm: #04211f;
+    --dune: #9cc9e0;
+    --on-dune: #062033;
     --night: #0b0a09;
     --danger: #ff8a80;
     --ok: #7cc39c;

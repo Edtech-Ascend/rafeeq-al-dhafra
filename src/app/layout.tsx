@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e2530a" },
+    { media: "(prefers-color-scheme: light)", color: "#00605f" },
     { media: "(prefers-color-scheme: dark)", color: "#121110" },
   ],
 };
@@ -40,10 +40,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={lang} dir={dir} className={`${readex.variable} h-full antialiased`}>
       <body className="min-h-dvh">
         <header className="no-print sticky top-0 z-[1000] bg-palm text-on-palm shadow-sm">
-          <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between px-4">
+          <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between gap-4 px-4 md:max-w-2xl lg:h-16 lg:max-w-5xl">
             <Link href="/" className="text-lg font-bold">
               {name}
             </Link>
+            <TabBar labels={t.tabs} top />
             <div className="flex items-center gap-2">
             <Link href="/sos" aria-label={t.home.sos}
               className="inline-flex min-h-11 items-center gap-1 rounded-full bg-danger px-3 text-sm font-bold text-white">
@@ -58,14 +59,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             </div>
           </div>
-          <div className="mx-auto max-w-[480px] px-4 pb-3">
+          <div className="mx-auto max-w-[480px] px-4 pb-3 md:max-w-2xl lg:max-w-5xl">
             <Link href="/map" className="flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm text-ink-2 shadow-sm">
               <Icon name="search" size={18} />
               <span className="truncate">{t.home.findOnMapHint}</span>
             </Link>
           </div>
         </header>
-        <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28">{children}</main>
+        <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28 md:max-w-2xl lg:max-w-5xl lg:pt-8 lg:pb-16">{children}</main>
         <TabBar labels={t.tabs} />
         <DirectionsSheet labels={t.map} />
         <RegisterSW />
