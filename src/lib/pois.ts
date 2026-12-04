@@ -68,3 +68,19 @@ export function poiName(p: Pick<Poi, "name" | "nameAr" | "nameEn">, lang: string
   if (lang === "ar") return p.nameAr || p.name || p.nameEn;
   return p.nameEn || p.name || p.nameAr;
 }
+
+/**
+ * Groups points that sit close together on screen, so a zoomed-out map shows one
+ * bubble with a count instead of a pile of pins. `toPx` gives the point's screen spot.
+ */
+export function gridCluster<T>(items: T[], toPx: (t: T) => { x: number; y: number }, cell: number): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const t of items) {
+    const { x, y } = toPx(t);
+    const key = `${Math.floor(x / cell)}:${Math.floor(y / cell)}`;
+    const g = groups.get(key);
+    if (g) g.push(t);
+    else groups.set(key, [t]);
+  }
+  return [...groups.values()];
+}

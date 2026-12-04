@@ -93,7 +93,7 @@ export const ar: Messages = {
     otherApp: "تطبيق خرائط آخر",
     close: "إغلاق",
     services: "خدمات قريبة منك",
-    zoomIn: "قرّب الخريطة لترى الخدمات.",
+    zoomIn: "اختر خدمة من الأعلى، أو قرّب الخريطة لترى كل الخدمات.",
     noServices: "يتم تحميل الخدمات من OpenStreetMap. حاول بعد دقيقة.",
     findInGoogle: "ابحث في خرائط Google",
     findHint: "خرائط Google تعرض أحدث أوقات العمل والتقييمات.",

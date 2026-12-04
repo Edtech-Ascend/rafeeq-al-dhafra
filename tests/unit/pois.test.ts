@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../fixtures/overpass-sample.json";
-import { categorize, overpassQuery, parseOverpass, poiName } from "@/lib/pois";
+import { categorize, gridCluster, overpassQuery, parseOverpass, poiName } from "@/lib/pois";
 
 describe("pois from OpenStreetMap", () => {
   it("sorts OSM tags into the categories visitors need", () => {
@@ -27,5 +27,11 @@ describe("pois from OpenStreetMap", () => {
 
   it("asks only for the Al Dhafra area", () => {
     expect(overpassQuery()).toContain("(22.6,51.5,24.3,54.4)");
+  });
+
+  it("groups pins that sit close on screen into one bubble", () => {
+    const pts = [{ x: 1, y: 1 }, { x: 10, y: 20 }, { x: 100, y: 5 }];
+    const groups = gridCluster(pts, (p) => p, 50);
+    expect(groups.map((g) => g.length).sort()).toEqual([1, 2]);
   });
 });
