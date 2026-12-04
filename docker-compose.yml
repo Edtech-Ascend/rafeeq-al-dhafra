@@ -22,6 +22,10 @@ services:
       WHATSAPP_NUMBER: ${WHATSAPP_NUMBER:-}
       WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      # Optional, paid: AI translation for Arabic dialects (AI_FOR_ARABIC=1 + key). See README.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_FOR_ARABIC: ${AI_FOR_ARABIC:-}
+      AI_MODEL: ${AI_MODEL:-}
     volumes:
       - rafeeq-data:/data
     expose:

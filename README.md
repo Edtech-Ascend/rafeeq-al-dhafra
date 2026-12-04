@@ -63,6 +63,7 @@ Demo shops and people (marked "Sample") are loaded by default for the hackathon 
 | `LIBRETRANSLATE_URL` | For free translation (default) | Address of our own LibreTranslate server, e.g. `http://libretranslate:5000`. Free and open source. Without any translator, chats show the original text. |
 | `LIBRETRANSLATE_KEY` | No | Only if your LibreTranslate server requires keys. |
 | `ANTHROPIC_API_KEY` | Optional (paid) | Better AI translation, used only when `LIBRETRANSLATE_URL` is not set. Server-side only: set it in the hosting panel, never in the code. |
+| `AI_FOR_ARABIC` | No | `1` = messages to or from Arabic use the AI (understands Emirati, Saudi and other dialects) while other languages stay on the free translator. Needs `ANTHROPIC_API_KEY`. |
 | `AI_MODEL` | No | AI translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
 | `SEED` | No | Default `demo`: real places plus demo shops and people marked "Sample". `real`: real places only. `off`: nothing. |
