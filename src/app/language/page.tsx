@@ -20,8 +20,6 @@ export default async function LanguagePage({ searchParams }: PageProps<"/languag
             type="submit"
             name="lang"
             value={l.code}
-            lang={l.code}
-            dir={l.dir}
             aria-pressed={current === l.code}
             className={`card flex min-h-16 items-center gap-3 px-4 text-start text-lg font-semibold ${
               current === l.code ? "border-palm ring-2 ring-palm/40" : ""
@@ -29,7 +27,8 @@ export default async function LanguagePage({ searchParams }: PageProps<"/languag
           >
             {/* Picture flags: Windows does not draw flag emoji. Flags from flag-icons (MIT). */}
             <img src={`/flags/${l.country}.svg`} alt="" width={32} height={24} className="h-6 w-8 shrink-0 rounded-sm object-cover shadow-sm" />
-            <span>{l.name}</span>
+            {/* Each name keeps its own script direction; the row follows the page so all rows line up. */}
+            <span lang={l.code} dir={l.dir}>{l.name}</span>
           </button>
         ))}
       </form>
