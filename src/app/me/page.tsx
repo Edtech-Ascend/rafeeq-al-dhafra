@@ -77,7 +77,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
           <h2 className="text-lg font-bold">{t.me.myPlaces}</h2>
           {places.map((p) => (
             <div key={p.id} className="card p-4">
-              <Link href={`/places/${p.id}`} className="text-lg font-bold" dir="auto">{p.icon} {p.name}</Link>
+              <Link href={`/places/${p.id}`} className="text-lg font-bold hover:text-palm" dir="auto">{p.icon} {p.name}</Link>
               <ul className="mt-2 text-sm">
                 {productsOf(p.id).map((x) => (
                   <li key={x.id} className="flex justify-between border-b border-line py-1 last:border-0">

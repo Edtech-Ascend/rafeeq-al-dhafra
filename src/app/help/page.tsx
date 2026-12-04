@@ -107,7 +107,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
 
       {kind ? (
         <>
-          <Link href="/help" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink-2"><Icon name="back" size={18} flip /> {t.app.back}</Link>
+          <Link href="/help" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink-2 hover:text-palm"><Icon name="back" size={18} flip /> {t.app.back}</Link>
           {user ? <HelpForm t={t} kind={kind} /> : <SignInPrompt t={t} next={`/help?kind=${kind}`} />}
         </>
       ) : (
@@ -124,7 +124,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
         </ul>
       )}
 
-      <Link href="/sos" className="flex min-h-12 items-center gap-2 rounded-2xl border border-danger/40 px-4 text-sm font-semibold text-danger">
+      <Link href="/sos" className="flex min-h-12 items-center gap-2 rounded-2xl border border-danger/40 px-4 text-sm font-semibold text-danger transition hover:bg-danger/10">
         <Icon name="sos" size={18} /> {t.help.emergencyNote}
       </Link>
 

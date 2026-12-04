@@ -34,7 +34,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
 
   return (
     <article className="space-y-5">
-      <Link href="/map" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink-2">
+      <Link href="/map" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-ink-2 hover:text-palm">
         <Icon name="back" size={18} flip /> {t.app.back}
       </Link>
       <header className="flex items-start gap-4">

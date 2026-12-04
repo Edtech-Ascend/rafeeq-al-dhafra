@@ -182,3 +182,26 @@ html.large-text {
     direction: rtl;
   }
 }
+
+/* Everything you can press lights up under the mouse (only on devices that have a mouse). */
+@media (hover: hover) {
+  :is(a, button, label).card,
+  :is(a, button).chip {
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  :is(a, button, label).card:hover {
+    border-color: var(--palm);
+    background-color: var(--surface-2);
+  }
+  :is(a, button).chip:hover {
+    background-color: color-mix(in srgb, var(--palm) 22%, var(--surface-2));
+    color: var(--ink);
+  }
+  :is(a, button).underline:hover {
+    text-decoration-thickness: 2px;
+    opacity: 0.85;
+  }
+  summary:hover {
+    color: var(--palm);
+  }
+}

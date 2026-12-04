@@ -22,7 +22,7 @@ export function RateForm({ source, id, name, labels }: { source: "order" | "help
       <div className="flex justify-between gap-1" role="radiogroup" aria-label={labels.rateTitle.replace("{name}", name)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={labels.stars[n - 1]} onClick={() => setStars(n)}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center rounded-xl text-2xl transition ${n <= stars ? "bg-dune/20 scale-105" : "bg-surface"}`}>
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center rounded-xl text-2xl transition ${n <= stars ? "bg-dune/20 scale-105" : "bg-surface hover:bg-dune/10"}`}>
             <span aria-hidden="true">{n <= stars ? "★" : "☆"}</span>
           </button>
         ))}

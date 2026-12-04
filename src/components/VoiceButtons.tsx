@@ -41,7 +41,7 @@ export function SpeakButton({ text, lang, label, className = "" }: { text: strin
   }, []);
   if (!supported) return null;
   return (
-    <button type="button" onClick={() => speak(text, lang)} aria-label={label} className={`min-h-8 min-w-8 rounded-full text-base ${className}`}>
+    <button type="button" onClick={() => speak(text, lang)} aria-label={label} className={`min-h-8 min-w-8 rounded-full text-base hover:bg-ink/10 ${className}`}>
       <span aria-hidden="true">🔊</span>
     </button>
   );

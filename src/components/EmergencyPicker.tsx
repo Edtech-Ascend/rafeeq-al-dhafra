@@ -47,7 +47,7 @@ export function EmergencyPicker({ t, ar, en, lang }: { t: Sos; ar: Sos; en: Sos;
   return (
     <div className="space-y-3" data-testid="situation">
       <p className="flex items-center gap-2 text-lg font-bold"><span aria-hidden="true">{SITUATION_ICON[picked]}</span> {t[picked]}</p>
-      <a href={`tel:${main.n}`} className="flex min-h-20 items-center justify-center gap-3 rounded-2xl bg-danger text-2xl font-bold text-white">
+      <a href={`tel:${main.n}`} className="flex min-h-20 items-center justify-center gap-3 rounded-2xl bg-danger text-2xl font-bold text-white transition hover:brightness-110">
         <Icon name="phone" /> <span dir="ltr">{fmt(t.callNow, { n: main.n })}</span>
       </a>
       <p className="text-center text-sm text-ink-2" dir="ltr">{main.who}</p>

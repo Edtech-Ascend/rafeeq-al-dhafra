@@ -26,7 +26,7 @@ export default async function ChatPage({ params }: PageProps<"/chat/[id]">) {
   return (
     <section>
       <header className="mb-4 flex items-center gap-3">
-        <Link href="/chat" className="grid size-11 place-items-center rounded-full border border-line" aria-label={t.app.back}>
+        <Link href="/chat" className="grid size-11 place-items-center rounded-full border border-line hover:bg-surface-2" aria-label={t.app.back}>
           <Icon name="back" size={20} flip />
         </Link>
         <div className="min-w-0">

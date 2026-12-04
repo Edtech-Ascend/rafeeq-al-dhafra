@@ -43,7 +43,7 @@ export function TabBar({ labels, top }: { labels: { home: string; map: string; c
                 href={t.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
-                  active ? "text-palm" : "text-ink-2"
+                  active ? "text-palm" : "text-ink-2 hover:text-palm"
                 }`}
               >
                 <span className={`grid h-8 w-14 place-items-center rounded-full ${active ? "bg-palm/12" : ""}`}>

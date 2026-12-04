@@ -15,8 +15,8 @@ function Tile({ href, icon, title, hint, tone = "surface", soon }: { href?: stri
       </span>
     </>
   );
-  const cls = `flex min-h-20 items-center gap-4 rounded-[20px] p-4 ${
-    tone === "palm" ? "bg-palm text-on-palm" : "border border-line bg-surface text-ink"
+  const cls = `transition flex min-h-20 items-center gap-4 rounded-[20px] p-4 ${
+    tone === "palm" ? "bg-palm text-on-palm hover:brightness-110" : "border border-line bg-surface text-ink hover:border-palm hover:bg-surface-2"
   }`;
   if (!href) return <div className={`${cls} opacity-60`} aria-disabled="true">{body}</div>;
   return <Link href={href} className={cls}>{body}</Link>;
@@ -25,8 +25,8 @@ function Tile({ href, icon, title, hint, tone = "surface", soon }: { href?: stri
 /** Noon-style round shortcut: icon in a soft tile, short label under it. */
 function Circle({ href, icon, emoji, label }: { href: string; icon?: IconName; emoji?: string; label: string }) {
   return (
-    <Link href={href} className="flex flex-col items-center gap-1.5 text-center">
-      <span className="grid size-16 place-items-center rounded-[20px] bg-surface-2 text-palm" aria-hidden="true">
+    <Link href={href} className="group flex flex-col items-center gap-1.5 text-center">
+      <span className="grid size-16 place-items-center rounded-[20px] bg-surface-2 text-palm transition group-hover:bg-palm group-hover:text-on-palm" aria-hidden="true">
         {icon ? <Icon name={icon} size={28} /> : <span className="text-2xl">{emoji}</span>}
       </span>
       <span className="text-xs font-semibold leading-tight text-ink">{label}</span>
@@ -51,7 +51,7 @@ export default async function Home() {
       </div>
       <Tile href="/map" icon="map" title={t.home.explore} hint={t.home.exploreHint} tone="palm" />
       <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} />
-      <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-full bg-danger lg:col-span-2 px-4 text-lg font-bold text-white">
+      <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-full bg-danger transition hover:brightness-110 lg:col-span-2 px-4 text-lg font-bold text-white">
         <Icon name="sos" />
         {t.home.sos}
       </Link>
