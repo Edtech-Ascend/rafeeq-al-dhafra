@@ -5,7 +5,7 @@ import type { Messages } from "@/lib/i18n";
 import { SELLING_KINDS } from "@/lib/places";
 import { isOpenNow, listPlaces } from "@/lib/server/data";
 import { listPois } from "@/lib/server/pois";
-import { POI_ICON, poiName } from "@/lib/pois";
+import { inAlDhafra, POI_ICON, poiName } from "@/lib/pois";
 import { parseQuery, textMatches } from "@/lib/search";
 import { translate } from "@/lib/server/translate";
 import { SearchResults, type Result } from "@/components/SearchResults";
@@ -21,7 +21,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
   const sp = await searchParams;
   const onlyShops = sp.kind === "shop";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
-  const all = listPlaces();
+  const all = listPlaces().filter((p) => inAlDhafra(p.lat, p.lng)); // Al Dhafra only
   const stats = placeStatsAll();
   const score = (id: number) => rankScore(stats.get(id) ?? { avg: 0, count: 0, jobs: 0 });
   // Best-rated local people first, then landmarks and towns.

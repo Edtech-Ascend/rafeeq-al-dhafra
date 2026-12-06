@@ -5,7 +5,7 @@ import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { addBaseMap } from "@/lib/basemap";
 import { googleSearchNear } from "@/lib/places";
-import { gridCluster, POI_CATS, POI_ICON, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
+import { AL_DHAFRA_AREA, gridCluster, POI_CATS, POI_ICON, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
 import { openDirections } from "./DirectionsSheet";
 
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string };
@@ -64,8 +64,12 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     (async () => {
       const L = await import("leaflet");
       if (cancelled || !el.current) return;
-      const map = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(center, 11);
+      // Opens on Al Dhafra with its outline drawn; visitors can still move anywhere to plan the trip.
+      const outline = AL_DHAFRA_AREA.map(([a, b]) => [a, b] as [number, number]);
+      const map = L.map(el.current, { zoomControl: true, attributionControl: true });
+      map.fitBounds(L.latLngBounds(outline));
       mapRef.current = map;
+      L.polygon(outline, { color: "#00605f", weight: 2, dashArray: "6 6", fill: false, interactive: false }).addTo(map);
       addBaseMap(L, map, lang).catch(() => {});
       const bounds: [number, number][] = [];
       for (const p of places) {

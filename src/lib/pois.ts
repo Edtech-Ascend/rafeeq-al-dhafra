@@ -23,8 +23,8 @@ export const AL_DHAFRA_BBOX = [22.6, 51.5, 24.3, 54.4] as const;
  * keeps only places people in Al Dhafra would really go to.
  */
 export const AL_DHAFRA_AREA: readonly (readonly [number, number])[] = [
-  [24.35, 51.55], // west coast, Ghuwaifat
-  [24.35, 53.95], // east end of the coast, before Abu Dhabi city
+  [24.65, 51.55], // sea north-west of Ghuwaifat (keeps Dalma and Sir Bani Yas islands)
+  [24.65, 53.95], // sea, east end of the Al Dhafra coast, before Abu Dhabi city
   [23.55, 53.95],
   [23.55, 54.45], // Liwa east and Hameem
   [22.8, 54.45],
