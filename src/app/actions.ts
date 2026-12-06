@@ -147,6 +147,14 @@ export async function toggleFollow(formData: FormData) {
   revalidatePath(`/places/${placeId}`);
 }
 
+export async function setOpenNow(formData: FormData) {
+  const placeId = Number(formData.get("placeId"));
+  const user = await requireUser(`/places/${placeId}`);
+  data.setOpenNow(user.id, placeId, formData.get("open") === "1");
+  revalidatePath(`/places/${placeId}`);
+  revalidatePath("/map");
+}
+
 // ---------- chat ----------
 export async function startChat(formData: FormData) {
   const placeId = Number(formData.get("placeId")) || null;
@@ -157,7 +165,7 @@ export async function startChat(formData: FormData) {
 }
 
 // ---------- my shop ----------
-const KINDS = ["shop", "farm", "kitchen", "stall"] as const;
+const KINDS = ["shop", "farm", "kitchen", "stall", "camp", "viewpoint"] as const;
 
 export async function createShop(_: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser("/me");
@@ -168,7 +176,7 @@ export async function createShop(_: FormState, formData: FormData): Promise<Form
   const pos = readPos(formData);
   if (!name || !(KINDS as readonly string[]).includes(kind)) return { error: t.auth.invalid };
   if (!pos) return { error: t.loc.required };
-  const icons: Record<string, string> = { shop: "🛍️", farm: "🌴", kitchen: "🍲", stall: "🧺" };
+  const icons: Record<string, string> = { shop: "🛍️", farm: "🌴", kitchen: "🍲", stall: "🧺", camp: "⛺", viewpoint: "📸" };
   data.createPlace(user.id, { kind, name, story, storyLang: lang, lat: pos.lat, lng: pos.lng, hours: "", icon: icons[kind] });
   revalidatePath("/me");
   return undefined;

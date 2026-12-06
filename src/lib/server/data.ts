@@ -18,11 +18,12 @@ export type Place = {
   icon: string;
   source: string;
   is_sample: number;
+  open_until: number;
 };
 export type PlaceDetail = Place & { owner_name: string | null; owner_photo: string; owner_verified: boolean };
 export type Product = { id: number; place_id: number; name: string; price_aed: number; icon: string };
 
-const PLACE_COLS = "id, owner_id, kind, name, story, story_lang, lat, lng, hours, icon, source, is_sample";
+const PLACE_COLS = "id, owner_id, kind, name, story, story_lang, lat, lng, hours, icon, source, is_sample, open_until";
 
 /** Places visitors can see: no owner, or an owner approved by the team. */
 export function listPlaces(): Place[] {
@@ -273,3 +274,17 @@ export function unreadByChat(userId: number): Map<number, number> {
     .all(userId, userId, userId, userId) as { id: number; n: number }[];
   return new Map(rows.map((r) => [r.id, r.n]));
 }
+
+// ---------- open now ----------
+/** End of today in the UAE (UTC+4), when an "Open now" ends by itself. */
+export function endOfUaeDay(now = Date.now()) {
+  const uae = now + 4 * 3600_000;
+  return uae - (uae % 86_400_000) + 86_400_000 - 4 * 3600_000;
+}
+
+/** The owner says the place is open now (until midnight) or closed. */
+export function setOpenNow(ownerId: number, placeId: number, open: boolean) {
+  db().prepare("UPDATE places SET open_until = ? WHERE id = ? AND owner_id = ?").run(open ? endOfUaeDay() : 0, placeId, ownerId);
+}
+
+export const isOpenNow = (p: { open_until: number }, now = Date.now()) => p.open_until > now;

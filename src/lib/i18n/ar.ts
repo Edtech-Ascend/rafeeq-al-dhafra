@@ -77,6 +77,9 @@ export const ar: Messages = {
     rolesRequired: "اختر خيارًا واحدًا على الأقل.",
   },
   map: {
+    results: "نتائج «{q}»",
+    noResults: "لم نجد شيئًا. جرّب كلمات أخرى مثل «مسجد» أو «مطعم» أو اسم مدينة.",
+    openNow: "مفتوح الآن",
     title: "خريطة الظفرة",
     list: "القائمة",
     directions: "الاتجاهات",
@@ -118,8 +121,12 @@ export const ar: Messages = {
     market: "سوق",
     landmark: "معلم",
     town: "بلدة",
+    camp: "مخيم في البر",
+    viewpoint: "نقطة تصوير",
   },
   place: {
+    openNowBtn: "أنا مفتوح الآن (حتى منتصف الليل)",
+    closeNow: "أغلقت",
     story: "قصتنا",
     products: "المنتجات",
     hours: "مفتوح",

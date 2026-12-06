@@ -153,6 +153,7 @@ function migrate(db: Database.Database) {
     ["users", "frozen", "INTEGER NOT NULL DEFAULT 0"], // 1 = cannot order or ask until the team checks
     ["users", "banned", "INTEGER NOT NULL DEFAULT 0"],
     ["users", "verified_only", "INTEGER NOT NULL DEFAULT 0"], // provider accepts verified visitors only
+    ["places", "open_until", "INTEGER NOT NULL DEFAULT 0"], // owner pressed "Open now": open until this time (ms)
     ["users", "country", "TEXT NOT NULL DEFAULT ''"], // where they come from: Arabic reaches them in that dialect
   ];
   for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);

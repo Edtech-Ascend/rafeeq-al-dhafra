@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { startChat, toggleFollow } from "@/app/actions";
+import { setOpenNow, startChat, toggleFollow } from "@/app/actions";
 import { DirectionsButton } from "@/components/DirectionsSheet";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
@@ -10,7 +10,7 @@ import { ReportForm } from "@/components/ReportForm";
 import type { Messages } from "@/lib/i18n";
 import { isLang, langInfo } from "@/lib/i18n/languages";
 import { currentUser } from "@/lib/server/auth";
-import { getPlace, isFollowing, productsOf } from "@/lib/server/data";
+import { getPlace, isFollowing, isOpenNow, productsOf } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
 import { translate } from "@/lib/server/translate";
 import { placeStats, reviewsOfPlace } from "@/lib/server/reviews";
@@ -45,6 +45,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             {t.kinds[place.kind as keyof Messages["kinds"]] ?? place.kind}
             {place.hours && <> · <span dir="auto">{place.hours}</span></>}
           </p>
+          {isOpenNow(place) && <p className="text-sm font-semibold text-palm" data-testid="open-now">● {t.map.openNow}</p>}
           {place.owner_id && <div className="mt-1"><RatingBadge stats={stats} newLabel={t.rating.new} topLabel={t.rating.top} size="lg" /></div>}
           {place.owner_name && place.owner_id && (
             <Link href={`/u/${place.owner_id}`} className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-palm underline">
@@ -69,6 +70,15 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             <input type="hidden" name="placeId" value={place.id} />
             <input type="hidden" name="on" value={following ? "0" : "1"} />
             <button type="submit" aria-pressed={following} className="btn-quiet w-full"><Icon name="heart" size={18} /> {following ? t.place.following : t.place.follow}</button>
+          </form>
+        )}
+        {isOwner && (
+          <form action={setOpenNow} className="col-span-2">
+            <input type="hidden" name="placeId" value={place.id} />
+            <input type="hidden" name="open" value={isOpenNow(place) ? "0" : "1"} />
+            <button type="submit" aria-pressed={isOpenNow(place)} className={isOpenNow(place) ? "btn-quiet w-full" : "btn-primary w-full"} data-testid="open-toggle">
+              {isOpenNow(place) ? t.place.closeNow : t.place.openNowBtn}
+            </button>
           </form>
         )}
         {isOwner && (

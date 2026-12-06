@@ -20,7 +20,7 @@ export function CreateShopForm({ t }: { t: Messages }) {
       <div>
         <label htmlFor="shop-kind" className="label">{t.me.shopKind}</label>
         <select id="shop-kind" name="kind" className="field" defaultValue="shop">
-          {(["shop", "farm", "kitchen", "stall"] as const).map((k) => <option key={k} value={k}>{t.kinds[k]}</option>)}
+          {(["shop", "farm", "kitchen", "stall", "camp", "viewpoint"] as const).map((k) => <option key={k} value={k}>{t.kinds[k]}</option>)}
         </select>
       </div>
       <div>
