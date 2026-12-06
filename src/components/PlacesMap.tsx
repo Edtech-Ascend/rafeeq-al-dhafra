@@ -64,7 +64,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       if (cancelled || !el.current) return;
       const map = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(center, 11);
       mapRef.current = map;
-      addBaseMap(L, map).catch(() => {});
+      addBaseMap(L, map, lang).catch(() => {});
       const bounds: [number, number][] = [];
       for (const p of places) {
         const icon = L.divIcon({ className: "", html: `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`, iconSize: [40, 40], iconAnchor: [20, 38] });
