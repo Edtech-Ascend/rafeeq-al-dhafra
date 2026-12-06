@@ -22,14 +22,14 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
   if (!place) notFound();
   const [{ lang, t }, user] = await Promise.all([locale(), currentUser()]);
   const products = productsOf(place.id);
-  const story = place.story ? await translate(place.story, place.story_lang, lang) : null;
+  const story = place.story ? await translate(place.story, place.story_lang, lang, "", { quick: true }) : null;
   const isOwner = user?.id === place.owner_id;
   const following = user ? isFollowing(user.id, place.id) : false;
   const stats = placeStats(place.id);
   const reviews = reviewsOfPlace(place.id);
   const [summary, shown] = await Promise.all([
     reviewSummary(reviews, lang),
-    Promise.all(reviews.slice(0, 10).map(async (r) => ({ ...r, view: r.text && isLang(r.lang) ? await translate(r.text, r.lang, lang) : null }))),
+    Promise.all(reviews.slice(0, 10).map(async (r) => ({ ...r, view: r.text && isLang(r.lang) ? await translate(r.text, r.lang, lang, "", { quick: true }) : null }))),
   ]);
 
   return (

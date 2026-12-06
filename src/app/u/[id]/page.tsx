@@ -22,9 +22,9 @@ export default async function Profile({ params }: PageProps<"/u/[id]">) {
   const reviews = reviewsOfUser(person.id);
   const places = placesOwnedBy(person.id);
   const [bio, summary, shown] = await Promise.all([
-    person.bio && isLang(person.lang) ? translate(person.bio, person.lang, lang) : null,
+    person.bio && isLang(person.lang) ? translate(person.bio, person.lang, lang, "", { quick: true }) : null,
     reviewSummary(reviews, lang),
-    Promise.all(reviews.slice(0, 10).map(async (r) => ({ ...r, view: r.text && isLang(r.lang) ? await translate(r.text, r.lang, lang) : null }))),
+    Promise.all(reviews.slice(0, 10).map(async (r) => ({ ...r, view: r.text && isLang(r.lang) ? await translate(r.text, r.lang, lang, "", { quick: true }) : null }))),
   ]);
   const roles = person.roles.filter((r) => r !== "visitor") as (keyof typeof t.roles)[];
 

@@ -159,7 +159,11 @@ async function aiTranslate(text: string, from: Lang, to: Lang) {
  * Translate one message. Results are cached in the database, so each
  * message is translated once per target language.
  */
-export async function translate(text: string, from: Lang, to: Lang, dialect = ""): Promise<Translation> {
+/**
+ * `quick`: page text (stories, reviews, bios) skips our own model, which is slow and answers one
+ * request at a time; it stays free for chat, where dialect matters most.
+ */
+export async function translate(text: string, from: Lang, to: Lang, dialect = "", opts: { quick?: boolean } = {}): Promise<Translation> {
   if (from === to || !text.trim()) return { text, ok: true };
   const input = text.slice(0, MAX_CHARS);
   // A dialect only matters when Arabic comes out of our own model.
@@ -177,7 +181,7 @@ export async function translate(text: string, from: Lang, to: Lang, dialect = ""
     result = { text: `[${to}] ${input}`, inTokens: 0, outTokens: 0 };
   } else {
     result = null;
-    if (mode === "free" && provider === "free" && localForArabic(from, to)) {
+    if (mode === "free" && provider === "free" && !opts.quick && localForArabic(from, to)) {
       try {
         result = await localThenFree(input, from, to, dia);
         if (result) provider = "local";

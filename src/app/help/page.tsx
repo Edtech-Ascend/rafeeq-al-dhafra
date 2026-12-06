@@ -30,7 +30,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: Messages; lang: string; as: "visitor" | "helper"; canRate?: boolean; rated?: boolean }) {
   const status = t.help[`status_${h.status}` as keyof Messages["help"]];
-  const note = h.note && isLang(h.lang) && isLang(lang) ? await translate(h.note, h.lang, lang) : null;
+  const note = h.note && isLang(h.lang) && isLang(lang) ? await translate(h.note, h.lang, lang, "", { quick: true }) : null;
   return (
     <li className="card space-y-3 p-4" data-testid="help-request">
       <div className="flex items-start justify-between gap-2">
