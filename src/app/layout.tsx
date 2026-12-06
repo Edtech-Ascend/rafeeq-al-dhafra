@@ -60,10 +60,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
           <div className="mx-auto max-w-[480px] px-4 pb-3 md:max-w-2xl lg:max-w-5xl">
-            <Link href="/map" className="flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm text-ink-2 shadow-sm transition hover:ring-2 hover:ring-on-palm/60">
+            <form action="/map" role="search" className="flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm text-ink-2 shadow-sm focus-within:ring-2 focus-within:ring-on-palm/60">
               <Icon name="search" size={18} />
-              <span className="truncate">{t.home.findOnMapHint}</span>
-            </Link>
+              <input type="search" name="q" enterKeyHint="search" placeholder={t.home.findOnMapHint} aria-label={t.home.findOnMapHint}
+                className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-2" dir="auto" />
+            </form>
           </div>
         </header>
         <main className="mx-auto max-w-[480px] px-4 pt-4 pb-28 md:max-w-2xl lg:max-w-5xl lg:pt-8 lg:pb-16">{children}</main>

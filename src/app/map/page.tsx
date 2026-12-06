@@ -3,7 +3,12 @@ import { PlacesMap } from "@/components/PlacesMap";
 import { MAP_CENTER } from "@/lib/config";
 import type { Messages } from "@/lib/i18n";
 import { SELLING_KINDS } from "@/lib/places";
-import { listPlaces } from "@/lib/server/data";
+import { isOpenNow, listPlaces } from "@/lib/server/data";
+import { listPois } from "@/lib/server/pois";
+import { POI_ICON, poiName } from "@/lib/pois";
+import { parseQuery, textMatches } from "@/lib/search";
+import { translate } from "@/lib/server/translate";
+import { SearchResults, type Result } from "@/components/SearchResults";
 import { locale } from "@/lib/server/locale";
 import { placeStatsAll } from "@/lib/server/reviews";
 import { rankScore } from "@/lib/ratings";
@@ -13,7 +18,9 @@ export const metadata = { title: "Map" };
 
 export default async function MapPage({ searchParams }: PageProps<"/map">) {
   const { lang, t } = await locale();
-  const onlyShops = (await searchParams).kind === "shop";
+  const sp = await searchParams;
+  const onlyShops = sp.kind === "shop";
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
   const all = listPlaces();
   const stats = placeStatsAll();
   const score = (id: number) => rankScore(stats.get(id) ?? { avg: 0, count: 0, jobs: 0 });
@@ -22,6 +29,23 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
     .slice()
     .sort((a, b) => Number(!!b.owner_id) - Number(!!a.owner_id) || score(b.id) - score(a.id));
   const kindLabel = (k: string) => t.kinds[k as keyof Messages["kinds"]] ?? k;
+  // Search: understand the words, then pick our places and everyday services that fit.
+  let results: Result[] | null = null;
+  let query = parseQuery("");
+  if (q) {
+    const en = lang === "en" || lang === "ar" ? "" : (await translate(q, lang, "en", "", { quick: true })).text;
+    query = parseQuery(q, en);
+    const { cats, kinds, words, open } = query;
+    const anyTopic = cats.length + kinds.length > 0;
+    const fits = (topic: boolean, text: string) => (anyTopic ? topic : true) && (words.length === 0 || textMatches(text, words)) && (anyTopic || words.length > 0);
+    const ours: Result[] = places
+      .filter((p) => fits(kinds.includes(p.kind), `${p.name} ${p.story}`) && (!open || !p.owner_id || isOpenNow(p)))
+      .map((p) => ({ key: `p${p.id}`, name: p.name, sub: kindLabel(p.kind), icon: p.icon, lat: p.lat, lng: p.lng, href: `/places/${p.id}`, open: isOpenNow(p) }));
+    const services: Result[] = listPois()
+      .filter((s) => fits(cats.includes(s.cat), `${s.name} ${s.nameAr} ${s.nameEn}`))
+      .map((s) => ({ key: s.id, name: poiName(s, lang) || t.poi[s.cat], sub: t.poi[s.cat], icon: POI_ICON[s.cat], lat: s.lat, lng: s.lng }));
+    results = [...ours, ...services];
+  }
   const pins = places.map((p) => ({ id: p.id, name: p.name, icon: p.icon, lat: p.lat, lng: p.lng, kindLabel: kindLabel(p.kind) }));
 
   return (
@@ -37,7 +61,17 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
         <p className="card p-6 text-center text-ink-2">{t.map.empty}</p>
       ) : (
         <>
-          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} />
+          {results && (
+            <section className="mb-4" aria-live="polite">
+              <h2 className="mb-2 text-lg font-bold" dir="auto">{t.map.results.replace("{q}", q)}</h2>
+              {results.length === 0 ? (
+                <p className="card p-4 text-ink-2">{t.map.noResults}</p>
+              ) : (
+                <SearchResults items={results} near={query.near} labels={{ kmAway: t.map.kmAway, directions: t.map.directions, openNow: t.map.openNow }} />
+              )}
+            </section>
+          )}
+          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} key={q} />
           <h2 className="mt-5 mb-2 text-lg font-bold">{t.map.list}</h2>
           <ul className="space-y-2">
             {places.map((p) => (

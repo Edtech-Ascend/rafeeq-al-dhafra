@@ -45,7 +45,7 @@ function dirButton(label: string, lat: number, lng: number, name: string) {
  * The main map: our people and places, plus everyday services from OpenStreetMap
  * (mosques, toilets, ATMs…) that visitors can switch on and off. Leaflet only runs in the browser.
  */
-export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels }) {
+export function PlacesMap({ places, center, lang, labels, initialCats = [], autoNear = false }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels; initialCats?: PoiCat[]; autoNear?: boolean }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
@@ -53,7 +53,7 @@ export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]
   const [pois, setPois] = useState<Poi[] | null>(null);
   // No chip chosen: all services, only when zoomed in (keeps the map clean).
   // Chips chosen: only those services, at any zoom.
-  const [on, setOn] = useState<Set<PoiCat>>(() => new Set());
+  const [on, setOn] = useState<Set<PoiCat>>(() => new Set(initialCats));
   const [view, setView] = useState({ zoom: 0, lat: center[0], lng: center[1] });
 
   // Create the map and our own pins.
@@ -176,6 +176,21 @@ export function PlacesMap({ places, center, lang, labels }: { places: MapPlace[]
     if (!navigator.geolocation) return fallback();
     navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), fallback, { timeout: 8000 });
   }
+
+  // Coming from a search: go to the visitor ("near me"), or show where the services searched for are.
+  const searched = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (searched.current || !ready || !map || (!autoNear && (!pois || initialCats.length === 0))) return;
+    searched.current = true;
+    if (autoNear) {
+      nearMe();
+      return;
+    }
+    const pts = pois!.filter((p) => initialCats.includes(p.cat)).map((p) => [p.lat, p.lng] as [number, number]);
+    if (pts.length) map.fitBounds(pts, { padding: [24, 24], maxZoom: 14 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, pois]);
 
   return (
     <div className="space-y-3">
