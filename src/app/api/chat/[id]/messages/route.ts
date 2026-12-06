@@ -2,6 +2,7 @@ import { z } from "zod";
 import { currentUser } from "@/lib/server/auth";
 import { bus, chatChannel, userChannel } from "@/lib/server/bus";
 import { viewMessage } from "@/lib/server/chat-view";
+import { dialectOf } from "@/lib/dialects";
 import { addMessage, chatFor } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
 import { isBlocked } from "@/lib/server/trust";
@@ -31,5 +32,5 @@ export async function POST(request: Request, ctx: RouteContext<"/api/chat/[id]/m
   const msg = addMessage(chat.id, user.id, parsed.data.text, lang);
   bus.emit(chatChannel(chat.id), msg);
   bus.emit(userChannel(chat.other.id), { type: "chat" });
-  return Response.json(await viewMessage(msg, user.id, lang));
+  return Response.json(await viewMessage(msg, user.id, lang, dialectOf(user.country)));
 }

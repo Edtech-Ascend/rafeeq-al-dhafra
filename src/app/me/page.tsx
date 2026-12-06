@@ -70,7 +70,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
           showId={isHelper(user.roles) && uaepassConfig().enabled} showPhone={whatsappEnabled()}
           result={typeof verifyResult === "string" && /^(ok|basic|failed|cancelled|used|off)$/.test(verifyResult) ? verifyResult : null} />
       )}
-      {profile && <ProfileForm t={t} bio={profile.bio} photo={profile.photo} name={user.name} id={user.id} />}
+      {profile && <ProfileForm t={t} bio={profile.bio} photo={profile.photo} name={user.name} id={user.id} country={user.country} />}
 
       {(seller || places.length > 0) && (
         <div className="space-y-3">

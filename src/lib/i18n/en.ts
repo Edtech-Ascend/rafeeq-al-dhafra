@@ -213,6 +213,8 @@ export const en = {
     edit: "My profile",
     photo: "Photo",
     changePhoto: "Choose a photo",
+    country: "Your country (messages in Arabic come in its dialect)",
+    noCountry: "Not set",
     bio: "About me (languages I speak, what I offer)",
     saved: "Saved.",
     photoBad: "Please choose a photo (JPG, PNG or WebP, up to 8 MB).",

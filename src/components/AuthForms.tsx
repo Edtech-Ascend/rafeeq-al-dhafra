@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type FormState } from "@/app/actions";
+import { CountrySelect } from "./CountrySelect";
 import type { Messages } from "@/lib/i18n";
 
 const ROLE_ICONS: Record<string, string> = {
@@ -60,6 +61,7 @@ export function SignUpForm({ t, next, preset }: { t: Messages; next: string; pre
         <label htmlFor="name" className="label">{t.auth.name}</label>
         <input id="name" name="name" required maxLength={40} autoComplete="given-name" defaultValue={state?.fields?.name} className="field" />
       </div>
+      <CountrySelect t={t} value={state?.fields?.country} />
       <PhonePin t={t} phone={state?.fields?.phone} />
       <ErrorNote state={state} />
       <button type="submit" disabled={pending} className="btn-primary w-full">{t.auth.signUp}</button>

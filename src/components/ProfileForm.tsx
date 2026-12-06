@@ -2,9 +2,10 @@
 
 import { useActionState, useState } from "react";
 import { saveProfile } from "@/app/actions";
+import { CountrySelect } from "./CountrySelect";
 import type { Messages } from "@/lib/i18n";
 
-export function ProfileForm({ t, bio, photo, name, id }: { t: Messages; bio: string; photo: string; name: string; id: number }) {
+export function ProfileForm({ t, bio, photo, name, id, country }: { t: Messages; bio: string; photo: string; name: string; id: number; country: string }) {
   const [state, action, pending] = useActionState(saveProfile, undefined);
   const [preview, setPreview] = useState<string | null>(null);
   const src = preview ?? (photo ? `/api/photo/${photo}` : null);
@@ -26,6 +27,7 @@ export function ProfileForm({ t, bio, photo, name, id }: { t: Messages; bio: str
         <label htmlFor="bio" className="label">{t.profile.bio}</label>
         <textarea id="bio" name="bio" defaultValue={bio} maxLength={400} rows={3} className="field py-3" dir="auto" />
       </div>
+      <CountrySelect t={t} value={country} />
       {state?.error && <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p>}
       {state?.fields?.saved && <p role="status" className="text-sm font-semibold text-palm">✓ {t.profile.saved}</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full">{pending ? t.app.loading : t.app.save}</button>

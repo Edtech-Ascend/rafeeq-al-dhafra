@@ -214,6 +214,8 @@ export const ar: Messages = {
     edit: "ملفي الشخصي",
     photo: "الصورة",
     changePhoto: "اختر صورة",
+    country: "دولتك (تصلك الرسائل العربية بلهجتها)",
+    noCountry: "غير محددة",
     bio: "نبذة عني (اللغات التي أتحدثها وما أقدّمه)",
     saved: "تم الحفظ.",
     photoBad: "اختر صورة (JPG أو PNG أو WebP، حتى 8 ميغابايت).",

@@ -28,13 +28,14 @@ export type User = {
   lang: Lang;
   roles: Role[];
   approved: boolean;
+  country: string;
 };
 
-type UserRow = { id: number; name: string; phone: string; lang: string; roles: string; approved: number };
+type UserRow = { id: number; name: string; phone: string; lang: string; roles: string; approved: number; country?: string };
 
 export function toUser(r: UserRow): User {
   const roles = (JSON.parse(r.roles) as string[]).filter((x): x is Role => ROLES.includes(x as Role));
-  return { id: r.id, name: r.name, phone: r.phone, lang: isLang(r.lang) ? r.lang : "en", roles, approved: r.approved === 1 };
+  return { id: r.id, name: r.name, phone: r.phone, lang: isLang(r.lang) ? r.lang : "en", roles, approved: r.approved === 1, country: r.country ?? "" };
 }
 
 export async function currentUser(): Promise<User | null> {
@@ -42,7 +43,7 @@ export async function currentUser(): Promise<User | null> {
   if (!token) return null;
   const row = db()
     .prepare(
-      "SELECT u.id, u.name, u.phone, u.lang, u.roles, u.approved FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND u.banned = 0",
+      "SELECT u.id, u.name, u.phone, u.lang, u.roles, u.approved, u.country FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND u.banned = 0",
     )
     .get(hashToken(token)) as UserRow | undefined;
   if (row) rememberDevice(row.id, (await cookies()).get(DEVICE_COOKIE)?.value);

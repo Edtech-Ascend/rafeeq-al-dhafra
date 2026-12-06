@@ -15,10 +15,10 @@ export type ChatMessageView = {
 };
 
 /** Show a message to one reader: in the reader's language, with the original kept. */
-export async function viewMessage(m: MessageRow, readerId: number, readerLang: Lang): Promise<ChatMessageView> {
+export async function viewMessage(m: MessageRow, readerId: number, readerLang: Lang, dialect = ""): Promise<ChatMessageView> {
   const mine = m.sender_id === readerId;
   const needs = !mine && m.lang !== readerLang;
-  const tr = needs ? await translate(m.text, m.lang, readerLang) : { text: m.text, ok: true };
+  const tr = needs ? await translate(m.text, m.lang, readerLang, dialect) : { text: m.text, ok: true };
   return {
     id: m.id,
     mine,

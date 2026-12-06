@@ -1,5 +1,6 @@
 "use server";
 
+import { isCountry } from "@/lib/dialects";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -40,6 +41,7 @@ export async function setLanguage(formData: FormData) {
 }
 
 // ---------- accounts ----------
+const countryOf = (f: FormData) => { const c = String(f.get("country") ?? ""); return isCountry(c) ? c : ""; };
 export type FormState = { error?: string; fields?: Record<string, string> } | undefined;
 
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
@@ -48,7 +50,8 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   const pin = String(formData.get("pin") ?? "");
   const roles = formData.getAll("roles").filter((r): r is Role => ROLES.includes(r as Role));
-  const fields = { name, phone: String(formData.get("phone") ?? "") };
+  const country = countryOf(formData);
+  const fields = { name, phone: String(formData.get("phone") ?? ""), country };
   if (!name) return { error: t.auth.nameRequired, fields };
   if (!phone) return { error: t.auth.phoneInvalid, fields };
   if (!PIN_RE.test(pin)) return { error: t.auth.pinInvalid, fields };
@@ -62,8 +65,8 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   // Visitors need no approval; providers wait for the team (ID is checked offline).
   const approved = roles.every((r) => r === "visitor") ? 1 : 0;
   const r = db()
-    .prepare("INSERT INTO users (name, phone, pin_hash, lang, roles, approved, frozen) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .run(name, phone, hashPin(pin), lang, JSON.stringify(roles), approved, frozen);
+    .prepare("INSERT INTO users (name, phone, pin_hash, lang, roles, approved, frozen, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(name, phone, hashPin(pin), lang, JSON.stringify(roles), approved, frozen, country);
   await startSession(Number(r.lastInsertRowid));
   redirect(safeNext(formData.get("next"), "/me"));
 }
@@ -298,7 +301,7 @@ export async function saveProfile(_: FormState, formData: FormData): Promise<For
     photo = await savePhoto(file);
     if (!photo) return { error: t.profile.photoBad };
   }
-  data.updateProfile(user.id, bio, photo);
+  data.updateProfile(user.id, bio, photo, countryOf(formData));
   revalidatePath("/me");
   revalidatePath(`/u/${user.id}`);
   return { fields: { saved: "1" } };
