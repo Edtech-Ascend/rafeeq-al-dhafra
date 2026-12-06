@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Nastaliq_Urdu, Readex_Pro } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { DirectionsSheet } from "@/components/DirectionsSheet";
+import { NavProgress } from "@/components/NavProgress";
 import { RegisterSW } from "@/components/RegisterSW";
 import { TabBar } from "@/components/TabBar";
 import { APP } from "@/lib/config";
@@ -42,6 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang} dir={dir} className={`${readex.variable} ${lang === "ur" ? `${nastaliq.variable} lang-ur` : ""} h-full antialiased`}>
       <body className="min-h-dvh">
+        <Suspense fallback={null}><NavProgress /></Suspense>
         <header className="no-print sticky top-0 z-[1000] bg-palm text-on-palm shadow-sm">
           <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between gap-4 px-4 md:max-w-2xl lg:h-16 lg:max-w-5xl">
             <Link href="/" className="text-lg font-bold hover:opacity-80">

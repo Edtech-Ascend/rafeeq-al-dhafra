@@ -163,7 +163,7 @@ async function aiTranslate(text: string, from: Lang, to: Lang) {
  * `quick`: page text (stories, reviews, bios) skips our own model, which is slow and answers one
  * request at a time; it stays free for chat, where dialect matters most.
  */
-export async function translate(text: string, from: Lang, to: Lang, dialect = "", opts: { quick?: boolean } = {}): Promise<Translation> {
+export async function translate(text: string, from: Lang, to: Lang, dialect = "", opts: { quick?: boolean; keep?: boolean } = {}): Promise<Translation> {
   if (from === to || !text.trim()) return { text, ok: true };
   const input = text.slice(0, MAX_CHARS);
   // A dialect only matters when Arabic comes out of our own model.
@@ -199,6 +199,8 @@ export async function translate(text: string, from: Lang, to: Lang, dialect = ""
     }
   }
   if (!result) return { text, ok: false };
+  // keep:false = a quick preview that must not stand in for the better translation later (chat list).
+  if (opts.keep === false) return { text: result.text, ok: true };
 
   db()
     .prepare("INSERT OR REPLACE INTO translations (key, text, provider, in_tokens, out_tokens) VALUES (?, ?, ?, ?, ?)")

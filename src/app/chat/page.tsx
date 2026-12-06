@@ -25,7 +25,7 @@ export default async function Chats() {
   const chats = await Promise.all(
     chatsOf(user.id).map(async (c) => {
       if (!c.last_text || c.last_sender === user.id || !isLang(c.last_lang)) return c;
-      return { ...c, last_text: (await translate(c.last_text, c.last_lang, lang, dialectOf(user.country))).text };
+      return { ...c, last_text: (await translate(c.last_text, c.last_lang, lang, dialectOf(user.country), { quick: true, keep: false })).text };
     }),
   );
   const unread = unreadByChat(user.id);
