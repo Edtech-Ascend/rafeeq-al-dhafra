@@ -221,3 +221,19 @@ html.large-text {
 }
 .place-cluster { width: 26px; height: 26px; background: var(--palm); color: #fff; font-weight: 700; font-size: 12px; }
 .place-dot.quiet, .place-cluster.quiet { opacity: 0.45; transform: scale(0.8); }
+
+/* Google Maps style markers: coloured circle, white edge, name beside it when zoomed in. */
+.gm-pin { position: relative; display: block; width: 24px; height: 24px; }
+.gm-ico {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px;
+  background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  font-size: 12px; line-height: 1;
+}
+.gm-label {
+  position: absolute; inset-inline-start: 28px; top: 50%; transform: translateY(-50%);
+  white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
+  font: 600 12px/1.2 var(--font-readex, system-ui), sans-serif; color: #202124;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  pointer-events: none;
+}
+.gm-pin.poi-pin, .gm-pin.place-dot { width: 24px; height: 24px; background: none; border: 0; box-shadow: none; border-radius: 0; display: block; }

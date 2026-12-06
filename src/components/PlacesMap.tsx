@@ -23,6 +23,22 @@ const CLUSTER_CELL_PX = 56;
 /** From this zoom our places show as full pins; below it, small dots and bubbles. */
 const PLACE_PIN_ZOOM = 13;
 
+// Markers in the Google Maps style: a small coloured circle with a white edge, and the
+// name written next to it once the map is zoomed in far enough to have room.
+const PLACE_COLOR = "#00605f";
+const POI_COLOR: Record<PoiCat, string> = {
+  mosque: "#0f9d58", toilets: "#5f6b7a", atm: "#188038", food: "#e8710a", fuel: "#1a73e8",
+  health: "#d93025", heritage: "#8d6e63", shop: "#4285f4", police: "#3c4a8a",
+};
+const PLACE_LABEL_ZOOM = 12;
+const POI_LABEL_ZOOM = 15;
+let LRef: typeof Leaflet | null = null;
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+function gmIcon(emoji: string, color: string, label: string, kind: "place-dot" | "poi-pin") {
+  const html = `<span class="gm-pin ${kind}" style="--c:${color}" aria-hidden="true"><span class="gm-ico">${emoji}</span>${label ? `<span class="gm-label" dir="auto">${esc(label)}</span>` : ""}</span>`;
+  return LRef!.divIcon({ className: "", html, iconSize: [24, 24], iconAnchor: [12, 12] });
+}
+
 function popupFor(title: string, sub: string, actions: HTMLElement[]) {
   const box = document.createElement("div");
   const t = document.createElement("strong");
@@ -66,6 +82,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     let cancelled = false;
     (async () => {
       const L = await import("leaflet");
+      LRef = L;
       if (cancelled || !el.current) return;
       const map = L.map(el.current, { zoomControl: true, attributionControl: false }).setView(center, 11);
       // Map credits are required by the data licences; keep them behind a small "i" that opens on tap.
@@ -147,30 +164,24 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       const L = await import("leaflet");
       if (cancelled) return;
       layer.clearLayers();
-      const quiet = on.size > 0;
       const close = view.zoom >= PLACE_PIN_ZOOM;
       const groups = close ? places.map((p) => [p]) : gridCluster(places, (p) => map.project([p.lat, p.lng], view.zoom), CLUSTER_CELL_PX);
       for (const g of groups) {
         if (g.length > 1) {
           const b = L.latLngBounds(g.map((p) => [p.lat, p.lng] as [number, number]));
-          const icon = L.divIcon({ className: "", html: `<span class="place-cluster${quiet ? " quiet" : ""}" aria-hidden="true">${g.length}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] });
-          L.marker(b.getCenter(), { icon, title: g.map((p) => p.name).join(", "), alt: String(g.length), keyboard: false, zIndexOffset: quiet ? -1000 : 0 })
+          const icon = L.divIcon({ className: "", html: `<span class="place-cluster" aria-hidden="true">${g.length}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+          L.marker(b.getCenter(), { icon, title: g.map((p) => p.name).join(", "), alt: String(g.length), keyboard: false, zIndexOffset: 0 })
             .on("click", () => map.fitBounds(b, { padding: [40, 40], maxZoom: PLACE_PIN_ZOOM }))
             .addTo(layer);
           continue;
         }
         const p = g[0];
-        const html = close && !quiet
-          ? `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`
-          : `<span class="place-dot${quiet ? " quiet" : ""}" aria-hidden="true">${p.icon}</span>`;
-        const icon = close && !quiet
-          ? L.divIcon({ className: "", html, iconSize: [30, 30], iconAnchor: [15, 28] })
-          : L.divIcon({ className: "", html, iconSize: [22, 22], iconAnchor: [11, 11] });
+        const icon = gmIcon(p.icon, PLACE_COLOR, view.zoom >= PLACE_LABEL_ZOOM ? p.name : "", "place-dot");
         const link = document.createElement("a");
         link.href = `/places/${p.id}`;
         link.textContent = labels.open;
         link.className = "place-pop-link";
-        L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name, zIndexOffset: quiet ? -1000 : 0 })
+        L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name, zIndexOffset: 0 })
           .bindPopup(popupFor(p.name, p.kindLabel, [link, dirButton(labels.directions, p.lat, p.lng, p.name)]))
           .addTo(layer);
       }
@@ -213,7 +224,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         const p = g[0];
         const kind = labels.poi[p.cat];
         const title = poiName(p, lang) || kind;
-        const icon = L.divIcon({ className: "", html: `<span class="poi-pin" aria-hidden="true">${POI_ICON[p.cat]}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
+        const icon = gmIcon(POI_ICON[p.cat], POI_COLOR[p.cat], view.zoom >= POI_LABEL_ZOOM ? title : "", "poi-pin");
         L.marker([p.lat, p.lng], { icon, title, alt: title, keyboard: false, zIndexOffset: 1000 })
           .bindPopup(popupFor(title, kind, [dirButton(labels.directions, p.lat, p.lng, title)]))
           .addTo(layer);
