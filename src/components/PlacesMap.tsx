@@ -11,7 +11,7 @@ import { openDirections } from "./DirectionsSheet";
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string };
 
 type Labels = {
-  open: string; directions: string; nearMe: string; services: string; zoomIn: string; noServices: string; findInGoogle: string; findHint: string;
+  open: string; directions: string; nearMe: string; satellite: string; mapView: string; services: string; zoomIn: string; noServices: string; findInGoogle: string; findHint: string;
   poi: Record<PoiCat, string>;
 };
 
@@ -45,11 +45,13 @@ function dirButton(label: string, lat: number, lng: number, name: string) {
  * The main map: our people and places, plus everyday services from OpenStreetMap
  * (mosques, toilets, ATMs…) that visitors can switch on and off. Leaflet only runs in the browser.
  */
-export function PlacesMap({ places, center, lang, labels, initialCats = [], autoNear = false }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels; initialCats?: PoiCat[]; autoNear?: boolean }) {
+export function PlacesMap({ places, center, lang, labels, initialCats = [], autoNear = false, satelliteKey = "" }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels; initialCats?: PoiCat[]; autoNear?: boolean; satelliteKey?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
   const [ready, setReady] = useState(false);
+  const [satellite, setSatellite] = useState(false);
+  const satLayer = useRef<Leaflet.TileLayer | null>(null);
   const [pois, setPois] = useState<Poi[] | null>(null);
   // No chip chosen: all services, only when zoomed in (keeps the map clean).
   // Chips chosen: only those services, at any zoom.
@@ -95,10 +97,32 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     };
   }, [places, center, labels.open, labels.directions]);
 
+  // Satellite photos (Esri World Imagery, free tier allows commercial apps) over the street map.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !satelliteKey) return;
+    if (!satellite) {
+      satLayer.current?.remove();
+      return;
+    }
+    let cancelled = false;
+    import("leaflet").then((L) => {
+      if (cancelled) return;
+      satLayer.current ??= L.tileLayer(
+        `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(satelliteKey)}`,
+        { maxZoom: 19, attribution: "Powered by Esri | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
+      );
+      satLayer.current.addTo(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, satellite, satelliteKey]);
+
   // Load everyday services once.
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/pois")
+    fetch("/api/pois?v=dhafra") // new address so phones drop the old all-UAE list
       .then((r) => (r.ok ? r.json() : { pois: [] }))
       .then((d: { pois: [string, PoiCat, string, string, string, number, number][] }) => {
         if (!cancelled) setPois(d.pois.map(([id, cat, name, nameAr, nameEn, lat, lng]) => ({ id, cat, name, nameAr, nameEn, lat, lng })));
@@ -208,6 +232,11 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       <div ref={el} className="h-[52dvh] min-h-72 w-full overflow-hidden rounded-2xl border border-line" data-testid="map" />
       <div className="flex items-center gap-3">
         <button type="button" onClick={nearMe} disabled={!ready} className="btn-quiet min-h-11 shrink-0 px-4">📍 {labels.nearMe}</button>
+        {satelliteKey && (
+          <button type="button" onClick={() => setSatellite(!satellite)} disabled={!ready} aria-pressed={satellite} className="btn-quiet min-h-11 shrink-0 px-4" data-testid="satellite">
+            {satellite ? `🗺️ ${labels.mapView}` : `🛰️ ${labels.satellite}`}
+          </button>
+        )}
         {hint && <p className="text-sm text-ink-2" role="status">{hint}</p>}
       </div>
       <details className="card p-3">

@@ -77,6 +77,8 @@ export const ar: Messages = {
     rolesRequired: "اختر خيارًا واحدًا على الأقل.",
   },
   map: {
+    satellite: "قمر صناعي",
+    mapView: "خريطة",
     results: "نتائج «{q}»",
     noResults: "لم نجد شيئًا. جرّب كلمات أخرى مثل «مسجد» أو «مطعم» أو اسم مدينة.",
     openNow: "مفتوح الآن",

@@ -85,6 +85,8 @@ export const en = {
     open: "Open",
     kmAway: "{km} km away",
     nearMe: "Near me",
+    satellite: "Satellite",
+    mapView: "Map",
     results: "Results for “{q}”",
     noResults: "Nothing found. Try other words, like “mosque”, “food” or a town name.",
     openNow: "Open now",

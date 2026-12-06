@@ -71,7 +71,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
               )}
             </section>
           )}
-          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} key={q} />
+          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} satelliteKey={process.env.ESRI_API_KEY ?? ""} key={q} />
           <h2 className="mt-5 mb-2 text-lg font-bold">{t.map.list}</h2>
           <ul className="space-y-2">
             {places.map((p) => (
