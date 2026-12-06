@@ -188,8 +188,8 @@ function open(): Database.Database {
     // SEED=real loads only the real places (for a real launch); SEED=off loads nothing.
     const seed = process.env.SEED ?? "demo";
     if (seed === "demo") seedDemo(db);
-    if (seed !== "off") seedReal(db);
   }
+  if ((process.env.SEED ?? "demo") !== "off") seedReal(db);
   return db;
 }
 
