@@ -32,7 +32,7 @@ test("map shows sample places with pins and a list", async ({ page }) => {
   await chooseLanguage(page, "English");
   await page.goto("/map");
   await expect(page.getByTestId("map")).toBeVisible();
-  await expect(page.locator(".place-pin").first()).toBeVisible();
+  await expect(page.locator(".place-pin, .place-dot, .place-cluster").first()).toBeVisible();
   // Base map: OpenFreeMap vector layer (or the raster fallback on phones without WebGL).
   await expect(page.locator(".maplibregl-canvas, .leaflet-tile-pane img").first()).toBeAttached();
   await expect(page.getByText(/OpenStreetMap/).first()).toBeAttached();

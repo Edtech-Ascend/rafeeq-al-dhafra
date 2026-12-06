@@ -20,6 +20,8 @@ const MAX_POI_PINS = 400;
 /** Below this zoom, pins that sit close together join into one bubble with a count. */
 const CLUSTER_UNTIL_ZOOM = 15;
 const CLUSTER_CELL_PX = 56;
+/** From this zoom our places show as full pins; below it, small dots and bubbles. */
+const PLACE_PIN_ZOOM = 13;
 
 function popupFor(title: string, sub: string, actions: HTMLElement[]) {
   const box = document.createElement("div");
@@ -49,6 +51,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const placeLayer = useRef<Leaflet.LayerGroup | null>(null);
   const [ready, setReady] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const satLayer = useRef<Leaflet.TileLayer | null>(null);
@@ -77,19 +80,9 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       }
       mapRef.current = map;
       addBaseMap(L, map, lang).catch(() => {});
-      const bounds: [number, number][] = [];
-      for (const p of places) {
-        const icon = L.divIcon({ className: "", html: `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`, iconSize: [40, 40], iconAnchor: [20, 38] });
-        const link = document.createElement("a");
-        link.href = `/places/${p.id}`;
-        link.textContent = labels.open;
-        link.className = "place-pop-link";
-        L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name, zIndexOffset: 1000 })
-          .addTo(map)
-          .bindPopup(popupFor(p.name, p.kindLabel, [link, dirButton(labels.directions, p.lat, p.lng, p.name)]));
-        bounds.push([p.lat, p.lng]);
-      }
+      const bounds = places.map((p) => [p.lat, p.lng] as [number, number]);
       if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+      placeLayer.current = L.layerGroup().addTo(map);
       poiLayer.current = L.layerGroup().addTo(map);
       const track = () => {
         const c = map.getCenter();
@@ -104,6 +97,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       mapRef.current?.remove();
       mapRef.current = null;
       poiLayer.current = null;
+      placeLayer.current = null;
     };
   }, [places, center, labels.open, labels.directions]);
 
@@ -142,6 +136,50 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     };
   }, []);
 
+  // Draw our own places like Google Maps does: small dots when zoomed out, close ones joined
+  // into one bubble, a full pin only when zoomed in. When a service is chosen, places step back.
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = placeLayer.current;
+    if (!ready || !map || !layer) return;
+    let cancelled = false;
+    (async () => {
+      const L = await import("leaflet");
+      if (cancelled) return;
+      layer.clearLayers();
+      const quiet = on.size > 0;
+      const close = view.zoom >= PLACE_PIN_ZOOM;
+      const groups = close ? places.map((p) => [p]) : gridCluster(places, (p) => map.project([p.lat, p.lng], view.zoom), CLUSTER_CELL_PX);
+      for (const g of groups) {
+        if (g.length > 1) {
+          const b = L.latLngBounds(g.map((p) => [p.lat, p.lng] as [number, number]));
+          const icon = L.divIcon({ className: "", html: `<span class="place-cluster${quiet ? " quiet" : ""}" aria-hidden="true">${g.length}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+          L.marker(b.getCenter(), { icon, title: g.map((p) => p.name).join(", "), alt: String(g.length), keyboard: false, zIndexOffset: quiet ? -1000 : 0 })
+            .on("click", () => map.fitBounds(b, { padding: [40, 40], maxZoom: PLACE_PIN_ZOOM }))
+            .addTo(layer);
+          continue;
+        }
+        const p = g[0];
+        const html = close && !quiet
+          ? `<span class="place-pin" aria-hidden="true"><span>${p.icon}</span></span>`
+          : `<span class="place-dot${quiet ? " quiet" : ""}" aria-hidden="true">${p.icon}</span>`;
+        const icon = close && !quiet
+          ? L.divIcon({ className: "", html, iconSize: [30, 30], iconAnchor: [15, 28] })
+          : L.divIcon({ className: "", html, iconSize: [22, 22], iconAnchor: [11, 11] });
+        const link = document.createElement("a");
+        link.href = `/places/${p.id}`;
+        link.textContent = labels.open;
+        link.className = "place-pop-link";
+        L.marker([p.lat, p.lng], { icon, title: p.name, alt: p.name, zIndexOffset: quiet ? -1000 : 0 })
+          .bindPopup(popupFor(p.name, p.kindLabel, [link, dirButton(labels.directions, p.lat, p.lng, p.name)]))
+          .addTo(layer);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, places, on, view, labels.open, labels.directions]);
+
   // Draw the services that are switched on and inside the view.
   useEffect(() => {
     const map = mapRef.current;
@@ -167,7 +205,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
           const cats = new Set(g.map((p) => p.cat));
           const face = cats.size === 1 ? POI_ICON[g[0].cat] : "";
           const icon = L.divIcon({ className: "", html: `<span class="poi-cluster" aria-hidden="true">${face}<b>${g.length}</b></span>`, iconSize: [40, 40], iconAnchor: [20, 20] });
-          L.marker(b.getCenter(), { icon, title: String(g.length), alt: String(g.length), keyboard: false })
+          L.marker(b.getCenter(), { icon, title: String(g.length), alt: String(g.length), keyboard: false, zIndexOffset: 1000 })
             .on("click", () => map.fitBounds(b, { padding: [40, 40], maxZoom: CLUSTER_UNTIL_ZOOM }))
             .addTo(layer);
           continue;
@@ -176,7 +214,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         const kind = labels.poi[p.cat];
         const title = poiName(p, lang) || kind;
         const icon = L.divIcon({ className: "", html: `<span class="poi-pin" aria-hidden="true">${POI_ICON[p.cat]}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
-        L.marker([p.lat, p.lng], { icon, title, alt: title, keyboard: false })
+        L.marker([p.lat, p.lng], { icon, title, alt: title, keyboard: false, zIndexOffset: 1000 })
           .bindPopup(popupFor(title, kind, [dirButton(labels.directions, p.lat, p.lng, title)]))
           .addTo(layer);
       }
