@@ -8,5 +8,5 @@ export async function GET() {
   // First time ever: wait a little for the download, but never hang the map.
   if (refresh && listPois().length === 0) await Promise.race([refresh, new Promise((r) => setTimeout(r, 10_000))]);
   const rows = listPois().map((p) => [p.id, p.cat, p.name, p.nameAr, p.nameEn, +p.lat.toFixed(6), +p.lng.toFixed(6)]);
-  return Response.json({ pois: rows }, { headers: { "Cache-Control": rows.length ? "public, max-age=3600" : "no-store" } });
+  return Response.json({ pois: rows }, { headers: { "Cache-Control": rows.length ? "public, max-age=300" : "no-store" } });
 }

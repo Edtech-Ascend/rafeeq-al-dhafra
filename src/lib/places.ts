@@ -17,5 +17,6 @@ export function directions(lat: number, lng: number, mode: TravelMode = "driving
 
 /** Google Maps search near a point, e.g. "mosque" around the visitor. Free, no API key. */
 export function googleSearchNear(query: string, lat: number, lng: number) {
-  return `https://www.google.com/maps/search/${encodeURIComponent(query)}/@${lat},${lng},14z`;
+  // Name the region too, or Google shows results from all over the UAE.
+  return `https://www.google.com/maps/search/${encodeURIComponent(`${query} in Al Dhafra, Abu Dhabi`)}/@${lat},${lng},12z`;
 }
