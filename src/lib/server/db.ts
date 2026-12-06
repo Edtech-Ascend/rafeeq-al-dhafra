@@ -190,6 +190,11 @@ function open(): Database.Database {
     if (seed === "demo") seedDemo(db);
   }
   if ((process.env.SEED ?? "demo") !== "off") seedReal(db);
+  // Removed 6 Dec 2026: sample entries that looked like real public places but had no source.
+  db.prepare(
+    `DELETE FROM places WHERE is_sample = 1 AND owner_id IS NULL AND name IN ('Mezaira''a Old Fort area', 'Liwa Date Festival grounds', 'Liwa Oasis viewpoint', 'Falcon gathering spot')
+       AND id NOT IN (SELECT place_id FROM orders) AND id NOT IN (SELECT place_id FROM chats WHERE place_id IS NOT NULL)`,
+  ).run();
   return db;
 }
 
