@@ -191,6 +191,11 @@ export const en = {
     translated: "Translated from {lang}",
     noTranslation: "Translation is not available right now. Showing the original.",
     you: "You",
+    notifyOn: "Tell me on my phone about new messages",
+    notifyDone: "Phone notifications are on.",
+    notifyBlocked: "Notifications are blocked. Allow them in the browser settings.",
+    notifyIphone: "On iPhone: tap Share, then Add to Home Screen, and open Rafeeq from there.",
+    newMessages: "{n} new messages",
   },
   me: {
     title: "My account",

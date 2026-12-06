@@ -5,6 +5,7 @@ import { viewMessage } from "@/lib/server/chat-view";
 import { dialectOf } from "@/lib/dialects";
 import { addMessage, chatFor } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
+import { notify } from "@/lib/server/push";
 import { isBlocked } from "@/lib/server/trust";
 
 const Body = z.object({ text: z.string().trim().min(1).max(1000) });
@@ -32,5 +33,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/chat/[id]/m
   const msg = addMessage(chat.id, user.id, parsed.data.text, lang);
   bus.emit(chatChannel(chat.id), msg);
   bus.emit(userChannel(chat.other.id), { type: "chat" });
+  void notify(chat.other.id);
   return Response.json(await viewMessage(msg, user.id, lang, dialectOf(user.country)));
 }

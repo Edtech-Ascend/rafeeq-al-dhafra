@@ -1,5 +1,5 @@
 // Rafeeq service worker: works offline for screens already visited.
-const VERSION = "rafeeq-v1";
+const VERSION = "rafeeq-v2";
 const SHELL = ["/", "/map", "/bookings", "/sos", "/icon-192.png"];
 
 self.addEventListener("install", (event) => {
@@ -47,4 +47,40 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+// Phone notifications: the push carries no text, so ask the site what is new.
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      if (wins.some((w) => w.focused)) return; // the person is looking at Rafeeq already
+      const r = await fetch("/api/unread", { credentials: "include" }).then((x) => x.json()).catch(() => null);
+      if (r && r.n === 0) return;
+      await self.registration.showNotification((r && r.title) || "Rafeeq", {
+        body: (r && r.body) || "",
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: "chat",
+        renotify: true,
+        data: { url: "/chat" },
+      });
+      if (r && self.navigator.setAppBadge) self.navigator.setAppBadge(r.n).catch(() => undefined);
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const win = wins.find((w) => new URL(w.url).origin === self.location.origin);
+      if (win) {
+        await win.focus();
+        return win.navigate("/chat").catch(() => undefined);
+      }
+      return self.clients.openWindow("/chat");
+    })(),
+  );
 });

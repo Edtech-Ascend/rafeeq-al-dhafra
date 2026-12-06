@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { PushButton } from "@/components/PushButton";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { currentUser } from "@/lib/server/auth";
 import { chatsOf, unreadByChat } from "@/lib/server/data";
@@ -32,6 +33,7 @@ export default async function Chats() {
     <section>
       <LiveRefresh />
       <h1 className="mb-4 text-2xl font-bold">{t.chat.title}</h1>
+      <PushButton t={t.chat} />
       {chats.length === 0 ? (
         <div className="card space-y-3 p-5 text-center">
           <p className="font-semibold">{t.chat.empty}</p>
