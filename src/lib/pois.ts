@@ -17,6 +17,33 @@ export const POI_SEARCH: Record<PoiCat, string> = {
 /** Al Dhafra region (south, west, north, east). */
 export const AL_DHAFRA_BBOX = [22.6, 51.5, 24.3, 54.4] as const;
 
+/**
+ * Al Dhafra on the UAE side, with a small margin (lat, lng), drawn by hand from the map.
+ * The rectangle above also covers part of Saudi Arabia and Abu Dhabi city; this outline
+ * keeps only places people in Al Dhafra would really go to.
+ */
+export const AL_DHAFRA_AREA: readonly (readonly [number, number])[] = [
+  [24.35, 51.55], // west coast, Ghuwaifat
+  [24.35, 53.95], // east end of the coast, before Abu Dhabi city
+  [23.55, 53.95],
+  [23.55, 54.45], // Liwa east and Hameem
+  [22.8, 54.45],
+  [22.9, 53.0], // along the Saudi border
+  [22.97, 52.58],
+  [24.1, 51.58],
+];
+
+/** True when the point is inside the Al Dhafra outline (ray casting). */
+export function inAlDhafra(lat: number, lng: number, area = AL_DHAFRA_AREA) {
+  let inside = false;
+  for (let i = 0, j = area.length - 1; i < area.length; j = i++) {
+    const [yi, xi] = area[i];
+    const [yj, xj] = area[j];
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
 export type Poi = { id: string; cat: PoiCat; name: string; nameAr: string; nameEn: string; lat: number; lng: number };
 
 export function overpassQuery(bbox: readonly [number, number, number, number] = AL_DHAFRA_BBOX) {
@@ -54,7 +81,7 @@ export function parseOverpass(json: { elements?: OverpassElement[] }): Poi[] {
     const cat = categorize(tags);
     const lat = e.lat ?? e.center?.lat;
     const lng = e.lon ?? e.center?.lon;
-    if (!cat || typeof lat !== "number" || typeof lng !== "number") continue;
+    if (!cat || typeof lat !== "number" || typeof lng !== "number" || !inAlDhafra(lat, lng)) continue;
     out.push({
       id: `${e.type[0]}${e.id}`, cat, lat, lng,
       name: (tags.name ?? "").slice(0, 120), nameAr: (tags["name:ar"] ?? "").slice(0, 120), nameEn: (tags["name:en"] ?? "").slice(0, 120),

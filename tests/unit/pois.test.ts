@@ -29,6 +29,17 @@ describe("pois from OpenStreetMap", () => {
     expect(overpassQuery()).toContain("(22.6,51.5,24.3,54.4)");
   });
 
+  it("keeps only places in and around Al Dhafra", async () => {
+    const { inAlDhafra } = await import("@/lib/pois");
+    expect(inAlDhafra(23.65, 53.7)).toBe(true); // Madinat Zayed
+    expect(inAlDhafra(23.13, 53.79)).toBe(true); // Liwa
+    expect(inAlDhafra(24.09, 52.73)).toBe(true); // Ruwais
+    expect(inAlDhafra(24.02, 51.75)).toBe(true); // Sila
+    expect(inAlDhafra(24.45, 54.38)).toBe(false); // Abu Dhabi city
+    expect(inAlDhafra(22.7, 52.0)).toBe(false); // Saudi Arabia
+    expect(inAlDhafra(24.2, 55.7)).toBe(false); // Al Ain
+  });
+
   it("groups pins that sit close on screen into one bubble", () => {
     const pts = [{ x: 1, y: 1 }, { x: 10, y: 20 }, { x: 100, y: 5 }];
     const groups = gridCluster(pts, (p) => p, 50);

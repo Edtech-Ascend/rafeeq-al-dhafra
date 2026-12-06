@@ -1,6 +1,6 @@
 import "server-only";
 import fs from "node:fs";
-import { overpassQuery, parseOverpass, type Poi } from "@/lib/pois";
+import { inAlDhafra, overpassQuery, parseOverpass, type Poi } from "@/lib/pois";
 import { db } from "./db";
 
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // refresh weekly
@@ -48,7 +48,7 @@ export function ensurePois() {
 }
 
 export function listPois(): Poi[] {
-  return db()
+  return (db()
     .prepare("SELECT id, cat, name, name_ar AS nameAr, name_en AS nameEn, lat, lng FROM pois")
-    .all() as Poi[];
+    .all() as Poi[]).filter((p) => inAlDhafra(p.lat, p.lng)); // also hides places saved before the outline existed
 }
