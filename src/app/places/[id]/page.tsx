@@ -69,7 +69,9 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
           <form action={toggleFollow}>
             <input type="hidden" name="placeId" value={place.id} />
             <input type="hidden" name="on" value={following ? "0" : "1"} />
-            <button type="submit" aria-pressed={following} className="btn-quiet w-full"><Icon name="heart" size={18} /> {following ? t.place.following : t.place.follow}</button>
+            <button type="submit" aria-pressed={following} className={following ? "btn-quiet w-full border-palm text-palm" : "btn-accent w-full"} data-testid="follow">
+              {following ? <>✓ ❤️ {t.place.following}</> : <><Icon name="heart" size={18} /> {t.place.follow}</>}
+            </button>
           </form>
         )}
         {isOwner && (
