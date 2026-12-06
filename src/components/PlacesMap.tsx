@@ -45,7 +45,7 @@ function dirButton(label: string, lat: number, lng: number, name: string) {
  * The main map: our people and places, plus everyday services from OpenStreetMap
  * (mosques, toilets, ATMs…) that visitors can switch on and off. Leaflet only runs in the browser.
  */
-export function PlacesMap({ places, center, lang, labels, initialCats = [], autoNear = false, satelliteKey = "" }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels; initialCats?: PoiCat[]; autoNear?: boolean; satelliteKey?: string }) {
+export function PlacesMap({ places, center, lang, labels, initialCats = [], autoNear = false, satellite: sat = null }: { places: MapPlace[]; center: [number, number]; lang: string; labels: Labels; initialCats?: PoiCat[]; autoNear?: boolean; satellite?: { url: string; attribution: string; big?: boolean } | null }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
@@ -97,10 +97,10 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     };
   }, [places, center, labels.open, labels.directions]);
 
-  // Satellite photos (Esri World Imagery, free tier allows commercial apps) over the street map.
+  // Satellite photos over the street map (source chosen on the server, see map/page.tsx).
   useEffect(() => {
     const map = mapRef.current;
-    if (!ready || !map || !satelliteKey) return;
+    if (!ready || !map || !sat) return;
     if (!satellite) {
       satLayer.current?.remove();
       return;
@@ -108,16 +108,13 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     let cancelled = false;
     import("leaflet").then((L) => {
       if (cancelled) return;
-      satLayer.current ??= L.tileLayer(
-        `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(satelliteKey)}`,
-        { maxZoom: 19, attribution: "Powered by Esri | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
-      );
+      satLayer.current ??= L.tileLayer(sat!.url, { maxZoom: 19, tileSize: sat!.big ? 512 : 256, zoomOffset: sat!.big ? -1 : 0, attribution: sat!.attribution });
       satLayer.current.addTo(map);
     });
     return () => {
       cancelled = true;
     };
-  }, [ready, satellite, satelliteKey]);
+  }, [ready, satellite, sat]);
 
   // Load everyday services once.
   useEffect(() => {
@@ -232,7 +229,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       <div ref={el} className="h-[52dvh] min-h-72 w-full overflow-hidden rounded-2xl border border-line" data-testid="map" />
       <div className="flex items-center gap-3">
         <button type="button" onClick={nearMe} disabled={!ready} className="btn-quiet min-h-11 shrink-0 px-4">📍 {labels.nearMe}</button>
-        {satelliteKey && (
+        {sat && (
           <button type="button" onClick={() => setSatellite(!satellite)} disabled={!ready} aria-pressed={satellite} className="btn-quiet min-h-11 shrink-0 px-4" data-testid="satellite">
             {satellite ? `🗺️ ${labels.mapView}` : `🛰️ ${labels.satellite}`}
           </button>

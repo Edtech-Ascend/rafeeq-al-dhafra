@@ -71,7 +71,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
               )}
             </section>
           )}
-          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} satelliteKey={process.env.ESRI_API_KEY ?? ""} key={q} />
+          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} satellite={satelliteSource()} key={q} />
           <h2 className="mt-5 mb-2 text-lg font-bold">{t.map.list}</h2>
           <ul className="space-y-2">
             {places.map((p) => (
@@ -91,4 +91,20 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
       )}
     </section>
   );
+}
+
+/** Satellite photos: Mapbox or Esri, whichever key is set in the hosting panel (both have free tiers that allow commercial apps). */
+function satelliteSource() {
+  if (process.env.MAPBOX_TOKEN)
+    return {
+      url: `https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=${encodeURIComponent(process.env.MAPBOX_TOKEN)}`,
+      attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.maxar.com/">Maxar</a>',
+      big: true, // 512-pixel tiles
+    };
+  if (process.env.ESRI_API_KEY)
+    return {
+      url: `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${encodeURIComponent(process.env.ESRI_API_KEY)}`,
+      attribution: "Powered by Esri | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+    };
+  return null;
 }
