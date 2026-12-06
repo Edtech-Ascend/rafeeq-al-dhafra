@@ -237,3 +237,6 @@ html.large-text {
   pointer-events: none;
 }
 .gm-pin.poi-pin, .gm-pin.place-dot { width: 24px; height: 24px; background: none; border: 0; box-shadow: none; border-radius: 0; display: block; }
+
+/* Urdu: Nastaliq letters are tall, so give lines more room. */
+html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height: 2; }

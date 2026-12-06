@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Readex_Pro } from "next/font/google";
+import { Noto_Nastaliq_Urdu, Readex_Pro } from "next/font/google";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { DirectionsSheet } from "@/components/DirectionsSheet";
@@ -16,6 +16,9 @@ const readex = Readex_Pro({
   weight: ["400", "600", "700"],
   display: "swap",
 });
+
+// Urdu is read in Nastaliq script (SIL Open Font License, free for commercial use).
+const nastaliq = Noto_Nastaliq_Urdu({ variable: "--font-urdu", subsets: ["arabic"], weight: ["400", "700"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: { default: APP.name, template: `%s · ${APP.short}` },
@@ -37,7 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { lang, dir, t } = await locale();
   const name = lang === "ar" ? APP.nameAr : APP.name;
   return (
-    <html lang={lang} dir={dir} className={`${readex.variable} h-full antialiased`}>
+    <html lang={lang} dir={dir} className={`${readex.variable} ${lang === "ur" ? `${nastaliq.variable} lang-ur` : ""} h-full antialiased`}>
       <body className="min-h-dvh">
         <header className="no-print sticky top-0 z-[1000] bg-palm text-on-palm shadow-sm">
           <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between gap-4 px-4 md:max-w-2xl lg:h-16 lg:max-w-5xl">
