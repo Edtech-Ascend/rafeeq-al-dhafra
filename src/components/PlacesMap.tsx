@@ -64,7 +64,17 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     (async () => {
       const L = await import("leaflet");
       if (cancelled || !el.current) return;
-      const map = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(center, 11);
+      const map = L.map(el.current, { zoomControl: true, attributionControl: false }).setView(center, 11);
+      // Map credits are required by the data licences; keep them behind a small "i" that opens on tap.
+      const credits = L.control.attribution({ prefix: false, position: "bottomright" }).addTo(map);
+      const box = credits.getContainer();
+      if (box) {
+        box.classList.add("map-credits");
+        box.tabIndex = 0;
+        box.setAttribute("role", "button");
+        box.setAttribute("aria-label", "Map credits");
+        box.addEventListener("click", () => box.classList.toggle("open"));
+      }
       mapRef.current = map;
       addBaseMap(L, map, lang).catch(() => {});
       const bounds: [number, number][] = [];

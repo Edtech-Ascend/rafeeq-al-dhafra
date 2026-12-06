@@ -205,3 +205,9 @@ html.large-text {
     color: var(--palm);
   }
 }
+
+/* Map credits folded into a small "i" button; tap to read them. */
+.leaflet-control-attribution.map-credits:not(.open) { width: 24px; height: 24px; padding: 0; overflow: hidden; color: transparent; border-radius: 12px; cursor: pointer; position: relative; }
+.leaflet-control-attribution.map-credits:not(.open) * { visibility: hidden; }
+.leaflet-control-attribution.map-credits:not(.open)::after { content: "i"; position: absolute; inset: 0; display: grid; place-items: center; color: #14181b; font: 700 13px/1 serif; font-style: italic; }
+.leaflet-control-attribution.map-credits.open { max-width: 90%; cursor: pointer; }

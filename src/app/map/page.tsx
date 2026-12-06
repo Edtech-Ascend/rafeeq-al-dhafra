@@ -97,7 +97,8 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
 function satelliteSource() {
   if (process.env.MAPBOX_TOKEN)
     return {
-      url: `https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=${encodeURIComponent(process.env.MAPBOX_TOKEN)}`,
+      // Static Tiles API (the older v4 raster address answers 429 for new accounts).
+      url: `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/512/{z}/{x}/{y}?access_token=${encodeURIComponent(process.env.MAPBOX_TOKEN)}`,
       attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.maxar.com/">Maxar</a>',
       big: true, // 512-pixel tiles
     };
