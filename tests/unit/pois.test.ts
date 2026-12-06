@@ -38,6 +38,11 @@ describe("pois from OpenStreetMap", () => {
     expect(inAlDhafra(24.45, 54.38)).toBe(false); // Abu Dhabi city
     expect(inAlDhafra(22.7, 52.0)).toBe(false); // Saudi Arabia
     expect(inAlDhafra(24.2, 55.7)).toBe(false); // Al Ain
+    expect(inAlDhafra(24.03, 51.77)).toBe(true); // Sila
+    expect(inAlDhafra(24.1, 53.45)).toBe(true); // Mirfa
+    expect(inAlDhafra(24.517, 52.317)).toBe(true); // Dalma Island
+    expect(inAlDhafra(24.333, 52.6)).toBe(true); // Sir Bani Yas
+    expect(inAlDhafra(22.97, 54.3)).toBe(true); // Hameem
   });
 
   it("groups pins that sit close on screen into one bubble", () => {
