@@ -25,7 +25,7 @@ function hasWebGL() {
 
 /** Map labels in the visitor's language: their own, then English, then the local name. */
 export function labelField(lang: string) {
-  return ["coalesce", ["get", `name:${lang}`], ...(lang === "ar" ? [] : [["get", "name:en"], ["get", "name:latin"]]), ["get", "name"]];
+  return ["coalesce", ["get", `name:${lang}`], ...(lang === "ar" ? [] : [["get", "name:en"], ["get", "name_en"], ["get", "name:latin"]]), ["get", "name"]];
 }
 
 export async function addBaseMap(L: typeof Leaflet, map: Leaflet.Map, lang = "en") {
@@ -37,24 +37,19 @@ export async function addBaseMap(L: typeof Leaflet, map: Leaflet.Map, lang = "en
       maplibre.setWorkerUrl("/vendor/maplibre-gl-worker.mjs"); // copied there by scripts/copy-map-worker.mjs
       const { maplibreGL } = await import("@maplibre/maplibre-gl-leaflet");
       if (!alive()) return;
-      const layer = maplibreGL({ style: MAP_STYLE, attributionControl: { customAttribution: CREDITS } }) // one credit line, not two.addTo(map);
-      const gl = layer.getMaplibreMap();
-      let done = false;
-      gl.on("styledata", () => {
-        const layers = gl.getStyle()?.layers ?? [];
-        if (done || layers.length === 0) return;
-        done = true; // setting a label fires "styledata" again
-        for (const l of layers) {
-          // No country, emirate or sea border lines: the owner found them confusing.
-          if (l.id.includes("boundary") || ("source-layer" in l && l["source-layer"] === "boundary")) {
-            gl.setLayoutProperty(l.id, "visibility", "none");
-            continue;
-          }
-          if (l.type === "symbol" && l.layout?.["text-field"] && !l.id.includes("shield") && !l.id.includes("housenumber")) {
-            try { gl.setLayoutProperty(l.id, "text-field", labelField(lang) as never, { validate: false }); } catch { /* keep the style's own label */ }
-          }
-        }
-      });
+      // Read the style once and adjust it before drawing: labels in the visitor's language,
+      // and no country, emirate or sea border lines (the owner found them confusing).
+      const style = await fetch(MAP_STYLE).then((r) => r.json());
+      style.layers = (style.layers as { id: string; type: string; "source-layer"?: string; layout?: Record<string, unknown> }[])
+        .filter((l) => l["source-layer"] !== "boundary" && !l.id.includes("boundary"))
+        .map((l) =>
+          l.type === "symbol" && l.layout?.["text-field"] && !l.id.includes("shield") && !l.id.includes("housenumber")
+            ? { ...l, layout: { ...l.layout, "text-field": labelField(lang) } }
+            : l,
+        );
+      if (!alive()) return;
+      // One credit line (ours), not the style's copy as well.
+      maplibreGL({ style, attributionControl: { customAttribution: CREDITS } }).addTo(map);
       return;
     } catch (err) {
       console.warn("vector map failed, using raster tiles", err);
