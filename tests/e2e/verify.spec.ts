@@ -36,3 +36,16 @@ test("profile photo and about me can be saved", async ({ page }) => {
   await page.goto("/me");
   await expect(page.locator('img[src^="/api/photo/"]').first()).toBeVisible();
 });
+
+test("country stays chosen after saving the profile", async ({ page }) => {
+  await chooseLanguage(page, "English");
+  await signIn(page, "0500000021"); // Anna
+  await page.goto("/me");
+  const form = page.getByTestId("profile-form");
+  await form.locator("#country").selectOption("sd");
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(form.getByRole("status")).toContainText("Saved");
+  await expect(form.locator("#country")).toHaveValue("sd");
+  await page.goto("/me");
+  await expect(page.getByTestId("profile-form").locator("#country")).toHaveValue("sd");
+});

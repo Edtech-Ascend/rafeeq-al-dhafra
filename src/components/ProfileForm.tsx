@@ -27,7 +27,7 @@ export function ProfileForm({ t, bio, photo, name, id, country }: { t: Messages;
         <label htmlFor="bio" className="label">{t.profile.bio}</label>
         <textarea id="bio" name="bio" defaultValue={bio} maxLength={400} rows={3} className="field py-3" dir="auto" />
       </div>
-      <CountrySelect t={t} value={country} />
+      <CountrySelect key={country} t={t} value={country} />
       {state?.error && <p role="alert" className="text-sm font-semibold text-danger">{state.error}</p>}
       {state?.fields?.saved && <p role="status" className="text-sm font-semibold text-palm">✓ {t.profile.saved}</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full">{pending ? t.app.loading : t.app.save}</button>
