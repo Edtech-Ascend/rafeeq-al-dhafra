@@ -108,7 +108,9 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     let cancelled = false;
     import("leaflet").then((L) => {
       if (cancelled) return;
-      satLayer.current ??= L.tileLayer(sat!.url, { maxZoom: 19, tileSize: sat!.big ? 512 : 256, zoomOffset: sat!.big ? -1 : 0, attribution: sat!.attribution });
+      // Own pane above the street map (which sits in tilePane) and below pins and popups.
+      if (!map.getPane("satellite")) map.createPane("satellite").style.zIndex = "250";
+      satLayer.current ??= L.tileLayer(sat!.url, { pane: "satellite", maxZoom: 19, tileSize: sat!.big ? 512 : 256, zoomOffset: sat!.big ? -1 : 0, attribution: sat!.attribution });
       satLayer.current.addTo(map);
     });
     return () => {
