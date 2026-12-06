@@ -107,6 +107,8 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), 
 
 The Al Dhafra Region outline used to pick what the map shows is simplified from [Who's On First](https://whosonfirst.org) (CC BY 4.0).
 
+Map marker icons are [Material Symbols](https://github.com/google/material-design-icons) by Google (Apache License 2.0).
+
 All code in this repository was written during the hackathon, from 1 December 2026. Open-source libraries are listed in `package.json`.
 
 ## Plan

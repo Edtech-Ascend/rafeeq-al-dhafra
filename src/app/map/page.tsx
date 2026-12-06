@@ -46,7 +46,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
       .map((s) => ({ key: s.id, name: poiName(s, lang) || t.poi[s.cat], sub: t.poi[s.cat], icon: POI_ICON[s.cat], lat: s.lat, lng: s.lng }));
     results = [...ours, ...services];
   }
-  const pins = places.map((p) => ({ id: p.id, name: p.name, icon: p.icon, lat: p.lat, lng: p.lng, kindLabel: kindLabel(p.kind) }));
+  const pins = places.map((p) => ({ id: p.id, name: p.name, icon: p.icon, lat: p.lat, lng: p.lng, kindLabel: kindLabel(p.kind), kind: p.kind }));
 
   return (
     <section>

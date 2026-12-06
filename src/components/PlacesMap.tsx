@@ -5,10 +5,11 @@ import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { addBaseMap } from "@/lib/basemap";
 import { googleSearchNear } from "@/lib/places";
-import { gridCluster, POI_CATS, POI_ICON, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
+import { GLYPH, glyphSvg, KIND_GLYPH, POI_GLYPH } from "@/lib/map-icons";
+import { gridCluster, POI_CATS, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
 import { openDirections } from "./DirectionsSheet";
 
-export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string };
+export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string; kind?: string };
 
 type Labels = {
   open: string; directions: string; nearMe: string; satellite: string; mapView: string; services: string; zoomIn: string; noServices: string; findInGoogle: string; findHint: string;
@@ -34,8 +35,8 @@ const PLACE_LABEL_ZOOM = 12;
 const POI_LABEL_ZOOM = 15;
 let LRef: typeof Leaflet | null = null;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-function gmIcon(emoji: string, color: string, label: string, kind: "place-dot" | "poi-pin") {
-  const html = `<span class="gm-pin ${kind}" style="--c:${color}" aria-hidden="true"><span class="gm-ico">${emoji}</span>${label ? `<span class="gm-label" dir="auto">${esc(label)}</span>` : ""}</span>`;
+function gmIcon(glyph: string, color: string, label: string, kind: "place-dot" | "poi-pin") {
+  const html = `<span class="gm-pin ${kind}" style="--c:${color}" aria-hidden="true"><span class="gm-ico">${glyphSvg(glyph)}</span>${label ? `<span class="gm-label" dir="auto">${esc(label)}</span>` : ""}</span>`;
   return LRef!.divIcon({ className: "", html, iconSize: [24, 24], iconAnchor: [12, 12] });
 }
 
@@ -176,7 +177,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
           continue;
         }
         const p = g[0];
-        const icon = gmIcon(p.icon, PLACE_COLOR, view.zoom >= PLACE_LABEL_ZOOM ? p.name : "", "place-dot");
+        const icon = gmIcon(KIND_GLYPH[p.kind ?? ""], PLACE_COLOR, view.zoom >= PLACE_LABEL_ZOOM ? p.name : "", "place-dot");
         const link = document.createElement("a");
         link.href = `/places/${p.id}`;
         link.textContent = labels.open;
@@ -214,7 +215,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         if (g.length > 1) {
           const b = L.latLngBounds(g.map((p) => [p.lat, p.lng] as [number, number]));
           const cats = new Set(g.map((p) => p.cat));
-          const face = cats.size === 1 ? POI_ICON[g[0].cat] : "";
+          const face = cats.size === 1 ? glyphSvg(POI_GLYPH[g[0].cat]) : "";
           const icon = L.divIcon({ className: "", html: `<span class="poi-cluster" aria-hidden="true">${face}<b>${g.length}</b></span>`, iconSize: [40, 40], iconAnchor: [20, 20] });
           L.marker(b.getCenter(), { icon, title: String(g.length), alt: String(g.length), keyboard: false, zIndexOffset: 1000 })
             .on("click", () => map.fitBounds(b, { padding: [40, 40], maxZoom: CLUSTER_UNTIL_ZOOM }))
@@ -224,7 +225,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         const p = g[0];
         const kind = labels.poi[p.cat];
         const title = poiName(p, lang) || kind;
-        const icon = gmIcon(POI_ICON[p.cat], POI_COLOR[p.cat], view.zoom >= POI_LABEL_ZOOM ? title : "", "poi-pin");
+        const icon = gmIcon(POI_GLYPH[p.cat], POI_COLOR[p.cat], view.zoom >= POI_LABEL_ZOOM ? title : "", "poi-pin");
         L.marker([p.lat, p.lng], { icon, title, alt: title, keyboard: false, zIndexOffset: 1000 })
           .bindPopup(popupFor(title, kind, [dirButton(labels.directions, p.lat, p.lng, title)]))
           .addTo(layer);
@@ -282,7 +283,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
           {POI_CATS.map((c) => (
             <button key={c} type="button" aria-pressed={on.has(c)} onClick={() => toggle(c)}
               className={`chip min-h-9 shrink-0 px-3 ${on.has(c) ? "bg-palm! text-on-palm!" : ""}`}>
-              <span aria-hidden="true">{POI_ICON[c]}</span> {labels.poi[c]}
+              <svg aria-hidden="true" viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" className="me-1 inline-block align-[-3px]"><path d={GLYPH[POI_GLYPH[c]]} /></svg> {labels.poi[c]}
             </button>
           ))}
         </div>
@@ -303,7 +304,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         <div className="mt-2 flex flex-wrap gap-2">
           {POI_CATS.map((c) => (
             <a key={c} href={googleSearchNear(POI_SEARCH[c], view.lat, view.lng)} target="_blank" rel="noopener noreferrer" className="chip min-h-9 px-3">
-              <span aria-hidden="true">{POI_ICON[c]}</span> {labels.poi[c]}
+              <svg aria-hidden="true" viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" className="me-1 inline-block align-[-3px]"><path d={GLYPH[POI_GLYPH[c]]} /></svg> {labels.poi[c]}
             </a>
           ))}
         </div>
