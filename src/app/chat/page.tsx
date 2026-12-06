@@ -2,7 +2,8 @@ import Link from "next/link";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { currentUser } from "@/lib/server/auth";
-import { chatsOf } from "@/lib/server/data";
+import { chatsOf, unreadByChat } from "@/lib/server/data";
+import { dialectOf } from "@/lib/dialects";
 import { isLang } from "@/lib/i18n/languages";
 import { locale } from "@/lib/server/locale";
 import { translate } from "@/lib/server/translate";
@@ -23,9 +24,10 @@ export default async function Chats() {
   const chats = await Promise.all(
     chatsOf(user.id).map(async (c) => {
       if (!c.last_text || c.last_sender === user.id || !isLang(c.last_lang)) return c;
-      return { ...c, last_text: (await translate(c.last_text, c.last_lang, lang)).text };
+      return { ...c, last_text: (await translate(c.last_text, c.last_lang, lang, dialectOf(user.country))).text };
     }),
   );
+  const unread = unreadByChat(user.id);
   return (
     <section>
       <LiveRefresh />
@@ -46,6 +48,9 @@ export default async function Chats() {
                   <span className="block truncate font-semibold" dir="auto">{c.other_name}{c.place_name ? ` · ${c.place_name}` : ""}</span>
                   <span className="block truncate text-sm text-ink-2" dir="auto">{c.last_text ?? t.chat.placeholder}</span>
                 </span>
+                {(unread.get(c.id) ?? 0) > 0 && (
+                  <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-xs font-bold text-white" data-testid="chat-unread">{unread.get(c.id)}</span>
+                )}
               </Link>
             </li>
           ))}

@@ -1,7 +1,8 @@
 import { currentUser } from "@/lib/server/auth";
 import { bus, chatChannel } from "@/lib/server/bus";
 import { viewMessage } from "@/lib/server/chat-view";
-import { chatFor, messagesOf, type MessageRow } from "@/lib/server/data";
+import { dialectOf } from "@/lib/dialects";
+import { chatFor, markRead, messagesOf, type MessageRow } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
 import { sseResponse } from "@/lib/server/sse";
 
@@ -19,7 +20,10 @@ export async function GET(request: Request, ctx: RouteContext<"/api/chat/[id]/st
     // Translate in order: queue each message behind the previous one.
     let queue = Promise.resolve();
     const push = (m: MessageRow) => {
-      queue = queue.then(async () => send("message", await viewMessage(m, user.id, lang), m.id));
+      queue = queue.then(async () => {
+        send("message", await viewMessage(m, user.id, lang, dialectOf(user.country)), m.id);
+        markRead(chat.id, user.id); // the reader has this chat open
+      });
     };
     const ch = chatChannel(chat.id);
     bus.on(ch, push);

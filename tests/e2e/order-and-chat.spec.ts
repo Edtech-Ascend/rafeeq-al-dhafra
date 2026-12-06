@@ -44,6 +44,11 @@ test("visitor orders, family accepts, translated chat", async ({ browser }, info
   await visitor.locator("#msg").press("Enter");
   await expect(visitor.getByTestId("message").last()).toContainText("Здравствуйте");
 
+  // Family sees a red unread count before opening the chat.
+  await family.goto("/chat");
+  await expect(family.getByTestId("unread-badge").first()).toHaveText("1");
+  await expect(family.getByTestId("chat-unread").first()).toHaveText("1");
+
   // Family reads it in Arabic (mock translation marks the target language) and replies.
   await family.goto(new URL(chatUrl).pathname);
   await expect(family.getByTestId("message").last()).toContainText("[ar] Здравствуйте");

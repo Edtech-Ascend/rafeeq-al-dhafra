@@ -233,7 +233,43 @@ export function publicUser(id: number): PublicUser | null {
   return { ...r, roles: JSON.parse(r.roles), phone_verified: r.phone_verified === 1, is_sample: r.is_sample === 1 };
 }
 
-export function updateProfile(userId: number, bio: string, photo: string | null) {
+export function updateProfile(userId: number, bio: string, photo: string | null, country = "") {
+  db().prepare("UPDATE users SET country = ? WHERE id = ?").run(country, userId);
   if (photo) db().prepare("UPDATE users SET bio = ?, photo = ? WHERE id = ?").run(bio, photo, userId);
   else db().prepare("UPDATE users SET bio = ? WHERE id = ?").run(bio, userId);
+}
+
+// ---------- unread messages ----------
+/** Remember that this person has seen every message in the chat so far. */
+export function markRead(chatId: number, userId: number) {
+  db()
+    .prepare(
+      `INSERT INTO chat_reads (chat_id, user_id, last_id) VALUES (?, ?, (SELECT COALESCE(MAX(id), 0) FROM messages WHERE chat_id = ?))
+       ON CONFLICT (chat_id, user_id) DO UPDATE SET last_id = excluded.last_id`,
+    )
+    .run(chatId, userId, chatId);
+}
+
+/** Messages from other people this person has not seen yet, in all their chats. */
+export function unreadCount(userId: number): number {
+  const r = db()
+    .prepare(
+      `SELECT COUNT(*) AS n FROM messages m JOIN chats c ON c.id = m.chat_id
+       LEFT JOIN chat_reads r ON r.chat_id = c.id AND r.user_id = ?
+       WHERE (c.a_id = ? OR c.b_id = ?) AND m.sender_id != ? AND m.id > COALESCE(r.last_id, 0)`,
+    )
+    .get(userId, userId, userId, userId) as { n: number };
+  return r.n;
+}
+
+/** Unread messages per chat, for the chat list. */
+export function unreadByChat(userId: number): Map<number, number> {
+  const rows = db()
+    .prepare(
+      `SELECT m.chat_id AS id, COUNT(*) AS n FROM messages m JOIN chats c ON c.id = m.chat_id
+       LEFT JOIN chat_reads r ON r.chat_id = c.id AND r.user_id = ?
+       WHERE (c.a_id = ? OR c.b_id = ?) AND m.sender_id != ? AND m.id > COALESCE(r.last_id, 0) GROUP BY m.chat_id`,
+    )
+    .all(userId, userId, userId, userId) as { id: number; n: number }[];
+  return new Map(rows.map((r) => [r.id, r.n]));
 }

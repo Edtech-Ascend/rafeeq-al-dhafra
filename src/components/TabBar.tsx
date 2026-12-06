@@ -3,11 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
+import { useUnread } from "./useUnread";
 
 type Tab = { href: string; icon: IconName; label: string };
 
 export function TabBar({ labels, top }: { labels: { home: string; map: string; chat: string; bookings: string; me: string }; top?: boolean }) {
   const path = usePathname();
+  const unread = useUnread();
+  const badge = (href: string) =>
+    href === "/chat" && unread > 0 ? (
+      <span className="absolute -top-1 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-[11px] font-bold leading-none text-white ring-2 ring-surface"
+        aria-label={`${unread}`} data-testid="unread-badge">
+        {unread > 99 ? "99+" : unread}
+      </span>
+    ) : null;
   const tabs: Tab[] = [
     { href: "/", icon: "home", label: labels.home },
     { href: "/map", icon: "map", label: labels.map },
@@ -22,8 +31,9 @@ export function TabBar({ labels, top }: { labels: { home: string; map: string; c
       <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href} aria-current={isActive(t.href) ? "page" : undefined}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold ${isActive(t.href) ? "bg-on-palm/20" : "hover:bg-on-palm/10"}`}>
+            className={`relative inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold ${isActive(t.href) ? "bg-on-palm/20" : "hover:bg-on-palm/10"}`}>
             <Icon name={t.icon} size={18} />
+            {badge(t.href)}
             {t.label}
           </Link>
         ))}
@@ -46,8 +56,9 @@ export function TabBar({ labels, top }: { labels: { home: string; map: string; c
                   active ? "text-palm" : "text-ink-2 hover:text-palm"
                 }`}
               >
-                <span className={`grid h-8 w-14 place-items-center rounded-full ${active ? "bg-palm/12" : ""}`}>
+                <span className={`relative grid h-8 w-14 place-items-center rounded-full ${active ? "bg-palm/12" : ""}`}>
                   <Icon name={t.icon} size={24} />
+                  {badge(t.href)}
                 </span>
                 <span>{t.label}</span>
               </Link>

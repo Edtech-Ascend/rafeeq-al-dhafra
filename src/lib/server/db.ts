@@ -153,9 +153,13 @@ function migrate(db: Database.Database) {
     ["users", "frozen", "INTEGER NOT NULL DEFAULT 0"], // 1 = cannot order or ask until the team checks
     ["users", "banned", "INTEGER NOT NULL DEFAULT 0"],
     ["users", "verified_only", "INTEGER NOT NULL DEFAULT 0"], // provider accepts verified visitors only
+    ["users", "country", "TEXT NOT NULL DEFAULT ''"], // where they come from: Arabic reaches them in that dialect
   ];
   for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
   // Which browsers each account used, so one person can't review themselves from a second account.
+  // The newest message each person has seen in each chat, for the unread count.
+  db.exec(`CREATE TABLE IF NOT EXISTS chat_reads (chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, last_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (chat_id, user_id))`);
   db.exec(`CREATE TABLE IF NOT EXISTS blocks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, blocked_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (user_id, blocked_id));
     CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       target_id INTEGER REFERENCES users(id) ON DELETE CASCADE, place_id INTEGER REFERENCES places(id) ON DELETE CASCADE,

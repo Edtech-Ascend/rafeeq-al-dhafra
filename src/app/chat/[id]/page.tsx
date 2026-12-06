@@ -5,7 +5,8 @@ import { Icon } from "@/components/Icon";
 import { langInfo } from "@/lib/i18n/languages";
 import { currentUser } from "@/lib/server/auth";
 import { viewMessage } from "@/lib/server/chat-view";
-import { chatFor, messagesOf } from "@/lib/server/data";
+import { dialectOf } from "@/lib/dialects";
+import { chatFor, markRead, messagesOf } from "@/lib/server/data";
 import { locale } from "@/lib/server/locale";
 import { blockUser } from "@/app/actions";
 import { ReportForm } from "@/components/ReportForm";
@@ -22,7 +23,8 @@ export default async function ChatPage({ params }: PageProps<"/chat/[id]">) {
   const { lang, t } = await locale();
   const blocked = isBlocked(user.id, chat.other.id);
   const mine = iBlocked(user.id, chat.other.id);
-  const initial = await Promise.all(messagesOf(chat.id).map((m) => viewMessage(m, user.id, lang)));
+  markRead(chat.id, user.id);
+  const initial = await Promise.all(messagesOf(chat.id).map((m) => viewMessage(m, user.id, lang, dialectOf(user.country))));
   return (
     <section>
       <header className="mb-4 flex items-center gap-3">
