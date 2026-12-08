@@ -8,6 +8,7 @@ import { googleSearchNear } from "@/lib/places";
 import { GLYPH, glyphSvg, KIND_GLYPH, POI_GLYPH } from "@/lib/map-icons";
 import { gridCluster, POI_CATS, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
 import { openDirections } from "./DirectionsSheet";
+import { Icon } from "./Icon";
 
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string; kind?: string };
 
@@ -301,10 +302,10 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       </div>
       <div ref={el} className="h-[52dvh] min-h-72 w-full overflow-hidden rounded-2xl border border-line" data-testid="map" />
       <div className="flex items-center gap-3">
-        <button type="button" onClick={nearMe} disabled={!ready} className="btn-quiet min-h-11 shrink-0 px-4">📍 {labels.nearMe}</button>
+        <button type="button" onClick={nearMe} disabled={!ready} className="btn-quiet min-h-11 shrink-0 px-4"><Icon name="locate" size={18} className="inline-block shrink-0 align-[-4px]" /> {labels.nearMe}</button>
         {sat && (
           <button type="button" onClick={() => setSatellite(!satellite)} disabled={!ready} aria-pressed={satellite} className="btn-quiet min-h-11 shrink-0 px-4" data-testid="satellite">
-            {satellite ? `🗺️ ${labels.mapView}` : `🛰️ ${labels.satellite}`}
+            {satellite ? <><Icon name="map" size={18} className="inline-block shrink-0 align-[-4px]" /> {labels.mapView}</> : <><Icon name="layers" size={18} className="inline-block shrink-0 align-[-4px]" /> {labels.satellite}</>}
           </button>
         )}
         {hint && <p className="text-sm text-ink-2" role="status">{hint}</p>}

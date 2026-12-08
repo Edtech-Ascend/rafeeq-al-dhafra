@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { rate } from "@/app/actions";
 import { STAR_FACES } from "@/lib/ratings";
+import { Icon } from "./Icon";
 
 type Labels = { rateTitle: string; rateHint: string; ratePlaceholder: string; rateSend: string; thanks: string; stars: string[] };
 
@@ -13,7 +14,7 @@ export function RateForm({ source, id, name, labels }: { source: "order" | "help
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
 
-  if (done) return <p role="status" className="rounded-xl bg-palm/10 p-3 text-center font-semibold text-palm">🎉 {labels.thanks}</p>;
+  if (done) return <p role="status" className="rounded-xl bg-palm/10 p-3 text-center font-semibold text-palm"><Icon name="check" size={18} className="inline-block shrink-0 align-[-4px]" /> {labels.thanks}</p>;
 
   return (
     <div className="space-y-2 rounded-xl border border-dune/40 bg-dune/5 p-3" data-testid="rate-form">

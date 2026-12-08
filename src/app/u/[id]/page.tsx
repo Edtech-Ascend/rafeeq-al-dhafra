@@ -62,7 +62,7 @@ export default async function Profile({ params }: PageProps<"/u/[id]">) {
 
       <section>
         <h2 className="mb-2 text-lg font-bold">{t.rating.reviews}</h2>
-        {summary && <div className="card mb-2 p-4"><p className="text-sm font-semibold text-ink-2">✨ {t.rating.summary}</p><p dir="auto">{summary}</p></div>}
+        {summary && <div className="card mb-2 p-4"><p className="text-sm font-semibold text-ink-2">{t.rating.summary}</p><p dir="auto">{summary}</p></div>}
         {shown.length === 0 ? <p className="card p-4 text-ink-2">{t.rating.noReviews}</p> : (
           <ul className="space-y-2">
             {shown.map((r) => (

@@ -9,6 +9,7 @@ import { approvedProviders, isAdmin, pendingProviders, type PendingUser } from "
 import { currentUser } from "@/lib/server/auth";
 import { locale } from "@/lib/server/locale";
 import { latestReviews } from "@/lib/server/reviews";
+import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Team" };
 
@@ -77,7 +78,7 @@ export default async function Admin() {
           <ul className="space-y-2">
             {reports.map((r) => (
               <li key={r.id} className="card space-y-2 p-3 text-sm" data-testid="report-row">
-                <p className="font-semibold">⚑ {t.trust[`kind_${r.kind}` as keyof Messages["trust"]] ?? r.kind}</p>
+                <p className="font-semibold"><Icon name="flag" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.trust[`kind_${r.kind}` as keyof Messages["trust"]] ?? r.kind}</p>
                 <p>
                   <Link href={`/u/${r.reporter_id}`} className="underline" dir="auto">{r.reporter_name}</Link>
                   {r.target_id && <> → <Link href={`/u/${r.target_id}`} className="underline" dir="auto">{r.target_name}</Link></>}

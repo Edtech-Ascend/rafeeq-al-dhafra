@@ -51,7 +51,7 @@ export function DirectionsSheet({ labels }: { labels: Labels }) {
             {(["driving", "walking"] as const).map((m) => (
               <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
                 className={`chip min-h-11 justify-center ${mode === m ? "bg-palm! text-on-palm!" : ""}`}>
-                {m === "driving" ? `🚗 ${labels.byCar}` : `🚶 ${labels.onFoot}`}
+                {m === "driving" ? <><Icon name="car" size={18} className="inline-block shrink-0 align-[-4px]" /> {labels.byCar}</> : <><Icon name="walk" size={18} className="inline-block shrink-0 align-[-4px]" /> {labels.onFoot}</>}
               </button>
             ))}
           </div>

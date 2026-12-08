@@ -70,7 +70,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             <input type="hidden" name="placeId" value={place.id} />
             <input type="hidden" name="on" value={following ? "0" : "1"} />
             <button type="submit" aria-pressed={following} className={following ? "btn-quiet w-full border-palm text-palm" : "btn-accent w-full"} data-testid="follow">
-              {following ? <>✓ ❤️ {t.place.following}</> : <><Icon name="heart" size={18} /> {t.place.follow}</>}
+              {following ? <><Icon name="heart" size={18} fill /> {t.place.following}</> : <><Icon name="heart" size={18} /> {t.place.follow}</>}
             </button>
           </form>
         )}
@@ -128,7 +128,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
           <h2 className="mb-2 text-lg font-bold">{t.rating.reviews}</h2>
           {summary && (
             <div className="card mb-2 border-dune/40 p-4">
-              <p className="text-sm font-semibold text-ink-2">✨ {t.rating.summary}</p>
+              <p className="text-sm font-semibold text-ink-2">{t.rating.summary}</p>
               <p dir="auto">{summary}</p>
             </div>
           )}

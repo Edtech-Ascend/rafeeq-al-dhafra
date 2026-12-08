@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Messages } from "@/lib/i18n";
+import { Icon } from "./Icon";
 
 type State = "hidden" | "off" | "on" | "blocked" | "iphone" | "busy";
 
@@ -44,12 +45,12 @@ export function PushButton({ t }: { t: Messages["chat"] }) {
   }
 
   if (state === "hidden") return null;
-  if (state === "on") return <p className="mb-3 text-sm font-semibold text-palm" role="status">🔔 {t.notifyDone}</p>;
-  if (state === "blocked") return <p className="mb-3 text-sm text-ink-2">🔕 {t.notifyBlocked}</p>;
-  if (state === "iphone") return <p className="card mb-3 p-3 text-sm text-ink-2">🔔 {t.notifyIphone}</p>;
+  if (state === "on") return <p className="mb-3 text-sm font-semibold text-palm" role="status"><Icon name="bell" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.notifyDone}</p>;
+  if (state === "blocked") return <p className="mb-3 text-sm text-ink-2"><Icon name="bellOff" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.notifyBlocked}</p>;
+  if (state === "iphone") return <p className="card mb-3 p-3 text-sm text-ink-2"><Icon name="bell" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.notifyIphone}</p>;
   return (
     <button type="button" onClick={turnOn} disabled={state === "busy"} className="btn-quiet mb-3 w-full" data-testid="push-on">
-      🔔 {t.notifyOn}
+      <Icon name="bell" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.notifyOn}
     </button>
   );
 }

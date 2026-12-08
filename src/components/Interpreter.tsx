@@ -6,6 +6,7 @@ import type { Messages } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/i18n/languages";
 import { speak } from "@/lib/speech";
 import { MicButton } from "./VoiceButtons";
+import { Icon } from "./Icon";
 
 type Side = { lang: string; heard: string; said: string };
 
@@ -48,7 +49,7 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
       ) : (
         <p className="flex-1 text-ink-2">{t.voice.tapToTalk}</p>
       )}
-      {side.heard && <p className="text-sm text-ink-2" dir="auto">🎤 {side.heard}</p>}
+      {side.heard && <p className="text-sm text-ink-2" dir="auto"><Icon name="mic" size={18} className="inline-block shrink-0 align-[-4px]" /> {side.heard}</p>}
     </div>
   );
 

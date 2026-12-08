@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { report, type FormState } from "@/app/actions";
 import type { Messages } from "@/lib/i18n";
 import type { ReportKind } from "@/lib/trust";
+import { Icon } from "./Icon";
 
 /** A small "Report" box that opens in place. */
 export function ReportForm({ t, kinds, next, targetId, placeId, chatId }: {
@@ -13,7 +14,7 @@ export function ReportForm({ t, kinds, next, targetId, placeId, chatId }: {
   if (state?.fields?.sent) return <p role="status" className="text-sm font-semibold text-palm">✓ {t.trust.reportSent}</p>;
   return (
     <details className="text-sm" data-testid="report">
-      <summary className="cursor-pointer font-semibold text-danger">⚑ {t.trust.report}</summary>
+      <summary className="cursor-pointer font-semibold text-danger"><Icon name="flag" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.trust.report}</summary>
       <form action={action} className="card mt-2 space-y-2 p-3">
         <p className="font-bold">{t.trust.reportTitle}</p>
         <input type="hidden" name="next" value={next} />

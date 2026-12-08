@@ -8,6 +8,7 @@ import { dialectOf } from "@/lib/dialects";
 import { isLang } from "@/lib/i18n/languages";
 import { locale } from "@/lib/server/locale";
 import { translate } from "@/lib/server/translate";
+import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Chats" };
 
@@ -45,7 +46,7 @@ export default async function Chats() {
           {chats.map((c) => (
             <li key={c.id}>
               <Link href={`/chat/${c.id}`} className="card flex min-h-16 items-center gap-3 p-3">
-                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-xl">{c.place_icon ?? "💬"}</span>
+                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-xl">{c.place_icon ?? <Icon name="chat" size={22} className="text-palm" />}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold" dir="auto">{c.other_name}{c.place_name ? ` · ${c.place_name}` : ""}</span>
                   <span className="block truncate text-sm text-ink-2" dir="auto">{c.last_text ?? t.chat.placeholder}</span>

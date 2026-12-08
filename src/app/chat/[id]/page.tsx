@@ -38,7 +38,7 @@ export default async function ChatPage({ params }: PageProps<"/chat/[id]">) {
           </p>
         </div>
       </header>
-      <p className="mb-3 rounded-xl bg-dune/10 px-3 py-2 text-sm font-semibold text-dune">⚠️ {t.trust.moneyNotice}</p>
+      <p className="mb-3 rounded-xl bg-dune/10 px-3 py-2 text-sm font-semibold text-dune"><Icon name="alert" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.trust.moneyNotice}</p>
       {blocked ? (
         <p className="card p-4 text-center text-ink-2">{mine ? t.trust.youBlocked : t.trust.cannotSend}</p>
       ) : (
@@ -49,7 +49,7 @@ export default async function ChatPage({ params }: PageProps<"/chat/[id]">) {
           <input type="hidden" name="otherId" value={chat.other.id} />
           <input type="hidden" name="on" value={mine ? "0" : "1"} />
           <input type="hidden" name="next" value={`/chat/${chat.id}`} />
-          <button type="submit" className="btn-quiet min-h-10 px-3 text-sm">⛔ {mine ? t.trust.unblock : t.trust.block}</button>
+          <button type="submit" className="btn-quiet min-h-10 px-3 text-sm"><Icon name="ban" size={18} className="inline-block shrink-0 align-[-4px]" /> {mine ? t.trust.unblock : t.trust.block}</button>
         </form>
         <ReportForm t={t} kinds={["chat", "noshow_provider", "fake", "other"]} next={`/chat/${chat.id}`} targetId={chat.other.id} chatId={chat.id} />
       </div>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { startPhoneCheck } from "@/app/actions";
 import type { Messages } from "@/lib/i18n";
+import { Icon } from "./Icon";
 
 /** Get verified: UAE PASS for local providers (ID), WhatsApp for everyone (phone). */
 export function VerifyCard({ t, idVerified, phoneVerified, showId, showPhone, result }: {
@@ -21,7 +22,7 @@ export function VerifyCard({ t, idVerified, phoneVerified, showId, showPhone, re
       ) : (
         <div>
           {/* A plain link: the browser must leave the app for the UAE PASS page. */}
-          <a href="/api/uaepass/start" className="btn w-full border border-black bg-white font-bold text-black">🇦🇪 {t.profile.verifyId}</a>
+          <a href="/api/uaepass/start" className="btn w-full border border-black bg-white font-bold text-black"><Icon name="id" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.profile.verifyId}</a>
           <p className="mt-1 text-xs text-ink-2">{t.profile.idHint}</p>
         </div>
       ))}
@@ -29,12 +30,12 @@ export function VerifyCard({ t, idVerified, phoneVerified, showId, showPhone, re
         <p className="font-semibold text-palm">✓ {t.rating.verifiedPhone}</p>
       ) : showPhone ? (
         <div>
-          <button type="button" disabled={pending} className="btn w-full bg-[#25D366] font-bold text-white"
+          <button type="button" disabled={pending} className="btn w-full bg-whatsapp font-bold text-white"
             onClick={() => start(async () => {
               const r = await startPhoneCheck();
               if (r) { setWaiting(true); window.open(r.link, "_blank", "noopener"); }
             })}>
-            💬 {t.profile.verifyPhone}
+            <Icon name="chat" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.profile.verifyPhone}
           </button>
           <p className="mt-1 text-xs text-ink-2">{waiting ? t.profile.waWaiting : t.profile.waHint}</p>
         </div>
