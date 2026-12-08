@@ -26,7 +26,7 @@ All colours are CSS variables in `src/app/globals.css` (`:root`, with a dark set
 
 ## Logo
 
-The header name is a two-layer tile (`src/components/Wordmark.tsx`, owner's pick 8 Dec 2026): «rafeeq.» in white on navy `--logo-navy` above «Al Dhafra» in navy on sand `--logo-sand`, same width, diagonal corners (small top-start and bottom-end, large top-end and bottom-start). Arabic: «رفيق.» over «الظفرة». The sand is for the logo only, not for the interface.
+The header name is a two-layer tile (`src/components/Wordmark.tsx`, owner's pick 8 Dec 2026, recoloured the same day): «rafeeq.» in white on navy `--logo-navy` above «Al Dhafra» in navy on bright teal `--logo-teal` (#4fc1b6, the dot too), same width, diagonal corners (small top-start and bottom-end, large top-end and bottom-start). Arabic: «رفيق.» over «الظفرة».
 
 ## Type
 
