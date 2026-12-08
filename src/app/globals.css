@@ -256,14 +256,17 @@ html.large-text {
 html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height: 2; }
 
 /* Top loading bar while the next page loads (NavProgress). */
-.nav-progress {
-  position: fixed; inset-inline: 0; top: 0; z-index: 2000; height: 3px; pointer-events: none;
-  background: var(--progress); box-shadow: 0 0 6px var(--progress); transform-origin: left; transform: scaleX(0); opacity: 0;
-  transition: transform 0.2s ease, opacity 0.3s ease 0.1s;
+.nav-progress { position: fixed; inset-inline: 0; top: 0; z-index: 2000; pointer-events: none; }
+.nav-progress-bar {
+  height: 4px; background: var(--progress); box-shadow: 0 0 6px var(--progress);
+  transition: width 0.16s linear;
 }
-[dir="rtl"] .nav-progress { transform-origin: right; }
-.nav-progress.on { opacity: 1; transform: scaleX(0.85); transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 0.1s; }
-@media (prefers-reduced-motion: reduce) { .nav-progress.on { transition: opacity 0.1s; transform: scaleX(1); } }
+.nav-progress-pct {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  border-radius: 9999px; background: var(--ink); color: var(--bg); padding: 4px 12px;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px var(--shadow-strong);
+}
+@media (prefers-reduced-motion: reduce) { .nav-progress-bar { transition: none; } }
 
 /* "Near me": the visitor's own spot, a blue dot like other map apps. */
 .me-dot {

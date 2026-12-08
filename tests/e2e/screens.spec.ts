@@ -93,3 +93,12 @@ test("page fits a phone without sideways scrolling", async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("tapping a link shows a loading bar with a percentage", async ({ page }) => {
+  await page.route(/\/map(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+  await page.goto("/demo");
+  await page.locator('a[href="/map"]:visible').first().click();
+  await expect(page.getByTestId("nav-progress")).toContainText("%");
+  await expect(page).toHaveURL(/\/map/);
+  await expect(page.getByTestId("nav-progress")).toHaveCount(0);
+});

@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang} dir={dir} className={`${readex.variable} ${lang === "ur" ? `${nastaliq.variable} lang-ur` : ""} h-full antialiased`}>
       <body className="min-h-dvh">
-        <Suspense fallback={null}><NavProgress /></Suspense>
+        <Suspense fallback={null}><NavProgress label={t.app.loading} /></Suspense>
         <header className="no-print sticky top-0 z-[1000] bg-palm text-on-palm shadow-sm">
           <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between gap-4 px-4 md:max-w-2xl lg:h-16 lg:max-w-5xl">
             <Link href="/" className="text-lg font-bold hover:opacity-80">

@@ -1,16 +1,28 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
- * A thin bar at the top that starts the moment a link is tapped or a search is sent,
- * and finishes when the new page shows, so the app never looks frozen.
+ * A bar at the top with a percentage that starts the moment a link is tapped or a search is sent,
+ * and fills up when the new page shows, so people can see it is working and wait.
+ * The page cannot know its real size in advance: the number climbs fast, then slows near 90 %.
  */
-export function NavProgress() {
+export function NavProgress({ label }: { label: string }) {
   const path = usePathname();
   const query = useSearchParams().toString();
-  const [busy, setBusy] = useState(false);
+  const [pct, setPct] = useState(0); // 0 = hidden
+  const tick = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const setBusy = (on: boolean) => {
+    clearInterval(tick.current);
+    if (on) {
+      setPct(8);
+      tick.current = setInterval(() => setPct((p) => (p >= 92 ? p : p + Math.max(1, Math.round((92 - p) * 0.08)))), 160);
+    } else {
+      setPct((p) => (p > 0 ? 100 : 0));
+      tick.current = setTimeout(() => setPct(0), 350) as unknown as ReturnType<typeof setInterval>;
+    }
+  };
 
   // the new page has arrived
   useEffect(() => {
@@ -37,14 +49,21 @@ export function NavProgress() {
       const f = e.target as HTMLFormElement;
       if (!e.defaultPrevented && f.method.toLowerCase() === "get" && f.action) start();
     };
-    document.addEventListener("click", onClick);
+    document.addEventListener("click", onClick, true); // capture: before Link cancels the default
     document.addEventListener("submit", onSubmit);
     return () => {
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
       document.removeEventListener("submit", onSubmit);
       clearTimeout(stop);
+      clearInterval(tick.current);
     };
   }, []);
 
-  return <div aria-hidden="true" className={`nav-progress${busy ? " on" : ""}`} />;
+  if (pct === 0) return null;
+  return (
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="nav-progress" data-testid="nav-progress">
+      <div className="nav-progress-bar" style={{ width: `${pct}%` }} />
+      <span className="nav-progress-pct">{label} {pct}%</span>
+    </div>
+  );
 }
