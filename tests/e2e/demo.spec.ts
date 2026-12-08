@@ -19,3 +19,11 @@ test("demo page signs in as a sample visitor or provider in one tap", async ({ b
   await expect(owner).toHaveURL(/\/places\/4/);
   await expect(owner.getByTestId("experiences")).toContainText("أضف موعدًا");
 });
+
+test("changing the language from the top bar stays on the same page", async ({ page }) => {
+  await page.goto("/demo");
+  await page.locator('header a[href^="/language"]').first().click();
+  await page.getByRole("button", { name: "العربية" }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("رفيق الظفرة");
+});
