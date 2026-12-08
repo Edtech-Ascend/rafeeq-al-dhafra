@@ -24,6 +24,10 @@ All colours are CSS variables in `src/app/globals.css` (`:root`, with a dark set
 | `--whatsapp` | `#25d366` | same | WhatsApp phone check button only |
 | map tokens | `--map-ink`, `--map-halo`, `--me-blue`, `--progress`, `--shadow` | same | Map labels, "near me" dot, loading bar, pin shadows |
 
+## Logo
+
+The header name is a two-layer tile (`src/components/Wordmark.tsx`, owner's pick 8 Dec 2026): «rafeeq.» in white on navy `--logo-navy` above «Al Dhafra» in navy on sand `--logo-sand`, same width, diagonal corners (small top-start and bottom-end, large top-end and bottom-start). Arabic: «رفيق.» over «الظفرة». The sand is for the logo only, not for the interface.
+
 ## Type
 
 - Readex Pro for Arabic and Latin, Noto Nastaliq Urdu for Urdu (more line height).
