@@ -10,6 +10,7 @@ import { RegisterSW } from "@/components/RegisterSW";
 import { TabBar } from "@/components/TabBar";
 import { APP } from "@/lib/config";
 import { langInfo } from "@/lib/i18n/languages";
+import Wordmark from "@/components/Wordmark";
 import { locale } from "@/lib/server/locale";
 import "./globals.css";
 
@@ -48,8 +49,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}><NavProgress label={t.app.loading} /></Suspense>
         <header className="no-print sticky top-0 z-[1000] bg-palm text-on-palm shadow-sm">
           <div className="mx-auto flex h-14 max-w-[480px] items-center justify-between gap-4 px-4 md:max-w-2xl lg:h-16 lg:max-w-5xl">
-            <Link href="/" className="text-lg font-bold hover:opacity-80">
-              {name}
+            <Link href="/" aria-label={name} className="shrink-0 hover:opacity-90">
+              <Wordmark ar={lang === "ar"} />
             </Link>
             <TabBar labels={t.tabs} top />
             <div className="flex items-center gap-2">
