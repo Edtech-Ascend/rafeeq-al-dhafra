@@ -213,3 +213,15 @@ export function rememberTranslation(text: string, from: Lang, to: Lang, translat
   d.prepare("INSERT OR REPLACE INTO translations (key, text, provider) VALUES (?, ?, 'human')")
     .run(cacheKey(text.slice(0, MAX_CHARS), from, to), translated);
 }
+
+/**
+ * Fill a block of UI text that has no written translation for `to` yet (it still equals the English):
+ * each such string goes through the free translator once and is cached.
+ */
+export async function fillMissing<T extends Record<string, string>>(block: T, english: T, to: Lang): Promise<T> {
+  if (to === "en" || to === "ar") return block;
+  const out = await Promise.all(
+    Object.entries(block).map(async ([k, v]) => [k, v === english[k] ? (await translate(v, "en", to, "", { quick: true })).text : v] as const),
+  );
+  return Object.fromEntries(out) as T;
+}

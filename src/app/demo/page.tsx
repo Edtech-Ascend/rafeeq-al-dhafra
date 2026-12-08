@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { demoSignIn, setLanguage } from "@/app/actions";
+import { demoSignIn } from "@/app/actions";
 import { Icon, type IconName } from "@/components/Icon";
 import { locale } from "@/lib/server/locale";
+import { fillMissing } from "@/lib/server/translate";
+import { en } from "@/lib/i18n/en";
 
 export const metadata = {
   title: "Demo for judges",
@@ -12,7 +14,7 @@ export const metadata = {
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const { t, lang } = await locale();
   const off = (await searchParams).off === "1";
-  const d = t.demo;
+  const d = await fillMissing(t.demo, en.demo, lang);
   const steps: [IconName, string, string, string][] = [
     ["map", d.step1, d.step1Hint, "/map"],
     ["qr", d.step2, d.step2Hint, "/places/4#experiences"],
@@ -30,15 +32,6 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-6" data-testid="demo">
-      <form action={setLanguage} className="flex justify-end gap-2">
-        <input type="hidden" name="next" value="/demo" />
-        {(["en", "ar"] as const).map((l) => (
-          <button key={l} type="submit" name="lang" value={l} aria-pressed={lang === l}
-            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${lang === l ? "bg-palm text-on-palm" : "border border-line bg-surface"}`}>
-            {l === "en" ? "English" : "العربية"}
-          </button>
-        ))}
-      </form>
 
       <header className="space-y-3">
         <p className="chip">{d.badge}</p>

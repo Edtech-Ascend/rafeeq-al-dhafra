@@ -13,11 +13,9 @@ test("demo page signs in as a sample visitor or provider in one tap", async ({ b
 
   const owner = await (await browser.newContext()).newPage();
   await owner.goto("/demo");
-  await owner.getByRole("button", { name: "العربية" }).click();
-  await expect(owner.getByRole("heading", { level: 1 })).toHaveText("رفيق الظفرة");
   await owner.getByTestId("demo-provider").click();
   await expect(owner).toHaveURL(/\/places\/4/);
-  await expect(owner.getByTestId("experiences")).toContainText("أضف موعدًا");
+  await expect(owner.getByTestId("experiences")).toContainText("Add a time");
 });
 
 test("changing the language from the top bar stays on the same page", async ({ page }) => {
@@ -26,4 +24,12 @@ test("changing the language from the top bar stays on the same page", async ({ p
   await page.getByRole("button", { name: "العربية" }).click();
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("رفيق الظفرة");
+});
+
+test("the demo page follows any language, not only English and Arabic", async ({ page }) => {
+  await page.goto("/demo");
+  await page.locator('header a[href^="/language"]').first().click();
+  await page.getByRole("button", { name: "Русский" }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("[ru] Rafeeq Al Dhafra"); // test translator marks its output
 });
