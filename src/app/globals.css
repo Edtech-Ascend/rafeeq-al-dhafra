@@ -250,3 +250,9 @@ html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height
 [dir="rtl"] .nav-progress { transform-origin: right; }
 .nav-progress.on { opacity: 1; transform: scaleX(0.85); transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 0.1s; }
 @media (prefers-reduced-motion: reduce) { .nav-progress.on { transition: opacity 0.1s; transform: scaleX(1); } }
+
+/* "Near me": the visitor's own spot, a blue dot like other map apps. */
+.me-dot {
+  display: block; width: 18px; height: 18px; border-radius: 9999px;
+  background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(26 115 232 / 0.2), 0 1px 3px rgb(0 0 0 / 0.4);
+}

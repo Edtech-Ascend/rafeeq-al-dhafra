@@ -12,7 +12,7 @@ import { openDirections } from "./DirectionsSheet";
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string; kind?: string };
 
 type Labels = {
-  open: string; directions: string; nearMe: string; satellite: string; mapView: string; services: string; zoomIn: string; noServices: string; findInGoogle: string; findHint: string;
+  open: string; directions: string; nearMe: string; youAreHere: string; satellite: string; mapView: string; services: string; zoomIn: string; noServices: string; findInGoogle: string; findHint: string;
   poi: Record<PoiCat, string>;
 };
 
@@ -69,6 +69,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
   const mapRef = useRef<Leaflet.Map | null>(null);
   const poiLayer = useRef<Leaflet.LayerGroup | null>(null);
   const placeLayer = useRef<Leaflet.LayerGroup | null>(null);
+  const meDot = useRef<Leaflet.Marker | null>(null);
   const [ready, setReady] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const satLayer = useRef<Leaflet.TileLayer | null>(null);
@@ -155,7 +156,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
   }, []);
 
   // Draw our own places like Google Maps does: small dots when zoomed out, close ones joined
-  // into one bubble, a full pin only when zoomed in. When a service is chosen, places step back.
+  // into one bubble, a full pin only when zoomed in. When a service is chosen, they hide so it stands out.
   useEffect(() => {
     const map = mapRef.current;
     const layer = placeLayer.current;
@@ -165,6 +166,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       const L = await import("leaflet");
       if (cancelled) return;
       layer.clearLayers();
+      if (on.size > 0) return; // a service is chosen: show only that service
       const close = view.zoom >= PLACE_PIN_ZOOM;
       const groups = close ? places.map((p) => [p]) : gridCluster(places, (p) => map.project([p.lat, p.lng], view.zoom), CLUSTER_CELL_PX);
       for (const g of groups) {
@@ -257,7 +259,16 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
     if (!map) return;
     const fallback = () => map.setView(map.getCenter(), Math.max(map.getZoom(), MIN_POI_ZOOM + 1));
     if (!navigator.geolocation) return fallback();
-    navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), fallback, { timeout: 8000 });
+    navigator.geolocation.getCurrentPosition(async (p) => {
+      const here: [number, number] = [p.coords.latitude, p.coords.longitude];
+      const L = await import("leaflet");
+      meDot.current?.remove();
+      meDot.current = L.marker(here, {
+        icon: L.divIcon({ className: "", html: '<span class="me-dot" aria-hidden="true"></span>', iconSize: [20, 20], iconAnchor: [10, 10] }),
+        title: labels.youAreHere, alt: labels.youAreHere, keyboard: false, zIndexOffset: 2000,
+      }).addTo(map);
+      map.setView(here, 15);
+    }, fallback, { timeout: 8000 });
   }
 
   // Coming from a search: go to the visitor ("near me"), or show where the services searched for are.

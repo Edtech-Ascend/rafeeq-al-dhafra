@@ -66,11 +66,15 @@ test("map shows services from OpenStreetMap and offers Open with", async ({ page
     if ((await mosques.getAttribute("aria-pressed")) !== "true") await mosques.click();
     await expect(page.locator(".poi-pin")).toHaveCount(1, { timeout: 2000 });
   }).toPass({ timeout: 15000 });
+  // Only the chosen service shows; our own places hide so it stands out.
+  await expect(page.locator(".place-pin, .place-dot, .place-cluster")).toHaveCount(0);
   // With no chip chosen, zooming in near me shows every service.
   await mosques.click();
   await expect(mosques).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: /Near me/ }).click();
   await expect(page.locator(".poi-pin")).toHaveCount(4);
+  await expect(page.locator(".me-dot")).toBeVisible();
+  await expect(page.locator(".place-pin, .place-dot, .place-cluster").first()).toBeAttached();
   // Directions sheet from a place page.
   await page.goto("/places/1");
   await page.getByRole("button", { name: "Directions" }).click();

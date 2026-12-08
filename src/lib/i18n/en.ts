@@ -85,6 +85,7 @@ export const en = {
     open: "Open",
     kmAway: "{km} km away",
     nearMe: "Near me",
+    youAreHere: "You are here",
     satellite: "Satellite",
     mapView: "Map",
     results: "Results for “{q}”",

@@ -18,7 +18,7 @@ const base: PartialMessages = {
 
 // Strings added after the first translation (6 Dec 2026). Team-only admin text stays in English.
 const extra: PartialMessages = {
-  map: { nearMe: "میرے قریب", satellite: "سیٹلائٹ", mapView: "نقشہ", results: "“{q}” کے نتائج", noResults: "کچھ نہیں ملا۔ دوسرے الفاظ آزمائیں، جیسے “مسجد”، “کھانا” یا کسی شہر کا نام۔", openNow: "ابھی کھلا ہے", openWith: "اس میں کھولیں", byCar: "گاڑی سے", onFoot: "پیدل", otherApp: "دوسری نقشہ ایپ", close: "بند کریں", services: "قریبی سہولیات", zoomIn: "اوپر سے کوئی سہولت چنیں، یا سب دیکھنے کے لیے قریب کریں۔", noServices: "سہولیات لوڈ ہو رہی ہیں۔ ایک منٹ بعد دوبارہ کوشش کریں۔", findInGoogle: "گوگل میپس میں تلاش کریں", findHint: "گوگل میپس میں تازہ اوقات اور ریویوز ملتے ہیں۔" },
+  map: { nearMe: "میرے قریب", youAreHere: "آپ یہاں ہیں", satellite: "سیٹلائٹ", mapView: "نقشہ", results: "“{q}” کے نتائج", noResults: "کچھ نہیں ملا۔ دوسرے الفاظ آزمائیں، جیسے “مسجد”، “کھانا” یا کسی شہر کا نام۔", openNow: "ابھی کھلا ہے", openWith: "اس میں کھولیں", byCar: "گاڑی سے", onFoot: "پیدل", otherApp: "دوسری نقشہ ایپ", close: "بند کریں", services: "قریبی سہولیات", zoomIn: "اوپر سے کوئی سہولت چنیں، یا سب دیکھنے کے لیے قریب کریں۔", noServices: "سہولیات لوڈ ہو رہی ہیں۔ ایک منٹ بعد دوبارہ کوشش کریں۔", findInGoogle: "گوگل میپس میں تلاش کریں", findHint: "گوگل میپس میں تازہ اوقات اور ریویوز ملتے ہیں۔" },
   poi: { mosque: "مساجد", toilets: "بیت الخلا", atm: "اے ٹی ایم", food: "ریسٹورنٹ", fuel: "پیٹرول", health: "صحت", heritage: "ورثہ", shop: "سپر مارکیٹ", police: "پولیس" },
   kinds: { landmark: "اہم مقام", town: "قصبہ", camp: "صحرائی کیمپ", viewpoint: "تصویر کی جگہ" },
   place: { openNowBtn: "میں ابھی کھلا ہوں (آدھی رات تک)", closeNow: "بند کر دیا", source: "ماخذ" },

@@ -91,6 +91,7 @@ export const ar: Messages = {
     open: "فتح",
     kmAway: "على بعد {km} كم",
     nearMe: "بالقرب مني",
+    youAreHere: "أنت هنا",
     openWith: "افتح في",
     byCar: "بالسيارة",
     onFoot: "مشيًا",
