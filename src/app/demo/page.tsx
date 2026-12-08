@@ -20,6 +20,14 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
     ["sos", d.step4, d.step4Hint, "/sos"],
   ];
 
+  const shots: [string, string][] = [
+    ["en-home.jpg", d.capHome], ["experience-book.jpg", d.capBook], ["experience-ticket.jpg", d.capTicket], ["en-place.jpg", d.capPlace],
+    ["en-help.jpg", d.capHelp], ["en-sos.jpg", d.capSos], ["en-talk.jpg", d.capTalk],
+  ];
+  const doc: [string, string][] = [
+    [d.docProblemT, d.docProblem], [d.docSolutionT, d.docSolution], [d.docBuiltT, d.docBuilt], [d.docTechT, d.docTech], [d.docNextT, d.docNext],
+  ];
+
   return (
     <section className="mx-auto max-w-3xl space-y-6" data-testid="demo">
       <form action={setLanguage} className="flex justify-end gap-2">
@@ -75,6 +83,43 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
           ))}
         </ol>
       </div>
+
+      <div>
+        <h2 className="mb-1 text-xl font-bold">{d.videoTitle}</h2>
+        <p className="mb-3 text-sm text-ink-2">{d.videoHint}</p>
+        <video src="/demo/rafeeq-demo.mp4" poster="/demo/poster.jpg" controls playsInline muted preload="metadata"
+          className="mx-auto block aspect-[390/844] w-full max-w-xs rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
+      </div>
+
+      <div>
+        <h2 className="mb-1 text-xl font-bold">{d.designTitle}</h2>
+        <p className="mb-3 text-sm text-ink-2">{d.designHint}</p>
+        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+          {shots.map(([file, cap]) => (
+            <li key={file} className="w-44 shrink-0 snap-start">
+              <a href={`/demo/${file}`} target="_blank" rel="noopener">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small static screenshots */}
+                <img src={`/demo/${file}`} alt={cap} loading="lazy" className="aspect-[360/780] w-full rounded-xl border border-line object-cover object-top" />
+              </a>
+              <p className="mt-1 text-center text-xs font-semibold">{cap}</p>
+            </li>
+          ))}
+        </ul>
+        <a href="/demo/desktop.jpg" target="_blank" rel="noopener" className="mt-3 block">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot */}
+          <img src="/demo/desktop.jpg" alt={d.capDesktop} loading="lazy" className="w-full rounded-xl border border-line" />
+        </a>
+      </div>
+
+      <article className="card space-y-4 p-5" data-testid="demo-doc">
+        <h2 className="text-xl font-bold">{d.docTitle}</h2>
+        {doc.map(([h, body]) => (
+          <section key={h}>
+            <h3 className="font-bold">{h}</h3>
+            <p className="mt-1 leading-relaxed text-ink-2">{body}</p>
+          </section>
+        ))}
+      </article>
 
       <p className="text-sm text-ink-2">{d.facts}</p>
       <p className="text-xs text-ink-2">{d.sample}</p>
