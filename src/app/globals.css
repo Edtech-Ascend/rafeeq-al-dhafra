@@ -24,9 +24,10 @@
   --me-halo: rgb(26 115 232 / 0.2);
   --progress: #7fe6da;
   --whatsapp: #25d366;
-  /* Logo (header wordmark) only: navy and bright teal, same in light and dark. */
+  /* Logo (header wordmark + app icon) only: navy, sand and bright teal, same in light and dark. */
   --logo-navy: #003451;
   --logo-teal: #4fc1b6;
+  --logo-sand: #f3e6cc;
   color-scheme: light;
 }
 
@@ -65,6 +66,7 @@
   --color-ok: var(--ok);
   --color-logo-navy: var(--logo-navy);
   --color-logo-teal: var(--logo-teal);
+  --color-logo-sand: var(--logo-sand);
   --color-whatsapp: var(--whatsapp);
   --font-sans: var(--font-readex), system-ui, "Noto Sans", sans-serif;
 }
