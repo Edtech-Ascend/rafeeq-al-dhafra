@@ -27,7 +27,14 @@ const nastaliq = Noto_Nastaliq_Urdu({ variable: "--font-urdu", subsets: ["arabic
 export const metadata: Metadata = {
   title: { default: APP.name, template: `%s · ${APP.short}` },
   description: "Meet the people of Al Dhafra: local guides, family shops and experiences, with live translation.",
-  icons: { apple: "/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
   appleWebApp: { capable: true, title: APP.short, statusBarStyle: "default" },
 };
 
