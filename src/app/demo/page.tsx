@@ -80,7 +80,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
       <div>
         <h2 className="mb-1 text-xl font-bold">{d.videoTitle}</h2>
         <p className="mb-3 text-sm text-ink-2">{d.videoHint}</p>
-        <video src="/demo/rafeeq-demo.mp4" poster="/demo/poster.jpg" controls playsInline muted preload="metadata"
+        <video src="/demo/rafeeq-demo.mp4?v=2" poster="/demo/poster.jpg?v=2" controls playsInline muted preload="metadata"
           className="mx-auto block aspect-[390/844] w-full max-w-xs rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
       </div>
 
@@ -92,7 +92,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
             <li key={file} className="w-44 shrink-0 snap-start">
               <a href={`/demo/${file}`} target="_blank" rel="noopener">
                 {/* eslint-disable-next-line @next/next/no-img-element -- small static screenshots */}
-                <img src={`/demo/${file}`} alt={cap} loading="lazy" className="aspect-[360/780] w-full rounded-xl border border-line object-cover object-top" />
+                <img src={`/demo/${file}?v=2`} alt={cap} loading="lazy" className="aspect-[360/780] w-full rounded-xl border border-line object-cover object-top" />
               </a>
               <p className="mt-1 text-center text-xs font-semibold">{cap}</p>
             </li>
@@ -100,7 +100,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
         </ul>
         <a href="/demo/desktop.jpg" target="_blank" rel="noopener" className="mt-3 block">
           {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot */}
-          <img src="/demo/desktop.jpg" alt={d.capDesktop} loading="lazy" className="w-full rounded-xl border border-line" />
+          <img src="/demo/desktop.jpg?v=2" alt={d.capDesktop} loading="lazy" className="w-full rounded-xl border border-line" />
         </a>
       </div>
 
