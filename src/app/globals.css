@@ -256,17 +256,22 @@ html.large-text {
 html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height: 2; }
 
 /* Top loading bar while the next page loads (NavProgress). */
-.nav-progress { position: fixed; inset-inline: 0; top: 0; z-index: 2000; pointer-events: none; }
-.nav-progress-bar {
-  height: 4px; background: var(--progress); box-shadow: 0 0 6px var(--progress);
-  transition: width 0.16s linear;
+.nav-progress {
+  position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
 }
-.nav-progress-pct {
-  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  border-radius: 9999px; background: var(--ink); color: var(--bg); padding: 4px 12px;
-  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px var(--shadow-strong);
-}
-@media (prefers-reduced-motion: reduce) { .nav-progress-bar { transition: none; } }
+.nav-progress-box { display: grid; justify-items: center; gap: 10px; }
+.nav-progress-ring { position: relative; display: grid; place-items: center; width: 92px; height: 92px; }
+.nav-progress-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nav-progress-track { fill: none; stroke: color-mix(in srgb, var(--palm) 18%, var(--bg)); stroke-width: 6; }
+.nav-progress-arc { fill: none; stroke: var(--palm); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 99; animation: nav-dash 1.4s ease-in-out infinite; }
+.nav-progress-spin { transform-origin: 50% 50%; animation: nav-rot 1.4s linear infinite; }
+.nav-progress-pct { font-size: 17px; font-weight: 700; color: var(--palm); font-variant-numeric: tabular-nums; }
+.nav-progress-word { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+@keyframes nav-rot { to { transform: rotate(360deg); } }
+/* pathLength=100 and each dash pattern adds up to 100, so the arc stays one piece as it passes the circle's start */
+@keyframes nav-dash { 0% { stroke-dasharray: 1 99; stroke-dashoffset: 0; } 50% { stroke-dasharray: 70 30; stroke-dashoffset: -15; } 100% { stroke-dasharray: 1 99; stroke-dashoffset: -99; } }
+@media (prefers-reduced-motion: reduce) { .nav-progress-spin, .nav-progress-arc { animation: none; } .nav-progress-arc { stroke-dasharray: 30 70; } }
 
 /* "Near me": the visitor's own spot, a blue dot like other map apps. */
 .me-dot {

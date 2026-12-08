@@ -4,8 +4,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A bar at the top with a percentage that starts the moment a link is tapped or a search is sent,
- * and fills up when the new page shows, so people can see it is working and wait.
+ * A turning circle in the middle of the screen with a percentage, shown the moment a link is tapped
+ * or a search is sent, until the new page shows, so people can see it is working and wait.
  * The page cannot know its real size in advance: the number climbs fast, then slows near 90 %.
  */
 export function NavProgress({ label }: { label: string }) {
@@ -62,8 +62,16 @@ export function NavProgress({ label }: { label: string }) {
   if (pct === 0) return null;
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="nav-progress" data-testid="nav-progress">
-      <div className="nav-progress-bar" style={{ width: `${pct}%` }} />
-      <span className="nav-progress-pct">{label} {pct}%</span>
+      <div className="nav-progress-box">
+        <span className="nav-progress-ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="40" className="nav-progress-track" />
+            <g className="nav-progress-spin"><circle cx="50" cy="50" r="40" pathLength={100} className="nav-progress-arc" /></g>
+          </svg>
+          <span className="nav-progress-pct">{pct}%</span>
+        </span>
+        <span className="nav-progress-word">{label}</span>
+      </div>
     </div>
   );
 }
