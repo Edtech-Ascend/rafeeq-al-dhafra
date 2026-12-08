@@ -207,3 +207,9 @@ export async function translate(text: string, from: Lang, to: Lang, dialect = ""
     .run(key, result.text, provider, result.inTokens, result.outTokens);
   return { text: result.text, ok: true };
 }
+
+/** Store a translation written by a person, so it is shown instead of the machine one. */
+export function rememberTranslation(text: string, from: Lang, to: Lang, translated: string, d = db()) {
+  d.prepare("INSERT OR REPLACE INTO translations (key, text, provider) VALUES (?, ?, 'human')")
+    .run(cacheKey(text.slice(0, MAX_CHARS), from, to), translated);
+}

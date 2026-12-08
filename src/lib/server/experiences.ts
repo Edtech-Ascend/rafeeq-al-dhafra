@@ -2,6 +2,7 @@ import type Database from "better-sqlite3";
 import { randomBytes } from "node:crypto";
 import { db } from "./db";
 import { orderBlocked } from "./trust";
+import { rememberTranslation } from "./translate";
 import type { Lang } from "@/lib/i18n/languages";
 
 // Experiences: a place offers something to do (a farm visit, a cooking class) at set times.
@@ -141,12 +142,16 @@ export function cancel(visitorId: number, code: string, now = Date.now()) {
 }
 
 // ---------- sample data (demo only) ----------
-// [place name, title, details, price, minutes, seats, UAE hour of the daily time]
-const SAMPLE_EXPERIENCES: [string, string, string, number, number, number, number][] = [
-  ["Al Ghuwair Palm Farm", "جولة في مزرعة النخيل وتذوّق الرطب", "نمشي بين النخيل، نشرح أنواع التمر، وتتذوّق الرطب والقهوة العربية.", 40, 60, 10, 16],
-  ["Aisha's Home Kitchen", "درس طبخ اللقيمات", "تعلّمي وتعلّم عمل اللقيمات بالدبس في مطبخ بيت إماراتي، وخذ وصفتك معك.", 75, 90, 6, 17],
-  ["Sadu Weaving Stall", "ورشة نسيج السدو", "تنسج بيدك سوارًا صغيرًا بنقش السدو وتأخذه معك.", 50, 60, 8, 18],
-  ["Hamad's Camel Milk", "صباح مع الإبل", "تشاهد حلب الإبل وتشرب الحليب الطازج وتلتقط الصور مع الإبل.", 30, 45, 12, 7],
+// [place name, title, details, price, minutes, seats, UAE hour of the daily time, English title, English details]
+const SAMPLE_EXPERIENCES: [string, string, string, number, number, number, number, string, string][] = [
+  ["Al Ghuwair Palm Farm", "جولة في مزرعة النخيل وتذوّق الرطب", "نمشي بين النخيل، نشرح أنواع التمر، وتتذوّق الرطب والقهوة العربية.", 40, 60, 10, 16,
+    "Palm farm tour and fresh date tasting", "Walk among the palms, learn the kinds of dates, and taste fresh rutab dates with Arabic coffee."],
+  ["Aisha's Home Kitchen", "درس طبخ اللقيمات", "تعلّمي وتعلّم عمل اللقيمات بالدبس في مطبخ بيت إماراتي، وخذ وصفتك معك.", 75, 90, 6, 17,
+    "Luqaimat cooking class", "Learn to make luqaimat with date syrup in an Emirati home kitchen, and take the recipe with you."],
+  ["Sadu Weaving Stall", "ورشة نسيج السدو", "تنسج بيدك سوارًا صغيرًا بنقش السدو وتأخذه معك.", 50, 60, 8, 18,
+    "Sadu weaving workshop", "Weave a small bracelet with a Sadu pattern by hand, and keep it."],
+  ["Hamad's Camel Milk", "صباح مع الإبل", "تشاهد حلب الإبل وتشرب الحليب الطازج وتلتقط الصور مع الإبل.", 30, 45, 12, 7,
+    "Morning with the camels", "Watch the camels being milked, drink fresh camel milk, and take photos with the camels."],
 ];
 
 /** Demo only: add the sample experiences once, and keep their daily times filled for the next 7 days. */
@@ -157,11 +162,13 @@ export function seedSampleExperiences(d: Database.Database, now = Date.now()) {
   const slot = d.prepare("INSERT OR IGNORE INTO experience_slots (experience_id, starts_at) VALUES (?, ?)");
   const today = new Date(now + UAE_OFFSET_MS);
   d.transaction(() => {
-    for (const [placeName, title, details, price, minutes, seats, hour] of SAMPLE_EXPERIENCES) {
+    for (const [placeName, title, details, price, minutes, seats, hour, titleEn, detailsEn] of SAMPLE_EXPERIENCES) {
       const place = placeOf.get(placeName) as { id: number } | undefined;
       if (!place) continue;
       const row = find.get(place.id, title) as { id: number } | undefined;
       const id = row ? row.id : Number(add.run(place.id, title, details, price, minutes, seats).lastInsertRowid);
+      rememberTranslation(title, "ar", "en", titleEn, d);
+      rememberTranslation(details, "ar", "en", detailsEn, d);
       for (let day = 0; day < 7; day++) {
         const at = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + day, hour) - UAE_OFFSET_MS;
         if (at > now) slot.run(id, at);
