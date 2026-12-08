@@ -36,6 +36,10 @@ export function Guide({ text, english }: { text: GuideText; english: GuideText }
   const sheet = useRef<HTMLDialogElement>(null);
   const welcomeRef = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState("");
+  // The sheet's contents exist only while it is open, so hidden help text never mixes with the page's own.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const openWelcome = () => { setCard(0); setWelcomeOpen(true); welcomeRef.current?.showModal(); };
   const [open, setOpen] = useState<string | null>(null);
   const [card, setCard] = useState(0);
   const [tip, setTip] = useState<string | null>(null);
@@ -47,8 +51,8 @@ export function Guide({ text, english }: { text: GuideText; english: GuideText }
     // Automated browsers (tests, video recording) skip the first-visit cards unless a test asks for them.
     if (navigator.webdriver && !seen("rafeeq-guide-test")) return;
     if (path === "/" && !seen(WELCOME_KEY)) {
-      welcomeRef.current?.showModal();
-      return;
+      const id = setTimeout(openWelcome, 0);
+      return () => clearTimeout(id);
     }
     // A short wait so the tip comes after the page, not with it.
     const id = setTimeout(() => setTip(PAGE_TIPS[path] && !seen(TIP_KEY(path)) ? PAGE_TIPS[path] : null), 800);
@@ -102,13 +106,14 @@ export function Guide({ text, english }: { text: GuideText; english: GuideText }
 
   return (
     <>
-      <button type="button" data-guide="guide" aria-label={text.open} title={text.open} onClick={() => { setQ(""); sheet.current?.showModal(); }}
+      <button type="button" data-guide="guide" aria-label={text.open} title={text.open} onClick={() => { setQ(""); setSheetOpen(true); sheet.current?.showModal(); }}
         className="inline-grid size-11 shrink-0 place-items-center rounded-full bg-on-palm/15 text-lg font-bold transition hover:bg-on-palm/30">
         ?
       </button>
 
-      <dialog ref={sheet} aria-labelledby="guide-title" onClick={(e) => e.target === sheet.current && sheet.current?.close()}
+      <dialog ref={sheet} aria-labelledby="guide-title" onClose={() => setSheetOpen(false)} onClick={(e) => e.target === sheet.current && sheet.current?.close()}
         className="guide-sheet m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-[24px] bg-surface p-0 text-ink backdrop:bg-black/40 sm:m-auto sm:max-w-lg sm:rounded-[24px]">
+        {sheetOpen && (<>
         <div className="sticky top-0 z-10 space-y-3 border-b border-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 id="guide-title" className="text-xl font-bold">{text.title}</h2>
@@ -141,16 +146,17 @@ export function Guide({ text, english }: { text: GuideText; english: GuideText }
           <div className="flex flex-col gap-2 pt-2">
             <Link href="/help?kind=other" onClick={() => sheet.current?.close()} className="btn-accent w-full">{text.askTeam}</Link>
             <button type="button" className="min-h-11 text-sm font-semibold text-palm underline"
-              onClick={() => { sheet.current?.close(); setCard(0); if (path !== "/") router.push("/"); welcomeRef.current?.showModal(); }}>
+              onClick={() => { sheet.current?.close(); if (path !== "/") router.push("/"); openWelcome(); }}>
               {text.replay}
             </button>
           </div>
         </div>
+        </>)}
       </dialog>
 
-      <dialog ref={welcomeRef} aria-labelledby="welcome-title" onCancel={closeWelcome}
+      <dialog ref={welcomeRef} aria-labelledby="welcome-title" onCancel={closeWelcome} onClose={() => setWelcomeOpen(false)}
         className="m-auto w-[min(92vw,420px)] rounded-[24px] bg-surface p-0 text-ink backdrop:bg-black/50" data-testid="guide-welcome">
-        <div className="space-y-4 p-6">
+        {welcomeOpen && <div className="space-y-4 p-6">
           <p className="text-sm font-semibold text-ink-2">{fmtStep(text.step, card + 1, welcome.length)}</p>
           <h2 id="welcome-title" className="text-2xl font-bold">{text[`w${card + 1}_t`]}</h2>
           <p className="text-lg text-ink-2">{text[`w${card + 1}_d`]}</p>
@@ -168,7 +174,7 @@ export function Guide({ text, english }: { text: GuideText; english: GuideText }
               <button type="button" className="min-h-12 rounded-full font-semibold text-ink-2 hover:bg-surface-2" onClick={closeWelcome}>{text.start}</button>
             </div>
           )}
-        </div>
+        </div>}
       </dialog>
 
       {tip && (
