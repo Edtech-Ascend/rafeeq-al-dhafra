@@ -1,5 +1,5 @@
 // Rafeeq service worker: works offline for screens already visited.
-const VERSION = "rafeeq-v3";
+const VERSION = "rafeeq-v4";
 const SHELL = ["/", "/map", "/bookings", "/sos", "/icon-192.png"];
 
 self.addEventListener("install", (event) => {
