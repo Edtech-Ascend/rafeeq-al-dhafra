@@ -7,6 +7,8 @@ import { en } from "@/lib/i18n/en";
 
 // Bump when the feature screenshots are re-made, so browsers fetch the new ones.
 const SHOTS_V = 1;
+// Bump when the intro videos in public/demo/media change, so browsers fetch the new ones.
+const MEDIA_V = 3;
 
 export const metadata = {
   title: "Demo for judges",
@@ -86,8 +88,9 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
       <div>
         <h2 className="mb-1 text-xl font-bold">{d.videoTitle}</h2>
         <p className="mb-3 text-sm text-ink-2">{d.videoHint}</p>
-        <video src="/demo/rafeeq-demo.mp4?v=2" poster="/demo/poster.jpg?v=2" controls playsInline muted preload="metadata"
-          className="mx-auto block aspect-[390/844] w-full max-w-xs rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
+        {/* Intro video in the visitor's own language (owner's rule: everything on the page in one language). */}
+        <video key={lang} src={`/demo/media/${lang}/video.mp4?v=${MEDIA_V}`} poster={`/demo/media/${lang}/poster.jpg?v=${MEDIA_V}`} controls playsInline preload="metadata"
+          className="block aspect-video w-full rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
       </div>
 
       <section data-testid="features" className="space-y-6">
