@@ -26,7 +26,7 @@ All colours are CSS variables in `src/app/globals.css` (`:root`, with a dark set
 
 ## Logo
 
-The header name is a two-layer tile (`src/components/Wordmark.tsx`, owner's pick 8 Dec 2026, recoloured the same day): «rafeeq.» in white on navy `--logo-navy` above «Al Dhafra» in navy on bright teal `--logo-teal` (#4fc1b6, the dot too), same width, diagonal corners (small top-start and bottom-end, large top-end and bottom-start). Arabic: «رفيق.» over «الظفرة».
+One identity for the header, the app icon and the browser tab (owner's pick 8 Dec 2026, unified-logo gallery #3). A navy `--logo-navy` tile with diagonal corners (small top-start and bottom-end, large top-end and bottom-start): «rafeeq» in sand `--logo-sand` (#f3e6cc) with a bright teal `--logo-teal` (#4fc1b6) dot, «Al Dhafra» in bright teal below, and the khoos (woven palm leaf) strip along the bottom (`public/khoos.svg`: sand, saffron #e0a526, teal #00605f). Arabic: «رفيق.» over «الظفرة». Font: Readex Pro bold. Header: `src/components/Wordmark.tsx`.
 
 ## Type
 
@@ -59,4 +59,4 @@ No purple or blue gradients, no glow, no gradient text, no "New ✨" badges, no 
 
 ## App icon
 
-Owner's pick (8 Dec 2026): «رفيق» above «الظفرة» in Aref Ruqaa (SIL OFL 1.1, free for commercial use), sand `#f3e6cc` and light teal `#4fc1b6` on navy `#003451`, with a khoos (woven palm leaf) strip at the bottom in sand, saffron `#e0a526` and teal. Letters are converted to outlines, so the icon needs no font. Files: `public/icon.svg`, `src/app/icon.svg` (favicon), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (words scaled to the safe zone), `apple-touch-icon.png` (square; iOS rounds it).
+Same design as the header logo (see Logo), drawn on the full tile: «رفيق.» over «الظفرة» in Readex Pro bold (SIL OFL 1.1, free for commercial use), khoos strip at the bottom. Letters are converted to outlines, so the icon needs no font. Files: `public/icon.svg` and `src/app/icon.svg` (diagonal corners), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (square, words scaled to the safe zone), `apple-touch-icon.png` (square; iOS rounds it), `favicon.ico` (16/32/48). Generator: `/mnt/project-files/rafeeq/icons/final/make-logo.py` (project files).
