@@ -15,6 +15,15 @@
   --night: #003451;
   --danger: #c4271d;
   --ok: #2e7d4f;
+  /* Map and chrome colours that stay the same in light and dark. */
+  --shadow: rgb(0 0 0 / 0.25);
+  --shadow-strong: rgb(0 0 0 / 0.4);
+  --map-ink: #202124;
+  --map-halo: #ffffff;
+  --me-blue: #1a73e8;
+  --me-halo: rgb(26 115 232 / 0.2);
+  --progress: #7fe6da;
+  --whatsapp: #25d366;
   color-scheme: light;
 }
 
@@ -51,6 +60,7 @@
   --color-night: var(--night);
   --color-danger: var(--danger);
   --color-ok: var(--ok);
+  --color-whatsapp: var(--whatsapp);
   --font-sans: var(--font-readex), system-ui, "Noto Sans", sans-serif;
 }
 
@@ -83,7 +93,7 @@ html.large-text {
 @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
 }
 @utility field {
-@apply block w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2/70 focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/30;
+@apply block w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-ink-2 focus:border-palm focus:outline-none focus:ring-2 focus:ring-palm/30;
 }
 @utility label {
 @apply mb-1 block text-sm font-semibold text-ink;
@@ -122,7 +132,7 @@ html.large-text {
   transform: rotate(-45deg);
   background: var(--surface);
   border: 2px solid var(--palm);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  box-shadow: 0 2px 6px var(--shadow);
   font-size: 20px;
 }
 .place-pin > span {
@@ -143,7 +153,7 @@ html.large-text {
   border-radius: 9999px;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 3px var(--shadow);
   font-size: 15px;
   line-height: 1;
 }
@@ -159,7 +169,7 @@ html.large-text {
   background: var(--palm);
   color: var(--on-palm);
   border: 2px solid var(--surface);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  box-shadow: 0 1px 4px var(--shadow);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -214,30 +224,30 @@ html.large-text {
 /* Map credits folded into a small "i" button; tap to read them. */
 .leaflet-control-attribution.map-credits:not(.open) { width: 24px; height: 24px; padding: 0; overflow: hidden; color: transparent; border-radius: 12px; cursor: pointer; position: relative; }
 .leaflet-control-attribution.map-credits:not(.open) * { visibility: hidden; }
-.leaflet-control-attribution.map-credits:not(.open)::after { content: "i"; position: absolute; inset: 0; display: grid; place-items: center; color: #14181b; font: 700 13px/1 serif; font-style: italic; }
+.leaflet-control-attribution.map-credits:not(.open)::after { content: "i"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--map-ink); font: 700 13px/1 serif; font-style: italic; }
 .leaflet-control-attribution.map-credits.open { max-width: 90%; cursor: pointer; }
 
 /* Our places when zoomed out: small round dots, and bubbles with a count for places close together. */
 .place-dot, .place-cluster {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 9999px;
   background: var(--surface); border: 2px solid var(--palm); font-size: 12px; line-height: 1;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 3px var(--shadow);
 }
-.place-cluster { width: 26px; height: 26px; background: var(--palm); color: #fff; font-weight: 700; font-size: 12px; }
+.place-cluster { width: 26px; height: 26px; background: var(--palm); color: var(--on-palm); font-weight: 700; font-size: 12px; }
 .place-dot.quiet, .place-cluster.quiet { opacity: 0.45; transform: scale(0.8); }
 
 /* Google Maps style markers: coloured circle, white edge, name beside it when zoomed in. */
 .gm-pin { position: relative; display: block; width: 24px; height: 24px; }
 .gm-ico {
   display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px;
-  background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  color: #fff; line-height: 1;
+  background: var(--c); border: 2px solid var(--map-halo); box-shadow: 0 1px 3px var(--shadow-strong);
+  color: var(--map-halo); line-height: 1;
 }
 .gm-label {
   position: absolute; inset-inline-start: 28px; top: 50%; transform: translateY(-50%);
   white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
-  font: 600 12px/1.2 var(--font-readex, system-ui), sans-serif; color: #202124;
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  font: 600 12px/1.2 var(--font-readex, system-ui), sans-serif; color: var(--map-ink);
+  text-shadow: 0 0 2px var(--map-halo), 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 3px var(--map-halo);
   pointer-events: none;
 }
 .gm-pin.poi-pin, .gm-pin.place-dot { width: 24px; height: 24px; background: none; border: 0; box-shadow: none; border-radius: 0; display: block; }
@@ -248,7 +258,7 @@ html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height
 /* Top loading bar while the next page loads (NavProgress). */
 .nav-progress {
   position: fixed; inset-inline: 0; top: 0; z-index: 2000; height: 3px; pointer-events: none;
-  background: #7fe6da; box-shadow: 0 0 6px #7fe6da; transform-origin: left; transform: scaleX(0); opacity: 0;
+  background: var(--progress); box-shadow: 0 0 6px var(--progress); transform-origin: left; transform: scaleX(0); opacity: 0;
   transition: transform 0.2s ease, opacity 0.3s ease 0.1s;
 }
 [dir="rtl"] .nav-progress { transform-origin: right; }
@@ -258,5 +268,5 @@ html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height
 /* "Near me": the visitor's own spot, a blue dot like other map apps. */
 .me-dot {
   display: block; width: 18px; height: 18px; border-radius: 9999px;
-  background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(26 115 232 / 0.2), 0 1px 3px rgb(0 0 0 / 0.4);
+  background: var(--me-blue); border: 3px solid var(--map-halo); box-shadow: 0 0 0 6px var(--me-halo), 0 1px 3px var(--shadow-strong);
 }

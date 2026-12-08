@@ -10,7 +10,7 @@ Checked 3 Dec 2026 with `license-checker-rseidelsohn --production`. Everything b
 | Other runtime packages | MIT / ISC / BSD / Unlicense | 77 packages, all permissive. |
 | libvips (inside `sharp`, used by Next.js image tools) | LGPL-3.0 | Used as a separate library, not changed: allowed in commercial products. |
 | caniuse-lite (browser data used at build time) | CC-BY-4.0 | Attribution only. |
-| IBM Plex Sans Arabic (font, via Google Fonts) | SIL Open Font License 1.1 | Free for commercial use. |
+| Readex Pro and Noto Nastaliq Urdu (fonts, via Google Fonts) | SIL Open Font License 1.1 | Free for commercial use. |
 | Map data: OpenStreetMap | ODbL | Free, including commercial use, with the "© OpenStreetMap" credit shown on the map (done). |
 
 ## Services (not libraries)

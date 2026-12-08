@@ -82,7 +82,7 @@ async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: 
         )}
       </div>
       {canRate && h.helper_name && <RateForm source="help" id={h.id} name={h.helper_name} labels={rateLabels(t)} />}
-      {rated && <p className="text-sm font-semibold text-palm">🎉 {t.rating.thanks}</p>}
+      {rated && <p className="text-sm font-semibold text-palm"><Icon name="check" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.rating.thanks}</p>}
     </li>
   );
 }

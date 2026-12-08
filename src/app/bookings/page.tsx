@@ -92,7 +92,7 @@ function OrderCard({ o, t, asOwner, otherId, canRate, rated, visitor }: { o: Ord
         ))}
       </div>
       {canRate && <RateForm source="order" id={o.id} name={o.place_name} labels={rateLabels(t)} />}
-      {rated && <p className="text-sm font-semibold text-palm">🎉 {t.rating.thanks}</p>}
+      {rated && <p className="text-sm font-semibold text-palm"><Icon name="check" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.rating.thanks}</p>}
     </li>
   );
 }

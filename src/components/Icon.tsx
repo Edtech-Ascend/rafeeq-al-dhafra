@@ -21,17 +21,32 @@ const PATHS = {
   arrow: "M5 12h14M13 6l6 6-6 6",
   print: "M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+  bellOff: "M6 16V11a6 6 0 0 1 9-5.2M18 11v5l2 2H4l2-2M10 21h4M3 3l18 18",
+  mic: "M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  stop: "M7 7h10v10H7z",
+  speaker: "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11",
+  talk: "M3 4h11v7H7l-4 3zM10 14h7l4 3V8h-4",
+  car: "M5 16h14v-4l-2-5H7l-2 5zM5 16v3h3v-3M16 16v3h3v-3M5 12h14",
+  walk: "M13 4.5a1.5 1.5 0 1 0 0-.01M11 8l-3 4 3 1 1 4 1 4M11 8l3 2 3 1M10 13l-2 8",
+  locate: "M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3",
+  layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  award: "M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 13.5L7.5 21l4.5-2.5 4.5 2.5-1.5-7.5",
+  flag: "M5 21V4M5 4h11l-2 4 2 4H5",
+  alert: "M12 3l9 16H3zM12 10v4M12 17v.01",
+  ban: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8",
+  id: "M3 6h18v12H3zM8 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M14 10h4M14 14h3",
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 24, className = "", flip = false }: { name: IconName; size?: number; className?: string; flip?: boolean }) {
+export function Icon({ name, size = 24, className = "", flip = false, fill = false }: { name: IconName; size?: number; className?: string; flip?: boolean; fill?: boolean }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={fill ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth={2}
       strokeLinecap="round"

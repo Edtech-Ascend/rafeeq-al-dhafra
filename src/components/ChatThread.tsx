@@ -29,7 +29,7 @@ function Bubble({ m, t, lang }: { m: ChatMessageView; t: Messages; lang: string 
         )}
         {m.failed && <p className="mt-1 text-xs opacity-80">{t.chat.noTranslation}</p>}
         {!m.mine && (riskyMessage(m.text) || riskyMessage(m.original ?? "")) && (
-          <p role="alert" className="mt-1 rounded-lg bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">⚠️ {t.trust.riskyWarning}</p>
+          <p role="alert" className="mt-1 rounded-lg bg-danger/10 px-2 py-1 text-xs font-semibold text-danger"><Icon name="alert" size={14} className="inline-block shrink-0 align-[-2px]" /> {t.trust.riskyWarning}</p>
         )}
       </div>
     </li>

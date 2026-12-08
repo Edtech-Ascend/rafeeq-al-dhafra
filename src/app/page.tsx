@@ -6,9 +6,7 @@ import { chosenLang, locale } from "@/lib/server/locale";
 function Tile({ href, icon, title, hint, tone = "surface", soon }: { href?: string; icon: IconName; title: string; hint: string; tone?: "palm" | "surface"; soon?: string }) {
   const body = (
     <>
-      <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone === "palm" ? "bg-on-palm/15" : "bg-surface-2 text-palm"}`}>
-        <Icon name={icon} size={26} />
-      </span>
+      <Icon name={icon} size={30} className={`shrink-0 ${tone === "palm" ? "" : "text-palm"}`} />
       <span className="min-w-0">
         <span className="block text-lg font-bold">{title}</span>
         <span className={`block text-sm ${tone === "palm" ? "opacity-90" : "text-ink-2"}`}>{soon ?? hint}</span>
@@ -23,11 +21,11 @@ function Tile({ href, icon, title, hint, tone = "surface", soon }: { href?: stri
 }
 
 /** Noon-style round shortcut: icon in a soft tile, short label under it. */
-function Circle({ href, icon, emoji, label }: { href: string; icon?: IconName; emoji?: string; label: string }) {
+function Circle({ href, icon, label }: { href: string; icon: IconName; label: string }) {
   return (
     <Link href={href} className="group flex flex-col items-center gap-1.5 text-center">
       <span className="grid size-16 place-items-center rounded-[20px] bg-surface-2 text-palm transition group-hover:bg-palm group-hover:text-on-palm" aria-hidden="true">
-        {icon ? <Icon name={icon} size={28} /> : <span className="text-2xl">{emoji}</span>}
+        <Icon name={icon} size={28} />
       </span>
       <span className="text-xs font-semibold leading-tight text-ink">{label}</span>
     </Link>
@@ -44,7 +42,7 @@ export default async function Home() {
         <p className="text-ink-2">{t.app.tagline}</p>
       </div>
       <div className="grid grid-cols-4 gap-2 lg:col-span-2 lg:max-w-xl">
-        <Circle href="/talk" emoji="🗣️" label={t.voice.open} />
+        <Circle href="/talk" icon="talk" label={t.voice.open} />
         <Circle href="/map?kind=shop" icon="shop" label={t.home.familyShops} />
         <Circle href="/chat" icon="chat" label={t.home.talk} />
         <Circle href="/bookings" icon="bag" label={t.tabs.bookings} />
