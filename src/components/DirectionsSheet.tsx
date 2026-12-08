@@ -69,7 +69,7 @@ export function DirectionsSheet({ labels }: { labels: Labels }) {
 /** A "Directions" button for server pages. */
 export function DirectionsButton({ lat, lng, name, label, className = "btn-quiet" }: Target & { label: string; className?: string }) {
   return (
-    <button type="button" onClick={() => openDirections({ lat, lng, name })} className={className}>
+    <button type="button" data-testid="directions" onClick={() => openDirections({ lat, lng, name })} className={className}>
       <Icon name="map" size={18} /> {label}
     </button>
   );
