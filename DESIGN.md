@@ -52,3 +52,7 @@ All colours are CSS variables in `src/app/globals.css` (`:root`, with a dark set
 ## Don'ts
 
 No purple or blue gradients, no glow, no gradient text, no "New ✨" badges, no fade-up on scroll, no invented numbers, reviews or partner logos.
+
+## App icon
+
+Owner's pick (8 Dec 2026): «رفيق» above «الظفرة» in Aref Ruqaa (SIL OFL 1.1, free for commercial use), sand `#f3e6cc` and light teal `#4fc1b6` on navy `#003451`, with a khoos (woven palm leaf) strip at the bottom in sand, saffron `#e0a526` and teal. Letters are converted to outlines, so the icon needs no font. Files: `public/icon.svg`, `src/app/icon.svg` (favicon), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (words scaled to the safe zone), `apple-touch-icon.png` (square; iOS rounds it).
