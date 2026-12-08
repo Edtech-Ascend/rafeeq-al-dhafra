@@ -198,7 +198,7 @@ export const en = {
     videoTitle: "Watch the 1-minute intro",
     videoHint: "A visitor opens Rafeeq, finds places on the map, books a farm tour with a QR ticket, gets checked in by the owner, talks face to face in two languages and sees the emergency numbers.",
     featTitle: "Features",
-    featHint: "Real screens from the app, in your language. Tap a picture to see it full size.",
+    featHint: "Real screens from the app, in your language. Swipe sideways to see more, and tap a picture to see it full size.",
     forVisitor: "For visitors",
     forLocal: "For people who live in Al Dhafra",
     forTeam: "For the Rafeeq team",

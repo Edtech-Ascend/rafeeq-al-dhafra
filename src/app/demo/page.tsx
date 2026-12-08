@@ -103,12 +103,12 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
             <h3 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-lg font-bold text-palm">
               <Icon name={icon} size={20} /> {label}
             </h3>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3">
               {keys.map((k) => {
                 const [title, text] = feat(k);
                 const src = `/demo/features/${lang}/${k}.jpg?v=${SHOTS_V}`;
                 return (
-                  <li key={k} data-testid="feature">
+                  <li key={k} data-testid="feature" className="w-[44%] shrink-0 snap-start sm:w-56">
                     <a href={src} target="_blank" rel="noopener" className="block">
                       {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots */}
                       <img src={src} alt={title} loading="lazy" width={585} height={1266}
