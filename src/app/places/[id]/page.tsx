@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { RatingBadge, StarsLine } from "@/components/Stars";
 import { OrderForm } from "@/components/OrderForm";
+import { Experiences } from "@/components/Experiences";
 import { ReportForm } from "@/components/ReportForm";
 import type { Messages } from "@/lib/i18n";
 import { isLang, langInfo } from "@/lib/i18n/languages";
@@ -16,8 +17,9 @@ import { translate } from "@/lib/server/translate";
 import { placeStats, reviewsOfPlace } from "@/lib/server/reviews";
 import { reviewSummary } from "@/lib/server/summary";
 
-export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
+export default async function PlacePage({ params, searchParams }: PageProps<"/places/[id]">) {
   const id = Number((await params).id);
+  const refused = (await searchParams).exp;
   const place = Number.isInteger(id) ? getPlace(id) : null;
   if (!place) notFound();
   const [{ lang, t }, user] = await Promise.all([locale(), currentUser()]);
@@ -108,6 +110,10 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             </p>
           )}
         </section>
+      )}
+
+      {place.owner_id && (
+        <Experiences placeId={place.id} t={t} lang={lang} isOwner={isOwner} signedIn={!!user} refused={typeof refused === "string" ? refused : undefined} />
       )}
 
       <section>

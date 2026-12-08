@@ -14,6 +14,7 @@ import * as trust from "@/lib/server/trust";
 import { isReportKind, NEEDS_VERIFIED } from "@/lib/trust";
 import { bus, HELP_CHANNEL, userChannel } from "@/lib/server/bus";
 import * as data from "@/lib/server/data";
+import * as exp from "@/lib/server/experiences";
 import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
@@ -403,4 +404,63 @@ export async function translateSpoken(text: string, from: string, to: string): P
   if (recent.length >= 30) return null;
   talkHits.set(who, [...recent, now]);
   return translate(clean, from, to);
+}
+
+// ---------- experiences ----------
+const ExperienceInput = z.object({
+  placeId: z.coerce.number().int().positive(),
+  title: z.string().trim().min(3).max(80),
+  details: z.string().trim().max(600),
+  price: z.coerce.number().int().min(0).max(10000),
+  minutes: z.coerce.number().int().min(10).max(24 * 60),
+  seats: z.coerce.number().int().min(1).max(200),
+});
+
+export async function addExperience(formData: FormData) {
+  const placeId = Number(formData.get("placeId"));
+  const user = await requireUser(`/places/${placeId}`);
+  const parsed = ExperienceInput.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect(`/places/${placeId}?exp=invalid#experiences`);
+  const { title, details, price, minutes, seats } = parsed.data;
+  exp.addExperience(user.id, placeId, { title, details, lang: user.lang, price, minutes, seats });
+  revalidatePath(`/places/${placeId}`);
+  redirect(`/places/${placeId}#experiences`);
+}
+
+export async function addExperienceTime(formData: FormData) {
+  const placeId = Number(formData.get("placeId"));
+  const user = await requireUser(`/places/${placeId}`);
+  const at = exp.uaeLocalToMs(String(formData.get("startsAt") ?? ""));
+  const ok = at !== null && exp.addSlot(user.id, Number(formData.get("experienceId")), at);
+  revalidatePath(`/places/${placeId}`);
+  redirect(`/places/${placeId}${ok ? "" : "?exp=time"}#experiences`);
+}
+
+export async function bookExperience(formData: FormData) {
+  const placeId = Number(formData.get("placeId"));
+  const user = await requireUser(`/places/${placeId}`);
+  const r = exp.book(user.id, Number(formData.get("slotId")), Number(formData.get("people")));
+  if ("refused" in r) redirect(`/places/${placeId}?exp=${r.refused}#experiences`);
+  bus.emit(userChannel(r.ownerId), { type: "order" });
+  revalidatePath("/bookings");
+  revalidatePath(`/places/${placeId}`);
+  redirect(`/tickets/${r.code}`);
+}
+
+export async function checkInTicket(formData: FormData) {
+  const code = String(formData.get("code") ?? "");
+  const user = await requireUser(`/tickets/${code}`);
+  const t = exp.checkIn(user.id, code);
+  if (t) bus.emit(userChannel(t.visitor_id), { type: "order" });
+  revalidatePath("/bookings");
+  revalidatePath(`/tickets/${code}`);
+}
+
+export async function cancelTicket(formData: FormData) {
+  const code = String(formData.get("code") ?? "");
+  const user = await requireUser(`/tickets/${code}`);
+  const t = exp.cancel(user.id, code);
+  if (t) bus.emit(userChannel(t.owner_id), { type: "order" });
+  revalidatePath("/bookings");
+  revalidatePath(`/tickets/${code}`);
 }

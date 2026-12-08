@@ -14,6 +14,28 @@ import { reviewedIds } from "@/lib/server/reviews";
 import { rateLabels } from "@/lib/rate-labels";
 import { trustOf, type TrustInfo } from "@/lib/server/trust";
 import { TrustBadge } from "@/components/TrustBadge";
+import { whenLabel } from "@/components/Experiences";
+import { ticketsForOwner, ticketsOfVisitor, type Ticket } from "@/lib/server/experiences";
+
+function TicketList({ list, t, lang, asOwner }: { list: Ticket[]; t: Messages; lang: string; asOwner: boolean }) {
+  return (
+    <ul className="space-y-2">
+      {list.map((k) => (
+        <li key={k.id}>
+          <Link href={`/tickets/${k.code}`} className="card flex items-center justify-between gap-3 p-4 hover:border-palm" data-testid="ticket-link">
+            <span className="min-w-0">
+              <span className="block font-bold" dir="auto">{k.place_icon} {k.place_name}</span>
+              <span className="block text-sm text-ink-2">
+                {whenLabel(k.starts_at, lang)} · {k.people} × {asOwner ? k.visitor_name : fmt(t.app.aed, { amount: k.price_aed })}
+              </span>
+            </span>
+            <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold">{t.exp[`status_${k.status}` as keyof Messages["exp"]]}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export const metadata = { title: "Bookings" };
 
@@ -76,7 +98,7 @@ function OrderCard({ o, t, asOwner, otherId, canRate, rated, visitor }: { o: Ord
 }
 
 export default async function Bookings() {
-  const [{ t }, user] = await Promise.all([locale(), currentUser()]);
+  const [{ t, lang }, user] = await Promise.all([locale(), currentUser()]);
   if (!user) {
     return (
       <section>
@@ -89,6 +111,8 @@ export default async function Bookings() {
   const incoming = owns ? ordersForOwner(user.id) : [];
   const mine = ordersOfVisitor(user.id);
   const rated = reviewedIds(user.id, "order");
+  const myTickets = ticketsOfVisitor(user.id);
+  const placeTickets = owns ? ticketsForOwner(user.id) : [];
   return (
     <section className="space-y-6">
       <LiveRefresh />
@@ -101,6 +125,18 @@ export default async function Bookings() {
           ) : (
             <ul className="space-y-3">{incoming.map((o) => <OrderCard key={o.id} o={o} t={t} asOwner otherId={o.visitor_id} visitor={trustOf(o.visitor_id)} />)}</ul>
           )}
+        </div>
+      )}
+      {owns && placeTickets.length > 0 && (
+        <div>
+          <h2 className="mb-2 text-lg font-bold">{t.exp.forMe}</h2>
+          <TicketList list={placeTickets} t={t} lang={lang} asOwner />
+        </div>
+      )}
+      {myTickets.length > 0 && (
+        <div>
+          <h2 className="mb-2 text-lg font-bold">{t.exp.mine}</h2>
+          <TicketList list={myTickets} t={t} lang={lang} asOwner={false} />
         </div>
       )}
       <div>

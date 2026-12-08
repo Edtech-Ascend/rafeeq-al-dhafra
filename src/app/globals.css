@@ -88,6 +88,10 @@ html.large-text {
 @utility label {
 @apply mb-1 block text-sm font-semibold text-ink;
 }
+/* A time to pick: the whole chip is the radio's label; the chosen one gets the brand border. */
+@utility slot-chip {
+@apply flex min-h-12 cursor-pointer flex-col justify-center rounded-xl border border-line bg-surface px-3 py-1 text-sm font-semibold has-checked:border-palm has-checked:bg-palm/10 has-focus-visible:ring-2 has-focus-visible:ring-palm/40;
+}
 @utility chip {
 @apply inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2;
 }
