@@ -20,7 +20,7 @@ test("record", async ({ browser }) => {
   const v = await vc.newPage();
   await v.goto("/demo"); await pause(v, 2500);
   await glide(v, 500); await pause(v, 2000);
-  await v.getByRole("link", { name: /Book an experience/ }).click();
+  await v.getByRole("link", { name: /Book an experience/ }).first().click();
   await v.waitForURL(/places\/4/); await pause(v, 1200);
   const card = v.getByTestId("experience").first();
   await card.scrollIntoViewIfNeeded(); await pause(v, 1500);
