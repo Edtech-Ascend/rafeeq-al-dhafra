@@ -5,7 +5,7 @@ import { locale } from "@/lib/server/locale";
 import { fillMissing } from "@/lib/server/translate";
 import { en } from "@/lib/i18n/en";
 
-// Bump when the files in public/demo/media change, so browsers fetch the new ones.
+// Bump when the intro videos in public/demo/media change, so browsers fetch the new ones.
 const MEDIA_V = 3;
 
 export const metadata = {
@@ -25,11 +25,9 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
     ["sos", d.step4, d.step4Hint, "/sos"],
   ];
 
-  // Video and screenshots in the visitor's own language (owner's rule: everything on the page in one language).
-  const media = `/demo/media/${lang}`;
   const shots: [string, string][] = [
-    ["home", d.capHome], ["book", d.capBook], ["ticket", d.capTicket], ["place", d.capPlace],
-    ["help", d.capHelp], ["sos", d.capSos], ["talk", d.capTalk],
+    ["en-home.jpg", d.capHome], ["experience-book.jpg", d.capBook], ["experience-ticket.jpg", d.capTicket], ["en-place.jpg", d.capPlace],
+    ["en-help.jpg", d.capHelp], ["en-sos.jpg", d.capSos], ["en-talk.jpg", d.capTalk],
   ];
   const doc: [string, string][] = [
     [d.docProblemT, d.docProblem], [d.docSolutionT, d.docSolution], [d.docBuiltT, d.docBuilt], [d.docTechT, d.docTech], [d.docNextT, d.docNext],
@@ -85,7 +83,8 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
       <div>
         <h2 className="mb-1 text-xl font-bold">{d.videoTitle}</h2>
         <p className="mb-3 text-sm text-ink-2">{d.videoHint}</p>
-        <video key={lang} src={`${media}/video.mp4?v=${MEDIA_V}`} poster={`${media}/poster.jpg?v=${MEDIA_V}`} controls playsInline preload="metadata"
+        {/* Intro video in the visitor's own language (owner's rule: everything on the page in one language). */}
+        <video key={lang} src={`/demo/media/${lang}/video.mp4?v=${MEDIA_V}`} poster={`/demo/media/${lang}/poster.jpg?v=${MEDIA_V}`} controls playsInline preload="metadata"
           className="block aspect-video w-full rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
       </div>
 
@@ -95,17 +94,17 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
         <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
           {shots.map(([file, cap]) => (
             <li key={file} className="w-44 shrink-0 snap-start">
-              <a href={`${media}/${file}.jpg?v=${MEDIA_V}`} target="_blank" rel="noopener">
+              <a href={`/demo/${file}`} target="_blank" rel="noopener">
                 {/* eslint-disable-next-line @next/next/no-img-element -- small static screenshots */}
-                <img src={`${media}/${file}.jpg?v=${MEDIA_V}`} alt={cap} loading="lazy" className="aspect-[360/780] w-full rounded-xl border border-line object-cover object-top" />
+                <img src={`/demo/${file}?v=2`} alt={cap} loading="lazy" className="aspect-[360/780] w-full rounded-xl border border-line object-cover object-top" />
               </a>
               <p className="mt-1 text-center text-xs font-semibold">{cap}</p>
             </li>
           ))}
         </ul>
-        <a href={`${media}/desktop.jpg?v=${MEDIA_V}`} target="_blank" rel="noopener" className="mt-3 block">
+        <a href="/demo/desktop.jpg" target="_blank" rel="noopener" className="mt-3 block">
           {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot */}
-          <img src={`${media}/desktop.jpg?v=${MEDIA_V}`} alt={d.capDesktop} loading="lazy" className="w-full rounded-xl border border-line" />
+          <img src="/demo/desktop.jpg?v=2" alt={d.capDesktop} loading="lazy" className="w-full rounded-xl border border-line" />
         </a>
       </div>
 
