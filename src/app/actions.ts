@@ -464,3 +464,19 @@ export async function cancelTicket(formData: FormData) {
   revalidatePath("/bookings");
   revalidatePath(`/tickets/${code}`);
 }
+
+// ---------- judges' demo ----------
+// One tap signs in to a fixed sample account (never a real one). Turn off with DEMO_LOGIN=0.
+const DEMO_ACCOUNTS = { visitor: ["0500000023", "/map"], provider: ["0500000013", "/places/4"] } as const;
+
+export async function demoSignIn(formData: FormData) {
+  const role = formData.get("role") === "provider" ? "provider" : "visitor";
+  if (process.env.DEMO_LOGIN === "0") redirect("/demo?off=1");
+  const [phone, next] = DEMO_ACCOUNTS[role];
+  const row = db().prepare("SELECT id FROM users WHERE phone = ? AND is_sample = 1").get(phone) as { id: number } | undefined;
+  if (!row) redirect("/demo?off=1");
+  const store = await cookies();
+  if (!isLang(store.get(LANG_COOKIE)?.value)) store.set(LANG_COOKIE, "en", { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+  await startSession(row.id);
+  redirect(next);
+}
