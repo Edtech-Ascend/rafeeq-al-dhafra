@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { seedDemo } from "./seed";
 import { seedReal } from "./seed-real";
+import { EXP_SCHEMA, seedSampleExperiences } from "./experiences";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS pois (
@@ -171,6 +172,7 @@ function migrate(db: Database.Database) {
       status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL DEFAULT (datetime('now')));
     CREATE TABLE IF NOT EXISTS bans (kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (kind, value));`);
   db.exec("CREATE TABLE IF NOT EXISTS user_devices (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, device TEXT NOT NULL, PRIMARY KEY (user_id, device))");
+  db.exec(EXP_SCHEMA);
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 
@@ -190,6 +192,7 @@ function open(): Database.Database {
     if (seed === "demo") seedDemo(db);
   }
   if ((process.env.SEED ?? "demo") !== "off") seedReal(db);
+  if ((process.env.SEED ?? "demo") === "demo") seedSampleExperiences(db);
   // Removed 6 Dec 2026: sample entries that looked like real public places but had no source.
   db.prepare(
     `DELETE FROM places WHERE is_sample = 1 AND owner_id IS NULL AND name IN ('Mezaira''a Old Fort area', 'Liwa Date Festival grounds', 'Liwa Oasis viewpoint', 'Falcon gathering spot')
