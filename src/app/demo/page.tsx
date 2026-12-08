@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { locale } from "@/lib/server/locale";
 
 export const metadata = {
-  title: "Rafeeq Al Dhafra · Demo",
+  title: "Demo for judges",
   description: "A companion app for visitors to Al Dhafra: local families, real experiences, talk in any language.",
 };
 
