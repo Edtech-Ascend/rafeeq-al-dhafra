@@ -5,6 +5,8 @@ import { locale } from "@/lib/server/locale";
 import { fillMissing } from "@/lib/server/translate";
 import { en } from "@/lib/i18n/en";
 
+// Bump when the feature screenshots are re-made, so browsers fetch the new ones.
+const SHOTS_V = 1;
 // Bump when the intro videos in public/demo/media change, so browsers fetch the new ones.
 const MEDIA_V = 3;
 
@@ -25,10 +27,13 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
     ["sos", d.step4, d.step4Hint, "/sos"],
   ];
 
-  const shots: [string, string][] = [
-    ["en-home.jpg", d.capHome], ["experience-book.jpg", d.capBook], ["experience-ticket.jpg", d.capTicket], ["en-place.jpg", d.capPlace],
-    ["en-help.jpg", d.capHelp], ["en-sos.jpg", d.capSos], ["en-talk.jpg", d.capTalk],
+  // Feature screenshots live in public/demo/features/<lang>/ (made by scripts/feature-shots).
+  const groups: [string, IconName, string[]][] = [
+    [d.forVisitor, "user", ["talk", "chat", "help", "ticket", "map", "sos", "reviews", "directions", "languages"]],
+    [d.forLocal, "shop", ["orders", "checkin", "roles", "qr", "profile", "shop", "verify"]],
+    [d.forTeam, "award", ["admin", "reports", "ratings"]],
   ];
+  const feat = (k: string) => [d[`f_${k}T` as keyof typeof d], d[`f_${k}` as keyof typeof d]] as const;
   const doc: [string, string][] = [
     [d.docProblemT, d.docProblem], [d.docSolutionT, d.docSolution], [d.docBuiltT, d.docBuilt], [d.docTechT, d.docTech], [d.docNextT, d.docNext],
   ];
@@ -88,25 +93,36 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
           className="block aspect-video w-full rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
       </div>
 
-      <div>
-        <h2 className="mb-1 text-xl font-bold">{d.designTitle}</h2>
-        <p className="mb-3 text-sm text-ink-2">{d.designHint}</p>
-        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-          {shots.map(([file, cap]) => (
-            <li key={file} className="w-44 shrink-0 snap-start">
-              <a href={`/demo/${file}`} target="_blank" rel="noopener">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small static screenshots */}
-                <img src={`/demo/${file}?v=2`} alt={cap} loading="lazy" className="aspect-[360/780] w-full rounded-xl border border-line object-cover object-top" />
-              </a>
-              <p className="mt-1 text-center text-xs font-semibold">{cap}</p>
-            </li>
-          ))}
-        </ul>
-        <a href="/demo/desktop.jpg" target="_blank" rel="noopener" className="mt-3 block">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot */}
-          <img src="/demo/desktop.jpg?v=2" alt={d.capDesktop} loading="lazy" className="w-full rounded-xl border border-line" />
-        </a>
-      </div>
+      <section data-testid="features" className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold">{d.featTitle}</h2>
+          <p className="mt-1 text-sm text-ink-2">{d.featHint}</p>
+        </div>
+        {groups.map(([label, icon, keys]) => (
+          <div key={label}>
+            <h3 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-lg font-bold text-palm">
+              <Icon name={icon} size={20} /> {label}
+            </h3>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
+              {keys.map((k) => {
+                const [title, text] = feat(k);
+                const src = `/demo/features/${lang}/${k}.jpg?v=${SHOTS_V}`;
+                return (
+                  <li key={k} data-testid="feature">
+                    <a href={src} target="_blank" rel="noopener" className="block">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots */}
+                      <img src={src} alt={title} loading="lazy" width={585} height={1266}
+                        className="aspect-[390/600] w-full rounded-2xl border border-line bg-surface-2 object-cover object-top" />
+                    </a>
+                    <p className="mt-2 font-bold leading-snug">{title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-2">{text}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </section>
 
       <article className="card space-y-4 p-5" data-testid="demo-doc">
         <h2 className="text-xl font-bold">{d.docTitle}</h2>

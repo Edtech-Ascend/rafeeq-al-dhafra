@@ -258,7 +258,12 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
   function nearMe() {
     const map = mapRef.current;
     if (!map) return;
-    const fallback = () => map.setView(map.getCenter(), Math.max(map.getZoom(), MIN_POI_ZOOM + 1));
+    // Leaflet drops a setView asked for while a zoom animation runs (e.g. right after a chip moved the map), so wait for it.
+    const go = (center: Leaflet.LatLngExpression, zoom: number) => {
+      if ((map as unknown as { _animatingZoom?: boolean })._animatingZoom) map.once("zoomend", () => map.setView(center, zoom));
+      else map.setView(center, zoom);
+    };
+    const fallback = () => go(map.getCenter(), Math.max(map.getZoom(), MIN_POI_ZOOM + 1));
     if (!navigator.geolocation) return fallback();
     navigator.geolocation.getCurrentPosition(async (p) => {
       const here: [number, number] = [p.coords.latitude, p.coords.longitude];
@@ -268,7 +273,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         icon: L.divIcon({ className: "", html: '<span class="me-dot" aria-hidden="true"></span>', iconSize: [20, 20], iconAnchor: [10, 10] }),
         title: labels.youAreHere, alt: labels.youAreHere, keyboard: false, zIndexOffset: 2000,
       }).addTo(map);
-      map.setView(here, 15);
+      go(here, 15);
     }, fallback, { timeout: 8000 });
   }
 
