@@ -111,7 +111,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
           {user ? <HelpForm t={t} kind={kind} /> : <SignInPrompt t={t} next={`/help?kind=${kind}`} />}
         </>
       ) : (
-        <ul className="grid grid-cols-2 gap-2" data-testid="help-kinds">
+        <ul className="grid grid-cols-2 gap-2" data-testid="help-kinds" data-guide="help-kinds">
           {HELP_KINDS.map((k) => (
             <li key={k} className={k === "other" ? "col-span-2" : ""}>
               <Link href={`/help?kind=${k}`} className="card flex h-full min-h-28 flex-col gap-1 p-4">

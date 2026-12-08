@@ -285,3 +285,27 @@ html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height
   display: block; width: 18px; height: 18px; border-radius: 9999px;
   background: var(--me-blue); border: 3px solid var(--map-halo); box-shadow: 0 0 0 6px var(--me-halo), 0 1px 3px var(--shadow-strong);
 }
+
+/* In-app guide (driver.js popovers) in the app's own colours, light and dark. */
+.driver-popover.guide-pop {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 16px;
+  font-family: inherit;
+  max-width: min(320px, 90vw);
+}
+.driver-popover.guide-pop .driver-popover-description { color: var(--ink); font-size: 1rem; line-height: 1.5; }
+.driver-popover.guide-pop .driver-popover-progress-text { color: var(--ink-2); }
+.driver-popover.guide-pop .driver-popover-footer button {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-weight: 600; text-shadow: none;
+  background: var(--surface-2); color: var(--ink); border: 0;
+}
+.driver-popover.guide-pop .driver-popover-footer .driver-popover-next-btn { background: var(--palm); color: var(--on-palm); }
+.driver-popover.guide-pop .driver-popover-close-btn { color: var(--ink-2); }
+.driver-popover.guide-pop .driver-popover-arrow { border-color: var(--surface); }
+.driver-popover.guide-pop .driver-popover-arrow-side-left { border-color: transparent; border-left-color: var(--surface); }
+.driver-popover.guide-pop .driver-popover-arrow-side-right { border-color: transparent; border-right-color: var(--surface); }
+.driver-popover.guide-pop .driver-popover-arrow-side-top { border-color: transparent; border-top-color: var(--surface); }
+.driver-popover.guide-pop .driver-popover-arrow-side-bottom { border-color: transparent; border-bottom-color: var(--surface); }
+[dir="rtl"] .driver-popover.guide-pop { direction: rtl; }

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { LanguageLink } from "@/components/LanguageLink";
 import { Icon } from "@/components/Icon";
 import { DirectionsSheet } from "@/components/DirectionsSheet";
+import { GuideMount } from "@/components/GuideMount";
 import { NavProgress } from "@/components/NavProgress";
 import { RegisterSW } from "@/components/RegisterSW";
 import { TabBar } from "@/components/TabBar";
@@ -61,18 +62,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <TabBar labels={t.tabs} top />
             <div className="flex items-center gap-2">
-            <Link href="/sos" aria-label={t.home.sos}
+            <Suspense fallback={<span className="inline-grid size-11 shrink-0 place-items-center rounded-full bg-on-palm/15 text-lg font-bold" aria-hidden="true">?</span>}><GuideMount /></Suspense>
+            <Link href="/sos" aria-label={t.home.sos} data-guide="sos-btn"
               className="inline-flex min-h-11 items-center gap-1 rounded-full bg-danger px-3 text-sm font-bold text-white transition hover:brightness-110">
               <Icon name="sos" size={18} /> SOS
             </Link>
-            <LanguageLink className="inline-flex min-h-11 items-center gap-2 rounded-full bg-on-palm/15 px-3 text-sm font-semibold transition hover:bg-on-palm/30">
+            <LanguageLink data-guide="lang" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-on-palm/15 px-3 text-sm font-semibold transition hover:bg-on-palm/30">
               <Icon name="globe" size={18} />
               <span>{langInfo(lang).name}</span>
             </LanguageLink>
             </div>
           </div>
           <div className="mx-auto max-w-[480px] px-4 pb-3 md:max-w-2xl lg:max-w-5xl">
-            <form action="/map" role="search" className="flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm text-ink-2 shadow-sm focus-within:ring-2 focus-within:ring-on-palm/60">
+            <form action="/map" role="search" data-guide="search" className="flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm text-ink-2 shadow-sm focus-within:ring-2 focus-within:ring-on-palm/60">
               <Icon name="search" size={18} />
               <input type="search" name="q" enterKeyHint="search" placeholder={t.home.findOnMapHint} aria-label={t.home.findOnMapHint}
                 className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-2" dir="auto" />
