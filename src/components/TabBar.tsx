@@ -30,7 +30,7 @@ export function TabBar({ labels, top }: { labels: { home: string; map: string; c
     return (
       <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
         {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={isActive(t.href) ? "page" : undefined}
+          <Link key={t.href} href={t.href} data-guide={`tab-${t.href.slice(1) || "home"}`} aria-current={isActive(t.href) ? "page" : undefined}
             className={`relative inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold ${isActive(t.href) ? "bg-on-palm/20" : "hover:bg-on-palm/10"}`}>
             <Icon name={t.icon} size={18} />
             {badge(t.href)}
@@ -51,6 +51,7 @@ export function TabBar({ labels, top }: { labels: { home: string; map: string; c
             <li key={t.href}>
               <Link
                 href={t.href}
+                data-guide={`tab-${t.href.slice(1) || "home"}`}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
                   active ? "text-palm" : "text-ink-2 hover:text-palm"

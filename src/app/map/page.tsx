@@ -52,7 +52,7 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold sm:text-2xl">{onlyShops ? t.home.familyShops : t.map.title}</h1>
-        <div className="flex gap-2 text-sm" role="group">
+        <div className="flex gap-2 text-sm" role="group" data-guide="map-chips">
           <Link href="/map" aria-pressed={!onlyShops} className={`chip min-h-9 px-3 ${!onlyShops ? "bg-palm! text-on-palm!" : ""}`}>{t.map.title}</Link>
           <Link href="/map?kind=shop" aria-pressed={onlyShops} className={`chip min-h-9 px-3 ${onlyShops ? "bg-palm! text-on-palm!" : ""}`}>{t.home.familyShops}</Link>
         </div>
@@ -71,8 +71,8 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
               )}
             </section>
           )}
-          <PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} satellite={satelliteSource()} key={q} />
-          <h2 className="mt-5 mb-2 text-lg font-bold">{t.map.list}</h2>
+          <div data-guide="map"><PlacesMap places={pins} center={MAP_CENTER} lang={lang} labels={{ ...t.map, poi: t.poi }} initialCats={query.cats} autoNear={query.near} satellite={satelliteSource()} key={q} /></div>
+          <h2 className="mt-5 mb-2 text-lg font-bold" data-guide="map-list">{t.map.list}</h2>
           <ul className="space-y-2">
             {places.map((p) => (
               <li key={p.id}>

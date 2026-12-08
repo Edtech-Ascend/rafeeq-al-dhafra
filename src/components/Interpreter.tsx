@@ -37,7 +37,7 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
   );
 
   const panel = (side: Side, set: (f: (s: Side) => Side) => void, fromMe: boolean, flipped: boolean) => (
-    <div className={`card flex min-h-56 flex-col gap-3 p-4 ${flipped ? "rotate-180" : ""}`} data-testid={fromMe ? "side-me" : "side-them"}>
+    <div className={`card flex min-h-56 flex-col gap-3 p-4 ${flipped ? "rotate-180" : ""}`} data-testid={fromMe ? "side-me" : "side-them"} data-guide={fromMe ? "talk-me" : "talk-them"}>
       <div className="flex items-center justify-between gap-2">
         {picker(side, set, fromMe ? "lang-me" : "lang-them")}
         <MicButton lang={side.lang} label={t.voice.speak} stopLabel={t.voice.stop} className="size-16! text-3xl"
@@ -57,7 +57,7 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
     <div className="space-y-3">
       {panel(them, setThem, false, true)}
       {panel(me, setMe, true, false)}
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setMe((s) => ({ ...s, heard: typed })); relay(typed, true); setTyped(""); }}>
+      <form className="flex gap-2" data-guide="talk-type" onSubmit={(e) => { e.preventDefault(); setMe((s) => ({ ...s, heard: typed })); relay(typed, true); setTyped(""); }}>
         <label htmlFor="talk-type" className="sr-only">{t.voice.type}</label>
         <input id="talk-type" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.voice.type} dir="auto" className="field flex-1" maxLength={500} />
         <button type="submit" disabled={!typed.trim()} className="btn-primary px-4">{t.voice.translateBtn}</button>
