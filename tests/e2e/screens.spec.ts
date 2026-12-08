@@ -102,3 +102,12 @@ test("tapping a link shows a loading bar with a percentage", async ({ page }) =>
   await expect(page).toHaveURL(/\/map/);
   await expect(page.getByTestId("nav-progress")).toHaveCount(0);
 });
+
+test("choosing a language shows the loading circle too", async ({ page }) => {
+  await page.goto("/language?next=/demo");
+  await page.route(/\/language/, async (r) => { if (r.request().method() === "POST") await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+  await page.getByRole("button", { name: "Русский" }).click();
+  await expect(page.getByTestId("nav-progress")).toBeVisible();
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page.getByTestId("nav-progress")).toHaveCount(0);
+});

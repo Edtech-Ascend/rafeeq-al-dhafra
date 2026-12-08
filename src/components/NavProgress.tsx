@@ -45,15 +45,28 @@ export function NavProgress({ label }: { label: string }) {
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       if (goesElsewhere(new URL(a.href, location.href))) start();
     };
+    // Any form: searches, language, orders, bookings, follows. Server actions may stay on the same page,
+    // so the circle also stops as soon as the page content changes.
+    let watch: MutationObserver | undefined;
     const onSubmit = (e: SubmitEvent) => {
-      const f = e.target as HTMLFormElement;
-      if (!e.defaultPrevented && f.method.toLowerCase() === "get" && f.action) start();
+      if (e.defaultPrevented) return;
+      start();
+      watch?.disconnect();
+      const main = document.querySelector("main");
+      if (main) {
+        watch = new MutationObserver(() => { watch?.disconnect(); setBusy(false); });
+        watch.observe(main, { childList: true, subtree: true, characterData: true });
+      }
     };
+    const onBack = () => start();
     document.addEventListener("click", onClick, true); // capture: before Link cancels the default
-    document.addEventListener("submit", onSubmit);
+    document.addEventListener("submit", onSubmit, true); // capture: before React takes over the form
+    window.addEventListener("popstate", onBack);
     return () => {
       document.removeEventListener("click", onClick, true);
-      document.removeEventListener("submit", onSubmit);
+      document.removeEventListener("submit", onSubmit, true);
+      window.removeEventListener("popstate", onBack);
+      watch?.disconnect();
       clearTimeout(stop);
       clearInterval(tick.current);
     };
