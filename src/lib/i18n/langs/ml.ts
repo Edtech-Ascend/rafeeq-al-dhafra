@@ -55,4 +55,5 @@ export const ml: PartialMessages = {
     docNextT: "അടുത്തത്", docNext: "കിഴിവുകളുള്ള സന്ദർശക പാസ്‌പോർട്ട്, പരിപാടികളുടെ കലണ്ടർ, പൈതൃക ശബ്ദകഥകൾ, യുവജന കോഴ്സുകൾ, ലിവയിലെ യഥാർത്ഥ കുടുംബങ്ങളോടും സന്ദർശകരോടുമൊപ്പം പരീക്ഷണം.",
     off: "ഡെമോ സൈൻ ഇൻ ഓഫാണ്.",
   },
+  install: { button: "ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക", iosSteps: "iPhone-ലോ iPad-ലോ: ഈ പേജ് Safari-യിൽ തുറന്ന് Share അമർത്തി Add to Home Screen തിരഞ്ഞെടുക്കുക.", otherSteps: "ബ്രൗസർ മെനു തുറന്ന് Install app അല്ലെങ്കിൽ Add to Home Screen തിരഞ്ഞെടുക്കുക. Mac-ൽ Safari-യിൽ: File, പിന്നെ Add to Dock." },
 };

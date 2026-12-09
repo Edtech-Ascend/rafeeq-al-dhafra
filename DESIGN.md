@@ -45,6 +45,7 @@ One identity for the header, the app icon and the browser tab (owner's pick 8 De
 
 - One set only: `src/components/Icon.tsx`, 24px grid, 2px stroke, `currentColor`. Add a path there when a new icon is needed.
 - No emoji as interface icons (buttons, notices, badges, status lines). Emoji stay only as content picked by people or data: a shop's own icon, product icons, emergency and help category pictograms, language flags.
+- Two small coloured pictures (owner, 9 Dec 2026): `directions` is a blue UAE street sign (arrow ahead then right) on every Directions button; `mapTile` is a square with a little map in it, for Explore and the Map tab. Colours: `--sign-blue`, `--map-land`, `--map-water`, `--map-road`, `--map-pin`.
 - Icons sit beside their text, not inside a coloured square tile, except the four round shortcuts on Home (owner's Noon-style pick).
 
 ## Layout

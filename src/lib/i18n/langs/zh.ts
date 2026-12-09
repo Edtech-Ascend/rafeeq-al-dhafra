@@ -14,4 +14,5 @@ export const zh: PartialMessages = {
   chat: { title: "聊天", empty: "暂无聊天。", emptyHint: "打开店铺或向导页面，点“发消息”。", placeholder: "用您的语言输入…", send: "发送", original: "原文", translated: "译自{lang}", noTranslation: "暂时无法翻译，显示原文。", you: "您" },
   me: { title: "我的账户", language: "语言", roles: "我的身份", guest: "您正以访客身份浏览。" },
   sos: { title: "紧急求助", hint: "发生了什么？点击查看应拨打的号码。", callNow: "拨打 {n}", say: "你可以说", yourLocation: "你的位置（读给对方听）", showLocation: "显示我的位置", locationFailed: "无法获取位置。请说出最近的城镇或地标。", source: "号码来自阿联酋政府门户网站 (u.ae)。", back: "发生了其他情况", hurt: "有人受伤或病重", fireCase: "火灾或烟雾", crime: "犯罪、打架或危险", accident: "车祸", lost: "在沙漠中迷路或被困", sea: "海上或海滩遇险", power: "停电或触电危险", abuse: "针对妇女或儿童的暴力", report: "向警方报告（不紧急）", say_hurt: "我需要救护车。", say_fireCase: "这里着火了。", say_crime: "我需要警察。", say_accident: "发生了车祸。", say_lost: "我在沙漠中迷路了，需要救援。", say_sea: "有人在海上遇险。", say_power: "停电了或有触电危险。", say_abuse: "我要举报暴力。", say_report: "我要向警方报告一件事。", police: "警察", ambulance: "救护车", fire: "民防（火警）" },
+  install: { button: "安装应用", iosSteps: "在 iPhone 或 iPad 上：用 Safari 打开此页，点“共享”，再点“添加到主屏幕”。", otherSteps: "打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。在 Mac 的 Safari 中：“文件”，再选“添加到程序坞”。" },
 };

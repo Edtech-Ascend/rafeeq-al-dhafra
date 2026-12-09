@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icon";
+import { InstallButton } from "@/components/InstallButton";
 import { chosenLang, locale } from "@/lib/server/locale";
 
 function Tile({ href, icon, title, hint, tone = "surface", soon, guide }: { href?: string; icon: IconName; title: string; hint: string; tone?: "palm" | "surface"; soon?: string; guide?: string }) {
@@ -47,12 +48,13 @@ export default async function Home() {
         <Circle href="/chat" icon="chat" label={t.home.talk} />
         <Circle href="/bookings" icon="bag" label={t.tabs.bookings} />
       </div>
-      <Tile href="/map" icon="map" title={t.home.explore} hint={t.home.exploreHint} tone="palm" guide="explore" />
+      <Tile href="/map" icon="mapTile" title={t.home.explore} hint={t.home.exploreHint} tone="palm" guide="explore" />
       <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} guide="help" />
       <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-full bg-danger transition hover:brightness-110 lg:col-span-2 px-4 text-lg font-bold text-white">
         <Icon name="sos" />
         {t.home.sos}
       </Link>
+      <InstallButton t={t.install} />
       <div className="card mt-4 p-4 lg:col-span-2 lg:mt-0" data-guide="join">
         <p className="text-ink">{t.home.becomeProvider}</p>
         <Link href="/signup?as=local" className="btn-accent mt-3 w-full">
