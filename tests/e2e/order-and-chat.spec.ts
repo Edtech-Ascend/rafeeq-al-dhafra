@@ -15,7 +15,7 @@ test("visitor orders, family accepts, translated chat", async ({ browser }, info
   await chooseLanguage(visitor, "Русский");
   await signIn(visitor, "0500000021");
   await visitor.goto("/places/1");
-  await expect(visitor.getByText(/^\[ru\] /).first()).toBeVisible(); // story translated for the visitor
+  await expect(visitor.getByText(/^Мы выращиваем пальмы в Ливе/).first()).toBeVisible(); // sample story: hand-written Russian, not the machine translator
   await visitor.getByRole("button", { name: /Khalas/ }).click();
   await visitor.getByRole("button", { name: /Khalas/ }).last().click(); // second "+" for the same product
   await expect(visitor.getByText("70 AED").first()).toBeVisible();
