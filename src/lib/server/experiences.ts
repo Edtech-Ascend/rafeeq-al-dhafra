@@ -4,6 +4,7 @@ import { db } from "./db";
 import { orderBlocked } from "./trust";
 import { rememberTranslation } from "./translate";
 import type { Lang } from "@/lib/i18n/languages";
+import SAMPLE_I18N from "./sample-i18n.json";
 
 // Experiences: a place offers something to do (a farm visit, a cooking class) at set times.
 // A visitor books seats in one time and gets a ticket with a QR code; the owner scans it to check them in.
@@ -173,6 +174,10 @@ export function seedSampleExperiences(d: Database.Database, now = Date.now()) {
         const at = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + day, hour) - UAE_OFFSET_MS;
         if (at > now) slot.run(id, at);
       }
+    }
+    // Hand-written translations of the sample stories, reviews and experiences, so demo pages never show machine errors.
+    for (const [text, v] of Object.entries(SAMPLE_I18N as Record<string, Record<string, string>>)) {
+      for (const [to, out] of Object.entries(v)) if (to !== "from" && to !== v.from) rememberTranslation(text, v.from as Lang, to as Lang, out, d);
     }
   })();
 }

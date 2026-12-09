@@ -13,7 +13,7 @@ test("visitor asks for help, a local guide accepts and they chat", async ({ brow
   await signIn(visitor, "0500000022"); // Ravi (sample visitor)
   await visitor.goto("/");
   await visitor.getByRole("link", { name: /^Help/ }).click();
-  await visitor.getByRole("link", { name: /A local guide/ }).click();
+  await visitor.getByRole("link", { name: /^Guide/ }).click();
   await visitor.locator("#help-note").fill("Tomorrow 4 PM at Moreeb dune, 3 people");
   await visitor.getByRole("button", { name: "Ask for help" }).click();
   await expect(visitor.getByRole("status").filter({ hasText: "Sent" })).toBeVisible();
