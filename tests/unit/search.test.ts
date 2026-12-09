@@ -16,6 +16,13 @@ describe("map search", () => {
     expect(parseQuery("المسجد").cats).toEqual(["mosque"]);
   });
 
+  it("uses the English translation for other languages", () => {
+    const q = parseQuery("ریستوران", "restaurant");
+    expect(q.cats).toEqual(["food"]);
+    expect(q.words).toEqual([]);
+    expect(parseQuery("لیوا کھجور", "Liwa dates").words).toContain("liwa");
+  });
+
   it("keeps names to match against places", () => {
     const q = parseQuery("dates farm Liwa");
     expect(q.kinds).toEqual(["farm"]);

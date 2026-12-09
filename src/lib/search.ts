@@ -39,12 +39,14 @@ const has = (list: string[], w: string) => list.some((x) => norm(x) === w || (w.
 export function parseQuery(...texts: string[]): ParsedQuery {
   const cats = new Set<PoiCat>(), kinds = new Set<string>(), words = new Set<string>();
   let near = false, open = false;
-  for (const w of texts.flatMap(toks)) {
+  // With an English translation, leftover words come from it only: an untranslated word ("ریستوران") must not hide results.
+  const fromEn = texts.length > 1 && texts[1].trim() !== "";
+  for (const [i, text] of texts.entries()) for (const w of toks(text)) {
     const hit = SYNONYMS.find(([list]) => has(list, w) || (w.length > 3 && w.endsWith("s") && has(list, w.slice(0, -1))));
     if (hit) for (const t of hit[1]) { if (t.cat) cats.add(t.cat); if (t.kind) kinds.add(t.kind); }
     else if (has(NEAR, w)) near = true;
     else if (has(OPEN, w)) open = true;
-    else if (!has(STOP, w) && w.length > 1) words.add(w);
+    else if (!has(STOP, w) && w.length > 1 && !(fromEn && i === 0)) words.add(w);
   }
   return { cats: [...cats], kinds: [...kinds], near, open, words: [...words] };
 }
