@@ -6,7 +6,10 @@ import { signIn, signUp, type FormState } from "@/app/actions";
 import { CountrySelect } from "./CountrySelect";
 import type { Messages } from "@/lib/i18n";
 
-const ROLES = ["visitor", "family", "guide", "photographer", "storyteller", "delivery", "host", "kitchen", "craft", "rental"] as const;
+const ROLE_ICONS: Record<string, string> = {
+  visitor: "🧭", family: "🌴", guide: "🗺️", photographer: "📷", storyteller: "📖",
+  delivery: "🛵", host: "🐪", kitchen: "🍲", craft: "🧶", rental: "⛺",
+};
 
 function ErrorNote({ state }: { state: FormState }) {
   if (!state?.error) return null;
@@ -37,7 +40,7 @@ function PhonePin({ t, phone }: { t: Messages; phone?: string }) {
 
 export function SignUpForm({ t, next, preset }: { t: Messages; next: string; preset: string[] }) {
   const [state, action, pending] = useActionState(signUp, undefined);
-  const roles = ROLES;
+  const roles = Object.keys(ROLE_ICONS) as (keyof Messages["roles"])[];
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next} />
@@ -48,6 +51,7 @@ export function SignUpForm({ t, next, preset }: { t: Messages; next: string; pre
           {roles.map((r) => (
             <label key={r} className="card flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 p-3 text-center has-[:checked]:border-palm has-[:checked]:bg-palm/10 has-[:checked]:ring-2 has-[:checked]:ring-palm/40">
               <input type="checkbox" name="roles" value={r} defaultChecked={preset.includes(r)} className="sr-only" />
+              <span aria-hidden="true" className="text-3xl">{ROLE_ICONS[r]}</span>
               <span className="text-sm font-semibold">{t.roles[r as keyof Messages["roles"]]}</span>
             </label>
           ))}

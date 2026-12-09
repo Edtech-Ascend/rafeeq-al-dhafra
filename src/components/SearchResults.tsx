@@ -20,6 +20,7 @@ export function SearchResults({ items, near, labels }: { items: Result[]; near: 
       {list.slice(0, 30).map((r) => {
         const body = (
           <>
+            <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-2xl">{r.icon}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold" dir="auto">{r.name}</span>
               <span className="block text-sm text-ink-2">

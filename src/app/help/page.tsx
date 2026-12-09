@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { RateForm } from "@/components/RateForm";
 import { SignInPrompt } from "@/components/SignInPrompt";
-import { HELP_KINDS, isHelpKind } from "@/lib/help";
+import { HELP_ICON, HELP_KINDS, isHelpKind } from "@/lib/help";
 import { fmt, type Messages } from "@/lib/i18n";
 import { currentUser } from "@/lib/server/auth";
 import { TrustBadge } from "@/components/TrustBadge";
@@ -35,7 +35,7 @@ async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: 
     <li className="card space-y-3 p-4" data-testid="help-request">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-bold">{t.help[h.kind]}</p>
+          <p className="font-bold"><span aria-hidden="true">{HELP_ICON[h.kind]}</span> {t.help[h.kind]}</p>
           {as === "helper" && <p className="text-sm text-ink-2">{fmt(t.help.from, { name: h.visitor_name })}</p>}
           {as === "helper" && <TrustBadge t={t} info={trustOf(h.visitor_id)} />}
           {as === "visitor" && h.helper_name && h.helper_id && h.status === "accepted" && (
@@ -115,6 +115,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
           {HELP_KINDS.map((k) => (
             <li key={k} className={k === "other" ? "col-span-2" : ""}>
               <Link href={`/help?kind=${k}`} className="card flex h-full min-h-28 flex-col gap-1 p-4">
+                <span aria-hidden="true" className="text-3xl">{HELP_ICON[k]}</span>
                 <span className="font-bold leading-tight">{t.help[k]}</span>
                 <span className="text-xs text-ink-2">{t.help[`${k}Hint` as keyof Messages["help"]]}</span>
               </Link>

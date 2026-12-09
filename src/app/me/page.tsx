@@ -77,7 +77,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
           <h2 className="text-lg font-bold">{t.me.myPlaces}</h2>
           {places.map((p) => (
             <div key={p.id} className="card p-4">
-              <Link href={`/places/${p.id}`} className="text-lg font-bold hover:text-palm" dir="auto">{p.name}</Link>
+              <Link href={`/places/${p.id}`} className="text-lg font-bold hover:text-palm" dir="auto">{p.icon} {p.name}</Link>
               <ul className="mt-2 text-sm">
                 {productsOf(p.id).map((x) => (
                   <li key={x.id} className="flex justify-between border-b border-line py-1 last:border-0">
@@ -87,7 +87,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
               </ul>
               <AddProductForm t={t} placeId={p.id} />
               <ChangeLocationForm t={t} placeId={p.id} current={{ lat: p.lat, lng: p.lng }} />
-              <Link href={`/places/${p.id}/qr`} className="btn-accent mt-3 w-full">{t.place.qr}</Link>
+              <Link href={`/places/${p.id}/qr`} className="btn-accent mt-3 w-full"><Icon name="qr" size={18} /> {t.place.qr}</Link>
             </div>
           ))}
           {places.length === 0 && <CreateShopForm t={t} />}

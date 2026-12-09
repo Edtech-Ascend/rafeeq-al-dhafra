@@ -19,7 +19,7 @@ export function TabBar({ labels, top }: { labels: { home: string; map: string; c
     ) : null;
   const tabs: Tab[] = [
     { href: "/", icon: "home", label: labels.home },
-    { href: "/map", icon: "map", label: labels.map },
+    { href: "/map", icon: "mapTile", label: labels.map },
     { href: "/chat", icon: "chat", label: labels.chat },
     { href: "/bookings", icon: "bag", label: labels.bookings },
     { href: "/me", icon: "user", label: labels.me },

@@ -1,7 +1,6 @@
 // Small stroke icon set drawn for this app (24px grid, 2px stroke).
 const PATHS = {
   home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
-  directions: "M12 2.5l9.5 9.5-9.5 9.5L2.5 12zM9 15.5v-3a1.5 1.5 0 0 1 1.5-1.5H15M13 8.5l2.5 2.5-2.5 2.5",
   map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
   chat: "M4 5h16v11H9l-5 4z",
   bag: "M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2",
@@ -39,9 +38,34 @@ const PATHS = {
   id: "M3 6h18v12H3zM8 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M14 10h4M14 14h3",
 } as const;
 
-export type IconName = keyof typeof PATHS;
+/** Two small coloured pictures that read faster than a line icon (owner, 9 Dec 2026). */
+const PICTURES = {
+  // UAE street sign: blue plate, white border, arrow ahead then right.
+  directions: (
+    <>
+      <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill="var(--sign-blue)" />
+      <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="none" stroke="#fff" strokeWidth="1.2" />
+      <path d="M9 18v-6a2 2 0 0 1 2-2h5M13.5 7.5L16 10l-2.5 2.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  // A square with a little map in it: land, water, a road and a pin.
+  mapTile: (
+    <>
+      <rect x="2" y="2" width="20" height="20" rx="4" fill="var(--map-land)" />
+      <path d="M2 15c3-1 5 1 8 0s3-4 6-4 4 1 6 0v7a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="var(--map-water)" />
+      <path d="M5 6c4 2 6 6 14 7" fill="none" stroke="var(--map-road)" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M15 11s-3-2.6-3-5a3 3 0 0 1 6 0c0 2.4-3 5-3 5z" fill="var(--map-pin)" />
+      <circle cx="15" cy="6" r="1.1" fill="#fff" />
+      <rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="1" />
+    </>
+  ),
+} as const;
+
+export type IconName = keyof typeof PATHS | keyof typeof PICTURES;
 
 export function Icon({ name, size = 24, className = "", flip = false, fill = false }: { name: IconName; size?: number; className?: string; flip?: boolean; fill?: boolean }) {
+  if (name in PICTURES)
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>{PICTURES[name as keyof typeof PICTURES]}</svg>;
   return (
     <svg
       width={size}
@@ -55,7 +79,7 @@ export function Icon({ name, size = 24, className = "", flip = false, fill = fal
       aria-hidden="true"
       className={`${flip ? "rtl:-scale-x-100" : ""} ${className}`}
     >
-      <path d={PATHS[name]} />
+      <path d={PATHS[name as keyof typeof PATHS]} />
     </svg>
   );
 }

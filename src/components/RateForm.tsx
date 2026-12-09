@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { rate } from "@/app/actions";
+import { STAR_FACES } from "@/lib/ratings";
 import { Icon } from "./Icon";
 
 type Labels = { rateTitle: string; rateHint: string; ratePlaceholder: string; rateSend: string; thanks: string; stars: string[] };
@@ -27,7 +28,7 @@ export function RateForm({ source, id, name, labels }: { source: "order" | "help
           </button>
         ))}
       </div>
-      {stars > 0 && <p className="text-center text-sm font-semibold">{labels.stars[stars - 1]}</p>}
+      {stars > 0 && <p className="text-center text-sm font-semibold">{STAR_FACES[stars - 1]} {labels.stars[stars - 1]}</p>}
       {stars > 0 && (
         <>
           <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={500} rows={2} placeholder={labels.ratePlaceholder} className="field py-2 text-sm" dir="auto" />

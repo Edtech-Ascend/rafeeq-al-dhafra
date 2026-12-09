@@ -54,7 +54,7 @@ export default async function Profile({ params }: PageProps<"/u/[id]">) {
           <h2 className="mb-2 text-lg font-bold">{t.profile.places}</h2>
           <ul className="space-y-2">
             {places.map((p) => (
-              <li key={p.id}><Link href={`/places/${p.id}`} className="card flex min-h-14 items-center gap-3 p-3"><span className="font-semibold" dir="auto">{p.name}</span></Link></li>
+              <li key={p.id}><Link href={`/places/${p.id}`} className="card flex min-h-14 items-center gap-3 p-3"><span className="text-2xl" aria-hidden="true">{p.icon}</span><span className="font-semibold" dir="auto">{p.name}</span></Link></li>
             ))}
           </ul>
         </section>

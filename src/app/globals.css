@@ -24,6 +24,12 @@
   --me-halo: rgb(26 115 232 / 0.2);
   --progress: #7fe6da;
   --whatsapp: #25d366;
+  /* Pictures in Icon.tsx: UAE road-sign blue for Directions, small map tile for map links. */
+  --sign-blue: #0057a8;
+  --map-land: #eef0d9;
+  --map-water: #8cc8e8;
+  --map-road: #f2b134;
+  --map-pin: #d93025;
   /* Logo (header wordmark + app icon) only: navy, sand and bright teal, same in light and dark. */
   --logo-navy: #003451;
   --logo-teal: #4fc1b6;

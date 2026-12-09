@@ -3,6 +3,10 @@
 export const SITUATIONS = ["hurt", "fireCase", "crime", "accident", "lost", "sea", "power", "abuse", "report"] as const;
 export type Situation = (typeof SITUATIONS)[number];
 
+export const SITUATION_ICON: Record<Situation, string> = {
+  hurt: "🚑", fireCase: "🔥", crime: "🚓", accident: "💥", lost: "🏜️", sea: "🌊", power: "⚡", abuse: "🛡️", report: "📝",
+};
+
 /** First number is the one to call; the rest are backups. */
 export const SITUATION_NUMBERS: Record<Situation, { n: string; who: string }[]> = {
   hurt: [{ n: "998", who: "Ambulance" }],

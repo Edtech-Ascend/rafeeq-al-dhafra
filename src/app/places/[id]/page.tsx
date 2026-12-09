@@ -40,6 +40,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/pl
         <Icon name="back" size={18} flip /> {t.app.back}
       </Link>
       <header className="flex items-start gap-4">
+        <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-2xl bg-surface-2 text-4xl">{place.icon}</span>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold" dir="auto">{place.name}</h1>
           <p className="text-ink-2">
@@ -85,7 +86,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/pl
           </form>
         )}
         {isOwner && (
-          <Link href={`/places/${place.id}/qr`} className="btn-accent col-span-2">{t.place.qr}</Link>
+          <Link href={`/places/${place.id}/qr`} className="btn-accent col-span-2"><Icon name="qr" size={18} /> {t.place.qr}</Link>
         )}
       </div>
 
@@ -120,7 +121,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/pl
         {products.length === 0 || !place.owner_id ? (
           <p className="card p-4 text-ink-2">{t.place.noProducts}</p>
         ) : isOwner ? (
-          <ul className="space-y-2">{products.map((p) => <li key={p.id} className="card p-3" dir="auto">{p.name}</li>)}</ul>
+          <ul className="space-y-2">{products.map((p) => <li key={p.id} className="card p-3" dir="auto">{p.icon} {p.name}</li>)}</ul>
         ) : (
           <OrderForm t={t} placeId={place.id} products={products} signedIn={!!user} />
         )}
