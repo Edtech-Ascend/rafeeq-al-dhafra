@@ -611,6 +611,11 @@ export const en = {
     join_1: "Live in Al Dhafra? Tap here to sell products, guide visitors or offer experiences.",
     join_2: "After you sign up, add your place by dropping a pin on the map.",
   },
+  install: {
+    button: "Install app",
+    iosSteps: "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.",
+    otherSteps: "Open the browser menu and choose Install app or Add to Home Screen. On a Mac in Safari: File, then Add to Dock.",
+  },
 };
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
