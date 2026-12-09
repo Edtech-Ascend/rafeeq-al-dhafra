@@ -31,12 +31,12 @@ function Row({ u, t, approved }: { u: PendingUser; t: Messages; approved: boolea
         {u.team_verified === 1 && <span className="text-palm">✓ {t.trust.teamVerified}</span>}
       </div>
       {u.bio && <p className="text-sm" dir="auto">{u.bio}</p>}
-      <form action={approveProvider}>
-        <input type="hidden" name="id" value={u.id} />
-        <input type="hidden" name="on" value={approved ? "0" : "1"} />
-        <button type="submit" className={`${approved ? "btn-quiet" : "btn-primary"} w-full`}>{approved ? t.admin.hide : t.admin.approve}</button>
-      </form>
       <div className="flex flex-wrap gap-2">
+        <form action={approveProvider}>
+          <input type="hidden" name="id" value={u.id} />
+          <input type="hidden" name="on" value={approved ? "0" : "1"} />
+          <button type="submit" className={`${approved ? "btn-quiet" : "btn-primary"} min-h-10 px-4 text-sm`}>{approved ? t.admin.hide : t.admin.approve}</button>
+        </form>
         <Team id={u.id} act="verify" on={!u.team_verified} label={u.team_verified ? t.trust.unverify : t.trust.verify} />
         <Team id={u.id} act="ban" on label={t.trust.ban} danger />
       </div>

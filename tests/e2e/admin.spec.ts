@@ -22,7 +22,7 @@ test("team approves a new provider", async ({ browser }, info) => {
   await team.getByRole("link", { name: "Team page" }).click();
   const row = team.getByTestId("provider").filter({ hasText: "Khalfan" });
   await row.getByRole("button", { name: "Approve" }).click();
-  await expect(team.getByTestId("provider").filter({ hasText: "Khalfan" }).getByRole("button", { name: "Hide again" })).toBeVisible();
+  await expect(team.getByTestId("provider").filter({ hasText: "Khalfan" }).getByRole("button", { name: "Hide", exact: true })).toBeVisible();
 
   // The provider's screen updates live.
   await expect(newbie.getByText("Waiting for approval")).toHaveCount(0);

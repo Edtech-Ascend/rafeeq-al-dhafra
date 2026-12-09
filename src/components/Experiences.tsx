@@ -105,7 +105,7 @@ export async function Experiences({ placeId, t, lang, isOwner, signedIn, refused
             <input type="hidden" name="placeId" value={placeId} />
             <label className="block text-sm">{t.exp.fTitle}<input name="title" required minLength={3} maxLength={80} className="field mt-1" dir="auto" /></label>
             <label className="block text-sm">{t.exp.fDetails}<textarea name="details" maxLength={600} rows={3} className="field mt-1" dir="auto" /></label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 items-end gap-2">
               <label className="text-sm">{t.exp.fPrice}<input type="number" name="price" min={0} max={10000} required className="field mt-1" /></label>
               <label className="text-sm">{t.exp.fMinutes}<input type="number" name="minutes" min={10} max={1440} defaultValue={60} required className="field mt-1" /></label>
               <label className="text-sm">{t.exp.fSeats}<input type="number" name="seats" min={1} max={200} defaultValue={8} required className="field mt-1" /></label>
