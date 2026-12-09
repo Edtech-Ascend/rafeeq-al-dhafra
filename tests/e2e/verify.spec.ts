@@ -6,7 +6,7 @@ test("a local provider can start UAE PASS verification", async ({ page }) => {
   await signIn(page, "0500000002"); // Mohamed (sample family + guide)
   await page.goto("/me");
   const card = page.getByTestId("verify");
-  await expect(card.getByRole("link", { name: /Verify my ID with UAE PASS/ })).toHaveAttribute("href", "/api/uaepass/start");
+  await expect(card.getByRole("link", { name: "UAE PASS", exact: true })).toHaveAttribute("href", "/api/uaepass/start");
 
   // The start link sends the browser to the official UAE PASS (staging) sign-in page.
   const res = await page.request.get("/api/uaepass/start", { maxRedirects: 0 });
