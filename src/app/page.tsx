@@ -48,7 +48,7 @@ export default async function Home() {
         <Circle href="/chat" icon="chat" label={t.home.talk} />
         <Circle href="/bookings" icon="bag" label={t.tabs.bookings} />
       </div>
-      <Tile href="/map" icon="map" title={t.home.explore} hint={t.home.exploreHint} tone="palm" guide="explore" />
+      <Tile href="/map" icon="mapTile" title={t.home.explore} hint={t.home.exploreHint} tone="palm" guide="explore" />
       <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} guide="help" />
       <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-full bg-danger transition hover:brightness-110 lg:col-span-2 px-4 text-lg font-bold text-white">
         <Icon name="sos" />
