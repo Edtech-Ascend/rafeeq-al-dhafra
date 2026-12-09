@@ -55,4 +55,5 @@ export const ta: PartialMessages = {
     docNextT: "அடுத்து", docNext: "தள்ளுபடிகளுடன் பார்வையாளர் பாஸ்போர்ட், நிகழ்வு நாட்காட்டி, பாரம்பரிய ஒலிக் கதைகள், இளைஞர் படிப்புகள், லிவாவில் உண்மையான குடும்பங்கள் மற்றும் பார்வையாளர்களுடன் சோதனை.",
     off: "டெமோ உள்நுழைவு நிறுத்தப்பட்டுள்ளது.",
   },
+  install: { button: "ஆப்பை நிறுவு", iosSteps: "iPhone அல்லது iPad-ல்: இந்தப் பக்கத்தை Safari-ல் திறந்து, Share அழுத்தி, Add to Home Screen தேர்வு செய்யுங்கள்.", otherSteps: "உலாவி மெனுவைத் திறந்து Install app அல்லது Add to Home Screen தேர்வு செய்யுங்கள். Mac-ல் Safari-ல்: File, பிறகு Add to Dock." },
 };
