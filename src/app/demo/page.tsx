@@ -7,8 +7,6 @@ import { en } from "@/lib/i18n/en";
 
 // Bump when the feature screenshots are re-made, so browsers fetch the new ones.
 const SHOTS_V = 1;
-// Bump when the intro videos in public/demo/media change, so browsers fetch the new ones.
-const MEDIA_V = 3;
 // Bump when the story videos (public/demo/media/<lang>/story.mp4) change.
 const STORY_V = 1;
 
@@ -88,18 +86,10 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
       </div>
 
       <div>
-        <h2 className="mb-1 text-xl font-bold">{d.videoTitle}</h2>
-        <p className="mb-3 text-sm text-ink-2">{d.videoHint}</p>
-        {/* Intro video in the visitor's own language (owner's rule: everything on the page in one language). */}
-        <video key={lang} src={`/demo/media/${lang}/video.mp4?v=${MEDIA_V}`} poster={`/demo/media/${lang}/poster.jpg?v=${MEDIA_V}`} controls playsInline preload="metadata"
-          className="block aspect-video w-full rounded-[20px] border border-line bg-surface-2" data-testid="demo-video" />
-      </div>
-
-      <div>
         <h2 className="mb-1 text-xl font-bold">{d.storyTitle}</h2>
         <p className="mb-3 text-sm text-ink-2">{d.storyHint}</p>
         {/* Story video (text and music, no voice), also one per language. */}
-        <video key={`story-${lang}`} src={`/demo/media/${lang}/story.mp4?v=${STORY_V}`} poster={`/demo/media/${lang}/story.jpg?v=${STORY_V}`} controls playsInline preload="none"
+        <video key={`story-${lang}`} src={`/demo/media/${lang}/story.mp4?v=${STORY_V}`} poster={`/demo/media/${lang}/story.jpg?v=${STORY_V}`} controls playsInline preload="metadata"
           className="block aspect-video w-full rounded-[20px] border border-line bg-surface-2" data-testid="demo-story" />
       </div>
 
