@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { fmt, type Messages } from "@/lib/i18n";
-import { SITUATION_ICON, SITUATION_NUMBERS, SITUATIONS, type Situation } from "@/lib/emergency";
+import { SITUATION_NUMBERS, SITUATIONS, type Situation } from "@/lib/emergency";
 import { Icon } from "./Icon";
 
 type Sos = Messages["sos"];
@@ -30,7 +30,6 @@ export function EmergencyPicker({ t, ar, en, lang }: { t: Sos; ar: Sos; en: Sos;
         {SITUATIONS.map((s) => (
           <li key={s}>
             <button type="button" onClick={() => setPicked(s)} className="card flex min-h-16 w-full items-center gap-3 px-4 text-start">
-              <span aria-hidden="true" className="text-2xl">{SITUATION_ICON[s]}</span>
               <span className="flex-1 text-lg font-semibold">{t[s]}</span>
               <Icon name="arrow" size={18} flip />
             </button>
@@ -46,7 +45,7 @@ export function EmergencyPicker({ t, ar, en, lang }: { t: Sos; ar: Sos; en: Sos;
 
   return (
     <div className="space-y-3" data-testid="situation">
-      <p className="flex items-center gap-2 text-lg font-bold"><span aria-hidden="true">{SITUATION_ICON[picked]}</span> {t[picked]}</p>
+      <p className="flex items-center gap-2 text-lg font-bold">{t[picked]}</p>
       <a href={`tel:${main.n}`} className="flex min-h-20 items-center justify-center gap-3 rounded-2xl bg-danger text-2xl font-bold text-white transition hover:brightness-110">
         <Icon name="phone" /> <span dir="ltr">{fmt(t.callNow, { n: main.n })}</span>
       </a>

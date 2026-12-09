@@ -21,4 +21,3 @@ export function roundStars(avg: number) {
   return Math.round(avg * 10) / 10;
 }
 
-export const STAR_FACES = ["😞", "😕", "🙂", "😀", "🤩"] as const;

@@ -4,10 +4,6 @@ import type { Role } from "@/lib/server/auth";
 export const HELP_KINDS = ["ride", "food", "guide", "translate", "photo", "rental", "other"] as const;
 export type HelpKind = (typeof HELP_KINDS)[number];
 
-export const HELP_ICON: Record<HelpKind, string> = {
-  ride: "🚗", food: "🍲", guide: "🧭", translate: "🗣️", photo: "📷", rental: "⛺", other: "✍️",
-};
-
 /** Which local people see each kind of request. */
 export const HELP_ROLES: Record<HelpKind, Role[]> = {
   ride: ["delivery", "guide", "host"],

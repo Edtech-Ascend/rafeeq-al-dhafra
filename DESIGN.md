@@ -44,7 +44,8 @@ One identity for the header, the app icon and the browser tab (owner's pick 8 De
 ## Icons
 
 - One set only: `src/components/Icon.tsx`, 24px grid, 2px stroke, `currentColor`. Add a path there when a new icon is needed.
-- No emoji as interface icons (buttons, notices, badges, status lines). Emoji stay only as content picked by people or data: a shop's own icon, product icons, emergency and help category pictograms, language flags.
+- No emoji anywhere in the interface (owner, 9 Dec 2026): not on buttons, help or emergency categories, sign-up roles, rating faces, shop or product names. Words carry the meaning. Only map markers and language flags keep a picture.
+- An icon only where it helps someone act faster: tab bar, header, back, search, call, send, mic, the four Home shortcuts, directions (`directions`, a road-sign turn arrow, never the folded map). No icon just to decorate a card or a button that already says what it does.
 - Icons sit beside their text, not inside a coloured square tile, except the four round shortcuts on Home (owner's Noon-style pick).
 
 ## Layout

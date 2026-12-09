@@ -35,7 +35,7 @@ export function DirectionsSheet({ labels }: { labels: Labels }) {
   const close = () => ref.current?.close();
   const app = (href: string, label: string, external = true) => (
     <a href={href} onClick={close} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="btn-quiet w-full justify-start">
-      <Icon name="map" size={18} /> {label}
+      <Icon name="directions" size={18} /> {label}
     </a>
   );
 
@@ -70,7 +70,7 @@ export function DirectionsSheet({ labels }: { labels: Labels }) {
 export function DirectionsButton({ lat, lng, name, label, className = "btn-quiet" }: Target & { label: string; className?: string }) {
   return (
     <button type="button" data-testid="directions" onClick={() => openDirections({ lat, lng, name })} className={className}>
-      <Icon name="map" size={18} /> {label}
+      <Icon name="directions" size={18} /> {label}
     </button>
   );
 }

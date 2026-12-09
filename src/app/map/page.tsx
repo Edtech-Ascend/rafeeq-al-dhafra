@@ -77,7 +77,6 @@ export default async function MapPage({ searchParams }: PageProps<"/map">) {
             {places.map((p) => (
               <li key={p.id}>
                 <Link href={`/places/${p.id}`} className="card flex min-h-16 items-center gap-3 p-3">
-                  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-2xl">{p.icon}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold" dir="auto">{p.name}</span>
                     <span className="block text-sm text-ink-2">{kindLabel(p.kind)} · <span dir="auto">{p.hours}</span></span>

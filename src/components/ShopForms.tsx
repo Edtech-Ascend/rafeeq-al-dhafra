@@ -57,7 +57,7 @@ export function ChangeLocationForm({ t, placeId, current }: { t: Messages; place
   const [pos, setPos] = useState<LatLng>(current);
   return (
     <details className="mt-3">
-      <summary className="btn-quiet w-full cursor-pointer list-none"><Icon name="pin" size={18} /> {t.loc.change}</summary>
+      <summary className="btn-quiet w-full cursor-pointer list-none">{t.loc.change}</summary>
       <form action={action} className="mt-3 space-y-3">
         <input type="hidden" name="placeId" value={placeId} />
         <LocationPicker t={t} value={pos} onChange={setPos} />

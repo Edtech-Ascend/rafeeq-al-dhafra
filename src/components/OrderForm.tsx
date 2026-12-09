@@ -48,7 +48,6 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
           const q = qty[p.id] ?? 0;
           return (
             <li key={p.id} className="card flex items-center gap-3 p-3">
-              <span aria-hidden="true" className="text-2xl">{p.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold" dir="auto">{p.name}</span>
                 <span className="block text-sm text-ink-2">{fmt(t.app.aed, { amount: p.price_aed })}</span>
@@ -83,7 +82,7 @@ export function OrderForm({ t, placeId, products, signedIn }: { t: Messages; pla
             <label htmlFor="note" className="label">{t.place.note}</label>
             <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="field py-3" />
             <details className="rounded-xl border border-line p-3">
-              <summary className="cursor-pointer font-semibold"><Icon name="pin" size={18} className="inline" /> {t.place.usePin}</summary>
+              <summary className="cursor-pointer font-semibold">{t.place.usePin}</summary>
               <div className="mt-3"><LocationPicker t={t} value={pos} onChange={setPos} name={false} /></div>
             </details>
             {status === "error" && <p role="alert" className="text-sm font-semibold text-danger">{refusal ?? t.app.error}</p>}

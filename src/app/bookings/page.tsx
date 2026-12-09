@@ -24,7 +24,7 @@ function TicketList({ list, t, lang, asOwner }: { list: Ticket[]; t: Messages; l
         <li key={k.id}>
           <Link href={`/tickets/${k.code}`} className="card flex items-center justify-between gap-3 p-4 hover:border-palm" data-testid="ticket-link">
             <span className="min-w-0">
-              <span className="block font-bold" dir="auto">{k.place_icon} {k.place_name}</span>
+              <span className="block font-bold" dir="auto">{k.place_name}</span>
               <span className="block text-sm text-ink-2">
                 {whenLabel(k.starts_at, lang)} · {k.people} × {asOwner ? k.visitor_name : fmt(t.app.aed, { amount: k.price_aed })}
               </span>
@@ -55,7 +55,7 @@ function OrderCard({ o, t, asOwner, otherId, canRate, rated, visitor }: { o: Ord
     <li className="card space-y-3 p-4" data-testid="order">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-bold" dir="auto">{o.place_icon} {o.place_name}</p>
+          <p className="font-bold" dir="auto">{o.place_name}</p>
           {asOwner && <p className="text-sm text-ink-2">{fmt(t.orders.from, { name: o.visitor_name })}</p>}
           {visitor && <TrustBadge t={t} info={visitor} />}
         </div>

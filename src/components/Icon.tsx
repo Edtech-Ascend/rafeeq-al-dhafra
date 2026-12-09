@@ -1,6 +1,7 @@
 // Small stroke icon set drawn for this app (24px grid, 2px stroke).
 const PATHS = {
   home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  directions: "M12 2.5l9.5 9.5-9.5 9.5L2.5 12zM9 15.5v-3a1.5 1.5 0 0 1 1.5-1.5H15M13 8.5l2.5 2.5-2.5 2.5",
   map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
   chat: "M4 5h16v11H9l-5 4z",
   bag: "M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2",
