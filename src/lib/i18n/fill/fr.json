@@ -405,5 +405,7 @@
  "voice.tapToTalk": "Touchez le micro et parlez",
  "voice.title": "Parler face à face",
  "voice.translateBtn": "Traduire",
- "voice.type": "Ou tapez ici"
+ "voice.type": "Ou tapez ici",
+ "demo.storyTitle": "Voir l’histoire (3 minutes)",
+ "demo.storyHint": "Sans voix, juste des images et de la musique : comment Rafeeq aide une visiteuse, une boutique familiale, un jeune guide et un propriétaire de palmeraie à Al Dhafra, et protège chacun."
 }

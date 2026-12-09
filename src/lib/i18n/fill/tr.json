@@ -405,5 +405,7 @@
  "voice.tapToTalk": "Mikrofona dokunup konuşun",
  "voice.title": "Yüz yüze konuşun",
  "voice.translateBtn": "Çevir",
- "voice.type": "Ya da buraya yazın"
+ "voice.type": "Ya da buraya yazın",
+ "demo.storyTitle": "Hikâyeyi izleyin (3 dakika)",
+ "demo.storyHint": "Ses yok, yalnızca görüntü ve müzik: Rafeeq, Al Dhafra’da bir ziyaretçiye, bir aile dükkânına, genç bir rehbere ve bir çiftlik sahibine nasıl yardım ediyor ve herkesi nasıl koruyor."
 }

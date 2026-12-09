@@ -197,6 +197,8 @@ export const en = {
     sample: "Places marked Sample are demo data. Real places come from OpenStreetMap and Wikipedia.",
     videoTitle: "Watch the 1-minute intro",
     videoHint: "A visitor opens Rafeeq, finds places on the map, books a farm tour with a QR ticket, gets checked in by the owner, talks face to face in two languages and sees the emergency numbers.",
+    storyTitle: "Watch the story (3 minutes)",
+    storyHint: "No voice, just pictures and music: how Rafeeq helps a visitor, a family shop, a young guide and a farm owner in Al Dhafra, and how it keeps everyone safe.",
     featTitle: "Features",
     featHint: "Real screens from the app, in your language. Tap a picture to see it full size.",
     forVisitor: "For visitors",
