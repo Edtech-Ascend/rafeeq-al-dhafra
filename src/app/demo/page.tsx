@@ -9,6 +9,9 @@ import { FeedbackForm } from "@/components/FeedbackForm";
 import { StarsLine } from "@/components/Stars";
 import { isLang } from "@/lib/i18n/languages";
 import { en } from "@/lib/i18n/en";
+import QRCode from "qrcode";
+import { InstallButton } from "@/components/InstallButton";
+import { publicOrigin } from "@/lib/server/origin";
 
 // Bump when the feature screenshots are re-made, so browsers fetch the new ones.
 const SHOTS_V = 1;
@@ -29,7 +32,9 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const sp = await searchParams;
   const off = sp.off === "1";
   const fb = typeof sp.fb === "string" ? sp.fb : "";
-  const d = await fillMissing(t.demo, en.demo, lang);
+  const [d, s] = await Promise.all([fillMissing(t.demo, en.demo, lang), fillMissing(t.show, en.show, lang)]);
+  const origin = await publicOrigin();
+  const qr = await QRCode.toString(`${origin}/`, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#2a2118", light: "#ffffff" } });
   // The live site has no sample data (owner, 10 Dec 2026): the one-tap demo accounts and the sample palm-farm step
   // show only where SEED=demo loaded them (tests and screenshots).
   const samples = !!db().prepare("SELECT 1 FROM users WHERE is_sample = 1 LIMIT 1").get();
@@ -69,12 +74,33 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
           <a href={REPO} target="_blank" rel="noopener" className="btn-quiet">{d.code}</a>
           <a href="#feedback" className="btn-quiet">{d.feedback}</a>
         </nav>
+        <p className="flex items-center gap-3">
+          <span className="block size-24 shrink-0 overflow-hidden rounded-xl border border-line bg-white p-1" dangerouslySetInnerHTML={{ __html: qr }} />
+          <span className="text-sm text-ink-2">{s.scanHint}<span className="mt-1 block font-semibold text-ink" dir="ltr">{origin.replace(/^https?:\/\//, "")}</span></span>
+        </p>
       </header>
 
       <div className="card space-y-2 p-5">
         <h2 className="text-xl font-bold">{d.howTitle}</h2>
         <p className="leading-relaxed text-ink-2">{d.howText}</p>
       </div>
+
+      <section id="install" className="scroll-mt-20 space-y-3" data-testid="install">
+        <div>
+          <h2 className="text-xl font-bold">{s.installTitle}</h2>
+          <p className="mt-1 text-sm text-ink-2">{s.installHint}</p>
+        </div>
+        <InstallButton t={t.install} />
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {([[s.android, s.androidSteps], [s.iphone, s.iphoneSteps], [s.desktop, s.desktopSteps]] as const).map(([h, body]) => (
+            <li key={h} className="card p-4">
+              <h3 className="font-bold">{h}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">{body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-ink-2">{s.storeNote}</p>
+      </section>
 
       {samples && <div className="card space-y-3 p-5">
         <h2 className="text-xl font-bold">{d.tryTitle}</h2>

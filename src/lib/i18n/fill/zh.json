@@ -470,5 +470,15 @@
  "admin.fbExport": "导出",
  "admin.fb_new": "新",
  "admin.fb_shown": "已显示",
- "admin.fb_hidden": "已隐藏"
+ "admin.fb_hidden": "已隐藏",
+ "show.scanHint": "扫码在手机上打开 Rafeeq。",
+ "show.installTitle": "在任何设备上安装",
+ "show.installHint": "一个链接适用于所有手机、平板和电脑。安装后，Rafeeq 会像其他应用一样从自己的图标全屏打开。",
+ "show.android": "Android",
+ "show.androidSteps": "在 Chrome 中打开链接。点按本页的“安装应用”，或打开菜单（三个点）并选择“安装应用”。",
+ "show.iphone": "iPhone 和 iPad",
+ "show.iphoneSteps": "在 Safari 中打开链接。点按“分享”，然后点“添加到主屏幕”，再点“添加”。",
+ "show.desktop": "Windows、Mac 和 Linux",
+ "show.desktopSteps": "在 Chrome 或 Edge 中打开链接，点击地址栏末尾的安装图标。在 Mac 的 Safari 中：文件，然后“添加到程序坞”。",
+ "show.storeNote": "Rafeeq 目前还没有上架 Google Play 或 App Store。商店版本需要 Google 和 Apple 审核，计划在黑客松之后推出。"
 }
