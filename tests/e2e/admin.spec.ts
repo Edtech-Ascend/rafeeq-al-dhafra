@@ -7,7 +7,7 @@ test("team approves a new provider", async ({ browser }, info) => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const newbie = await ctx.newPage();
   await chooseLanguage(newbie, "English");
-  await newbie.goto("/signup");
+  await newbie.goto("/signup?as=local");
   await newbie.locator("#name").fill("Khalfan");
   await newbie.locator("#phone").fill("0509990001");
   await newbie.locator("#pin").fill("4321");
@@ -42,6 +42,7 @@ test("team sees new visitor accounts", async ({ browser }, info) => {
   const visitor = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
   await chooseLanguage(visitor, "English");
   await visitor.goto("/signup");
+  await visitor.getByRole("link", { name: /^Visitor/ }).click();
   await visitor.locator("#name").fill("Zayed Test");
   await visitor.locator("#phone").fill("0509990002");
   await visitor.locator("#pin").fill("4321");
@@ -63,7 +64,7 @@ test("team bans and unbans a provider", async ({ browser }, info) => {
   test.skip(info.project.name !== "phone", "runs once");
   const newbie = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
   await chooseLanguage(newbie, "English");
-  await newbie.goto("/signup");
+  await newbie.goto("/signup?as=local");
   await newbie.locator("#name").fill("Ban Test");
   await newbie.locator("#phone").fill("0509990003");
   await newbie.locator("#pin").fill("4321");

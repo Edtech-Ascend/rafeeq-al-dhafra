@@ -407,5 +407,11 @@
  "voice.translateBtn": "翻译",
  "voice.type": "或在这里输入",
  "demo.storyTitle": "观看故事（3 分钟）",
- "demo.storyHint": "没有旁白，只有画面和音乐：Rafeeq 如何帮助宰夫拉的一位游客、一家家庭小店、一位年轻向导和一位农场主，并守护每个人的安全。"
+ "demo.storyHint": "没有旁白，只有画面和音乐：Rafeeq 如何帮助宰夫拉的一位游客、一家家庭小店、一位年轻向导和一位农场主，并守护每个人的安全。",
+ "auth.accountType": "您是？",
+ "auth.visitor": "游客",
+ "auth.visitorHint": "正在游览宰夫拉",
+ "auth.local": "本地人",
+ "auth.localHint": "住在宰夫拉并提供服务",
+ "auth.change": "更改"
 }

@@ -75,6 +75,12 @@ export const ar: Messages = {
     phoneInvalid: "اكتب رقم جوال صحيحًا.",
     pinInvalid: "يجب أن يكون الرمز من 4 إلى 6 أرقام.",
     rolesRequired: "اختر خيارًا واحدًا على الأقل.",
+    accountType: "من أنت؟",
+    visitor: "زائر",
+    visitorHint: "أزور منطقة الظفرة",
+    local: "محلي",
+    localHint: "أسكن في الظفرة وأقدّم خدمة",
+    change: "تغيير",
   },
   map: {
     satellite: "قمر صناعي",

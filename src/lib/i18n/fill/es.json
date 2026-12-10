@@ -407,5 +407,11 @@
  "voice.translateBtn": "Traducir",
  "voice.type": "O escribe aquí",
  "demo.storyTitle": "Ver la historia (3 minutos)",
- "demo.storyHint": "Sin voz, solo imágenes y música: cómo Rafeeq ayuda a una visitante, una tienda familiar, un joven guía y un dueño de granja en Al Dhafra, y protege a todos."
+ "demo.storyHint": "Sin voz, solo imágenes y música: cómo Rafeeq ayuda a una visitante, una tienda familiar, un joven guía y un dueño de granja en Al Dhafra, y protege a todos.",
+ "auth.accountType": "¿Quién eres?",
+ "auth.visitor": "Visitante",
+ "auth.visitorHint": "De visita en Al Dhafra",
+ "auth.local": "Local",
+ "auth.localHint": "Vivo en Al Dhafra y ofrezco un servicio",
+ "auth.change": "Cambiar"
 }

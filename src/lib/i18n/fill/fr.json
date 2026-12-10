@@ -407,5 +407,11 @@
  "voice.translateBtn": "Traduire",
  "voice.type": "Ou tapez ici",
  "demo.storyTitle": "Voir l’histoire (3 minutes)",
- "demo.storyHint": "Sans voix, juste des images et de la musique : comment Rafeeq aide une visiteuse, une boutique familiale, un jeune guide et un propriétaire de palmeraie à Al Dhafra, et protège chacun."
+ "demo.storyHint": "Sans voix, juste des images et de la musique : comment Rafeeq aide une visiteuse, une boutique familiale, un jeune guide et un propriétaire de palmeraie à Al Dhafra, et protège chacun.",
+ "auth.accountType": "Qui êtes-vous ?",
+ "auth.visitor": "Visiteur",
+ "auth.visitorHint": "En visite à Al Dhafra",
+ "auth.local": "Local",
+ "auth.localHint": "J’habite à Al Dhafra et je propose un service",
+ "auth.change": "Changer"
 }
