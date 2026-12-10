@@ -53,7 +53,39 @@ async function libreCode(lang: Lang) {
   return pickLibreCode(await freeLangs, lang);
 }
 
+// ---------- free: IndicTrans2 for Malayalam and Tamil (LibreTranslate has no models for them) ----------
+/** Languages our IndicTrans2 service (services/indictrans, MIT) knows, always to or from English. */
+export const INDIC = new Set<Lang>(["ml", "ta"]);
+
+async function indicTranslate(text: string, from: Lang, to: Lang) {
+  const res = await fetch(process.env.INDIC_URL!.replace(/\/?$/, "/") + "translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ q: text, source: from, target: to }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`indic ${res.status}`);
+  const out = String(((await res.json()) as { translatedText?: string }).translatedText ?? "").trim();
+  return out ? { text: out, inTokens: 0, outTokens: 0 } : null;
+}
+
+/** Which steps a translation takes: Malayalam and Tamil go through English with IndicTrans2. */
+export function freeSteps(from: Lang, to: Lang, indic: boolean): { from: Lang; to: Lang; via: "indic" | "libre" }[] {
+  const step = (a: Lang, b: Lang) => ({ from: a, to: b, via: indic && (INDIC.has(a) || INDIC.has(b)) ? ("indic" as const) : ("libre" as const) });
+  if (!indic || (!INDIC.has(from) && !INDIC.has(to)) || from === "en" || to === "en") return [step(from, to)];
+  return [step(from, "en"), step("en", to)];
+}
+
 async function freeTranslate(text: string, from: Lang, to: Lang) {
+  let cur: { text: string; inTokens: number; outTokens: number } | null = { text, inTokens: 0, outTokens: 0 };
+  for (const s of freeSteps(from, to, !!process.env.INDIC_URL)) {
+    cur = s.via === "indic" ? await indicTranslate(cur.text, s.from, s.to) : await libreTranslate(cur.text, s.from, s.to);
+    if (!cur) return null;
+  }
+  return cur;
+}
+
+async function libreTranslate(text: string, from: Lang, to: Lang) {
   const [source, target] = await Promise.all([libreCode(from), libreCode(to)]);
   if (!source || !target) return null;
   const res = await fetch(libreUrl("translate"), {

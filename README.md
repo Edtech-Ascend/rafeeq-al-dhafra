@@ -62,6 +62,8 @@ The live site has real data only: checked real places, OpenStreetMap services an
 |---|---|---|
 | `LIBRETRANSLATE_URL` | For free translation (default) | Address of our own LibreTranslate server, e.g. `http://libretranslate:5000`. Free and open source. Without any translator, chats show the original text. |
 | `LIBRETRANSLATE_KEY` | No | Only if your LibreTranslate server requires keys. |
+| `INDIC_URL` | For Malayalam and Tamil | Address of our IndicTrans2 service (`services/indictrans`, MIT, by AI4Bharat), e.g. `http://indictrans:5000`. LibreTranslate has no Malayalam or Tamil; with this set they go through English. |
+| `HF_TOKEN` | For the IndicTrans2 service | A free Hugging Face read token from an account that accepted the IndicTrans2 models once. Set in the hosting panel only. |
 | `ANTHROPIC_API_KEY` | Optional (paid) | Better AI translation, used only when `LIBRETRANSLATE_URL` is not set. Server-side only: set it in the hosting panel, never in the code. |
 | `AI_FOR_ARABIC` | No | `1` = messages to or from Arabic use the AI (understands Emirati, Saudi and other dialects) while other languages stay on the free translator. Needs `ANTHROPIC_API_KEY`. |
 | `LOCAL_AI_URL` | No | Free dialect translation: an OpenAI-style server (llama.cpp) running Jais 2, e.g. `https://jais.example.com/v1`. Arabic to or from English goes to it; Arabic to another language goes Jais (to English) then LibreTranslate. If it is off or slower than `LOCAL_AI_TIMEOUT_MS` (default 12000), the free translator is used. |
@@ -108,6 +110,7 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), 
 The Al Dhafra Region outline used to pick what the map shows is simplified from [Who's On First](https://whosonfirst.org) (CC BY 4.0).
 
 Map marker icons are [Material Symbols](https://github.com/google/material-design-icons) by Google (Apache License 2.0).
+Malayalam and Tamil translation uses [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) by AI4Bharat (MIT License) with [IndicTransToolkit](https://github.com/VarunGumma/IndicTransToolkit) (MIT License).
 The in-app guide ("?" button, welcome cards, "Show me" tours) uses [driver.js](https://github.com/kamranahmedse/driver.js) by Kamran Ahmed (MIT License). Guide texts are in `src/lib/i18n` (`guide`); topics and the elements they point at are in `src/lib/guide.ts`.
 
 All code in this repository was written during the hackathon, from 1 December 2026. Open-source libraries are listed in `package.json`.

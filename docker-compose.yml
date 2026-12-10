@@ -9,6 +9,8 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-https://rafeeq.ascendinnovations.io}
       # Free translation from the "translate" service below.
       LIBRETRANSLATE_URL: http://translate:5000
+      # Free Malayalam and Tamil (LibreTranslate has none) from the "indictrans" service below.
+      INDIC_URL: http://indictrans:5000
       # Phones of the team members who approve new local providers (comma separated).
       ADMIN_PHONES: ${ADMIN_PHONES:-}
       # PIN of the demo accounts (shops and people) shown at the hackathon.
@@ -35,6 +37,7 @@ services:
       - "3000"
     depends_on:
       - translate
+      - indictrans
   translate:
     image: libretranslate/libretranslate:latest
     restart: unless-stopped
@@ -42,6 +45,19 @@ services:
       - translate-models:/home/libretranslate/.local
     expose:
       - "5000"
+  indictrans:
+    # IndicTrans2 by AI4Bharat (MIT): Malayalam and Tamil <-> English. Models (~1 GB) download once.
+    # The models ask for a free Hugging Face account: accept them once on huggingface.co, then put a
+    # read token in Dokploy's Environment tab as HF_TOKEN.
+    build: ./services/indictrans
+    restart: unless-stopped
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - indictrans-models:/models
+    expose:
+      - "5000"
 volumes:
   rafeeq-data:
   translate-models:
+  indictrans-models:
