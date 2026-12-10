@@ -5,7 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { fmt, type Messages } from "@/lib/i18n";
-import { approvedProviders, isAdmin, pendingProviders, type PendingUser } from "@/lib/server/admin";
+import { approvedProviders, isAdmin, newVisitors, pendingProviders, type PendingUser } from "@/lib/server/admin";
 import { currentUser } from "@/lib/server/auth";
 import { locale } from "@/lib/server/locale";
 import { latestReviews } from "@/lib/server/reviews";
@@ -13,7 +13,7 @@ import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Team" };
 
-function Row({ u, t, approved }: { u: PendingUser; t: Messages; approved: boolean }) {
+function Row({ u, t, approved, visitor }: { u: PendingUser; t: Messages; approved: boolean; visitor?: boolean }) {
   const roles = (JSON.parse(u.roles) as (keyof Messages["roles"])[]).filter((r) => r !== "visitor");
   return (
     <li className="card space-y-2 p-4" data-testid="provider">
@@ -21,7 +21,7 @@ function Row({ u, t, approved }: { u: PendingUser; t: Messages; approved: boolea
         <Avatar name={u.name} photo={u.photo} id={u.id} size={44} />
         <div className="min-w-0 flex-1">
           <Link href={`/u/${u.id}`} className="font-bold underline" dir="auto">{u.name}</Link>
-          <p className="text-sm text-ink-2"><a href={`tel:${u.phone}`} dir="ltr">{u.phone}</a> · {fmt(t.admin.places, { n: u.places })}</p>
+          <p className="text-sm text-ink-2"><a href={`tel:${u.phone}`} dir="ltr">{u.phone}</a> · {visitor ? <span dir="ltr">{u.created_at.slice(0, 16)}</span> : fmt(t.admin.places, { n: u.places })}</p>
         </div>
       </div>
       <ul className="flex flex-wrap gap-1">{roles.map((r) => <li key={r} className="chip text-xs">{t.roles[r]}</li>)}</ul>
@@ -32,11 +32,11 @@ function Row({ u, t, approved }: { u: PendingUser; t: Messages; approved: boolea
       </div>
       {u.bio && <p className="text-sm" dir="auto">{u.bio}</p>}
       <div className="flex flex-wrap gap-2">
-        <form action={approveProvider}>
+        {!visitor && <form action={approveProvider}>
           <input type="hidden" name="id" value={u.id} />
           <input type="hidden" name="on" value={approved ? "0" : "1"} />
           <button type="submit" className={`${approved ? "btn-quiet" : "btn-primary"} min-h-10 px-4 text-sm`}>{approved ? t.admin.hide : t.admin.approve}</button>
-        </form>
+        </form>}
         <Team id={u.id} act="verify" on={!u.team_verified} label={u.team_verified ? t.trust.unverify : t.trust.verify} />
         <Team id={u.id} act="ban" on label={t.trust.ban} danger />
       </div>
@@ -61,6 +61,7 @@ export default async function Admin() {
   if (!isAdmin(user)) return <p className="card p-5 text-center text-ink-2">{t.admin.notAllowed}</p>;
   const pending = pendingProviders();
   const approved = approvedProviders();
+  const visitors = newVisitors();
   const recent = latestReviews();
   const reports = openReports();
   const paused = frozenUsers();
@@ -125,6 +126,11 @@ export default async function Admin() {
       <div>
         <h2 className="mb-2 text-lg font-bold">{t.admin.approved}</h2>
         <ul className="space-y-3">{approved.map((u) => <Row key={u.id} u={u} t={t} approved />)}</ul>
+      </div>
+      <div>
+        <h2 className="mb-1 text-lg font-bold">{t.admin.visitors} ({visitors.length})</h2>
+        <p className="mb-2 text-sm text-ink-2">{t.admin.visitorsHint}</p>
+        {visitors.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : <ul className="space-y-3">{visitors.map((u) => <Row key={u.id} u={u} t={t} approved visitor />)}</ul>}
       </div>
       <div>
         <h2 className="mb-1 text-lg font-bold">{t.admin.reviews}</h2>

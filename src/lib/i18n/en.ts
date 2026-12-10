@@ -381,6 +381,8 @@ export const en = {
     pending: "Waiting for approval",
     none: "Nobody is waiting.",
     approved: "Approved providers",
+    visitors: "New visitors",
+    visitorsHint: "Visitors need no approval. They can browse, book and ask for help right away. Check them here and ban anyone suspicious.",
     approve: "Approve",
     hide: "Hide",
     places: "{n} places",

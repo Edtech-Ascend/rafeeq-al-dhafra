@@ -35,6 +35,17 @@ export function approvedProviders(): PendingUser[] {
     .all() as PendingUser[];
 }
 
+/** Newest visitor-only accounts. They need no approval, so the team only checks them. */
+export function newVisitors(): PendingUser[] {
+  return db()
+    .prepare(
+      `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.team_verified, u.created_at,
+              0 AS places
+       FROM users u WHERE u.roles = '["visitor"]' ORDER BY u.id DESC LIMIT 50`,
+    )
+    .all() as PendingUser[];
+}
+
 export function setApproved(userId: number, approved: boolean) {
   return db().prepare("UPDATE users SET approved = ? WHERE id = ?").run(approved ? 1 : 0, userId).changes > 0;
 }

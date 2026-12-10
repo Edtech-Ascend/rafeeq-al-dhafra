@@ -35,3 +35,25 @@ test("the team page is closed to everyone else", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.getByText("This page is for the Rafeeq team.")).toBeVisible();
 });
+
+// Visitors need no approval, but the team still sees every new one.
+test("team sees new visitor accounts", async ({ browser }, info) => {
+  test.skip(info.project.name !== "phone", "runs once");
+  const visitor = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
+  await chooseLanguage(visitor, "English");
+  await visitor.goto("/signup");
+  await visitor.locator("#name").fill("Zayed Test");
+  await visitor.locator("#phone").fill("0509990002");
+  await visitor.locator("#pin").fill("4321");
+  await visitor.locator("form button[type=submit]").click();
+  await visitor.waitForURL(/\/me/);
+
+  const team = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
+  await chooseLanguage(team, "English");
+  await signIn(team, "0500000002");
+  await team.goto("/admin");
+  await expect(team.getByRole("heading", { name: /New visitors/ })).toBeVisible();
+  const row = team.getByTestId("provider").filter({ hasText: "Zayed Test" });
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button", { name: "Approve" })).toHaveCount(0);
+});
