@@ -44,8 +44,14 @@ export function SignUpForm({ t, next, preset }: { t: Messages; next: string; pre
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next} />
+      <div>
+        <label htmlFor="name" className="label">{t.auth.name}</label>
+        <input id="name" name="name" required maxLength={40} autoComplete="given-name" defaultValue={state?.fields?.name} className="field" />
+      </div>
+      <CountrySelect t={t} value={state?.fields?.country} />
+      <PhonePin t={t} phone={state?.fields?.phone} />
       <fieldset>
-        <legend className="text-xl font-bold">{t.roles.title}</legend>
+        <legend className="text-lg font-bold">{t.roles.title}</legend>
         <p className="mb-3 text-sm text-ink-2">{t.roles.hint}</p>
         <div className="grid grid-cols-2 gap-3">
           {roles.map((r) => (
@@ -57,12 +63,6 @@ export function SignUpForm({ t, next, preset }: { t: Messages; next: string; pre
           ))}
         </div>
       </fieldset>
-      <div>
-        <label htmlFor="name" className="label">{t.auth.name}</label>
-        <input id="name" name="name" required maxLength={40} autoComplete="given-name" defaultValue={state?.fields?.name} className="field" />
-      </div>
-      <CountrySelect t={t} value={state?.fields?.country} />
-      <PhonePin t={t} phone={state?.fields?.phone} />
       <ErrorNote state={state} />
       <button type="submit" disabled={pending} className="btn-primary w-full">{t.auth.signUp}</button>
       <p className="text-center text-sm text-ink-2">

@@ -10,7 +10,7 @@ export default async function SignUp({ searchParams }: PageProps<"/signup">) {
   const preset = sp.as === "local" ? ["family"] : ["visitor"];
   return (
     <section>
-      <h1 className="sr-only">{t.auth.signUp}</h1>
+      <h1 className="mb-5 text-xl font-bold">{t.auth.signUp}</h1>
       <SignUpForm t={t} next={next} preset={preset} />
     </section>
   );
