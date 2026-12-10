@@ -5,10 +5,10 @@ test("demo page signs in as a sample visitor or provider in one tap", async ({ b
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto("/demo");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("Rafeeq Al Dhafra");
-  await expect(visitor.getByTestId("demo-video")).toHaveAttribute("src", /\/demo\/media\/en\/video.mp4/);
+  await expect(visitor.getByTestId("demo-video")).toHaveCount(0); // the 1-minute intro was removed; the story covers it
   await expect(visitor.getByTestId("demo-story")).toHaveAttribute("src", /\/demo\/media\/en\/story.mp4/);
   await expect(visitor.getByTestId("demo-doc")).toContainText("The problem");
-  expect((await visitor.request.get("/demo/media/en/video.mp4")).status()).toBe(200);
+  expect((await visitor.request.get("/demo/media/en/story.mp4")).status()).toBe(200);
   await visitor.getByTestId("demo-visitor").click();
   await expect(visitor).toHaveURL(/\/map$/);
 
