@@ -19,6 +19,7 @@ import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
 import { savePhoto } from "@/lib/server/photos";
+import { notify } from "@/lib/server/push";
 import { translate } from "@/lib/server/translate";
 import { adminPhones, isAdmin, setApproved } from "@/lib/server/admin";
 import { newPhoneCheck, whatsappEnabled } from "@/lib/server/whatsapp";
@@ -127,6 +128,7 @@ export async function placeOrder(input: z.infer<typeof OrderInput>): Promise<{ o
   if (!order) return { ok: false, reason: "invalid" };
   if (order.blocked) return { ok: false, reason: order.blocked };
   bus.emit(userChannel(order.ownerId), { type: "order" });
+  void notify(order.ownerId);
   revalidatePath("/bookings");
   return { ok: true, id: order.id };
 }
@@ -258,7 +260,8 @@ export async function askHelp(_: FormState, formData: FormData): Promise<FormSta
   if (tr.frozen) return { error: t.trust.frozen };
   if ((NEEDS_VERIFIED as readonly string[]).includes(kind) && !tr.verified) return { error: t.trust.needVerified };
   const pos = readPos(formData);
-  help.createHelp(user.id, kind, note, lang, pos?.lat ?? null, pos?.lng ?? null);
+  const id = help.createHelp(user.id, kind, note, lang, pos?.lat ?? null, pos?.lng ?? null);
+  void help.sendHelp(id).done; // phone alerts go out in the background
   bus.emit(HELP_CHANNEL, { type: "help" });
   revalidatePath("/help");
   redirect("/help?sent=1");
@@ -273,6 +276,7 @@ export async function acceptHelpRequest(formData: FormData) {
   }
   bus.emit(userChannel(h.visitor_id), { type: "help" });
   bus.emit(HELP_CHANNEL, { type: "help" });
+  void notify(h.visitor_id);
   redirect(`/chat/${h.chat_id}`);
 }
 
@@ -448,6 +452,7 @@ export async function bookExperience(formData: FormData) {
   const r = exp.book(user.id, Number(formData.get("slotId")), Number(formData.get("people")));
   if ("refused" in r) redirect(`/places/${placeId}?exp=${r.refused}#experiences`);
   bus.emit(userChannel(r.ownerId), { type: "order" });
+  void notify(r.ownerId);
   revalidatePath("/bookings");
   revalidatePath(`/places/${placeId}`);
   redirect(`/tickets/${r.code}`);

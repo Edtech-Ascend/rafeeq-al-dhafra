@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { HelpBadge } from "@/components/HelpBadge";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icon";
 import { InstallButton } from "@/components/InstallButton";
 import { chosenLang, locale } from "@/lib/server/locale";
 
-function Tile({ href, icon, title, hint, tone = "surface", soon, guide }: { href?: string; icon: IconName; title: string; hint: string; tone?: "palm" | "surface"; soon?: string; guide?: string }) {
+function Tile({ href, icon, title, hint, tone = "surface", soon, guide, badge }: { href?: string; icon: IconName; title: string; hint: string; tone?: "palm" | "surface"; soon?: string; guide?: string; badge?: React.ReactNode }) {
   const body = (
     <>
       <Icon name={icon} size={30} className={`shrink-0 ${tone === "palm" ? "" : "text-palm"}`} />
@@ -12,6 +13,7 @@ function Tile({ href, icon, title, hint, tone = "surface", soon, guide }: { href
         <span className="block text-lg font-bold">{title}</span>
         <span className={`block text-sm ${tone === "palm" ? "opacity-90" : "text-ink-2"}`}>{soon ?? hint}</span>
       </span>
+      {badge}
     </>
   );
   const cls = `transition flex min-h-20 items-center gap-4 rounded-[20px] p-4 ${
@@ -49,7 +51,7 @@ export default async function Home() {
         <Circle href="/bookings" icon="bag" label={t.tabs.bookings} />
       </div>
       <Tile href="/map" icon="mapTile" title={t.home.explore} hint={t.home.exploreHint} tone="palm" guide="explore" />
-      <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} guide="help" />
+      <Tile href="/help" icon="guide" title={t.home.help} hint={t.home.helpHint} guide="help" badge={<HelpBadge />} />
       <Link href="/sos" className="flex min-h-16 items-center gap-3 rounded-full bg-danger transition hover:brightness-110 lg:col-span-2 px-4 text-lg font-bold text-white">
         <Icon name="sos" />
         {t.home.sos}

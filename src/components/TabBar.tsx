@@ -9,14 +9,16 @@ type Tab = { href: string; icon: IconName; label: string };
 
 export function TabBar({ labels, top }: { labels: { home: string; map: string; chat: string; bookings: string; me: string }; top?: boolean }) {
   const path = usePathname();
-  const unread = useUnread();
-  const badge = (href: string) =>
-    href === "/chat" && unread > 0 ? (
+  const news = useUnread();
+  const badge = (href: string) => {
+    const unread = href === "/chat" ? news.chat : href === "/" ? news.help : 0;
+    return unread > 0 ? (
       <span className="absolute -top-1 end-0 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-[11px] font-bold leading-none text-white ring-2 ring-surface"
-        aria-label={`${unread}`} data-testid="unread-badge">
+        aria-label={`${unread}`} data-testid={href === "/chat" ? "unread-badge" : "help-badge"}>
         {unread > 99 ? "99+" : unread}
       </span>
     ) : null;
+  };
   const tabs: Tab[] = [
     { href: "/", icon: "home", label: labels.home },
     { href: "/map", icon: "mapTile", label: labels.map },
