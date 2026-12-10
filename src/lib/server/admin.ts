@@ -30,7 +30,7 @@ export function approvedProviders(): PendingUser[] {
     .prepare(
       `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.team_verified, u.created_at,
               (SELECT COUNT(*) FROM places p WHERE p.owner_id = u.id) AS places
-       FROM users u WHERE u.approved = 1 AND u.roles != '["visitor"]' ORDER BY u.id DESC LIMIT 100`,
+       FROM users u WHERE u.approved = 1 AND u.banned = 0 AND u.roles != '["visitor"]' ORDER BY u.id DESC LIMIT 100`,
     )
     .all() as PendingUser[];
 }
@@ -41,7 +41,7 @@ export function newVisitors(): PendingUser[] {
     .prepare(
       `SELECT u.id, u.name, u.phone, u.roles, u.photo, u.bio, u.phone_verified, u.id_verified, u.team_verified, u.created_at,
               0 AS places
-       FROM users u WHERE u.roles = '["visitor"]' ORDER BY u.id DESC LIMIT 50`,
+       FROM users u WHERE u.roles = '["visitor"]' AND u.banned = 0 ORDER BY u.id DESC LIMIT 50`,
     )
     .all() as PendingUser[];
 }

@@ -363,7 +363,7 @@ export async function teamAction(formData: FormData) {
   switch (formData.get("do")) {
     case "verify": trust.setTeamVerified(id, on); break;
     case "freeze": trust.setFrozen(id, on); break;
-    case "ban": if (id !== user.id) trust.ban(id); break;
+    case "ban": if (id !== user.id) { if (on) trust.ban(id); else trust.unban(id); } break;
     case "close": trust.closeReport(id); break;
   }
   revalidatePath("/admin");

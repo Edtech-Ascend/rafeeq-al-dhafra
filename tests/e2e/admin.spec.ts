@@ -57,3 +57,29 @@ test("team sees new visitor accounts", async ({ browser }, info) => {
   await expect(row).toBeVisible();
   await expect(row.getByRole("button", { name: "Approve" })).toHaveCount(0);
 });
+
+// A banned provider leaves the approved list, and the team can lift the ban.
+test("team bans and unbans a provider", async ({ browser }, info) => {
+  test.skip(info.project.name !== "phone", "runs once");
+  const newbie = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
+  await chooseLanguage(newbie, "English");
+  await newbie.goto("/signup");
+  await newbie.locator("#name").fill("Ban Test");
+  await newbie.locator("#phone").fill("0509990003");
+  await newbie.locator("#pin").fill("4321");
+  await newbie.getByText("Be a guide").click();
+  await newbie.locator("form button[type=submit]").click();
+  await expect(newbie.getByText("Waiting for approval")).toBeVisible();
+
+  const team = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
+  await chooseLanguage(team, "English");
+  await signIn(team, "0500000002");
+  await team.goto("/admin");
+  const row = () => team.getByTestId("provider").filter({ hasText: "Ban Test" });
+  await row().getByRole("button", { name: "Approve" }).click();
+  await row().getByRole("button", { name: "Ban", exact: true }).click();
+  await expect(row()).toHaveCount(0);
+  await team.getByRole("button", { name: "Unban" }).click();
+  await expect(row().getByRole("button", { name: "Hide", exact: true })).toBeVisible();
+  await expect(team.getByRole("button", { name: "Unban" })).toHaveCount(0);
+});
