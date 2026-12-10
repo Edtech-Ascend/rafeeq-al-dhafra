@@ -411,7 +411,7 @@ export const en = {
     stop: "Stop",
     listen: "Listen",
     title: "Talk face to face",
-    hint: "Put the phone between you. Each person taps their own mic and speaks. The phone says it in the other language.",
+    hint: "Put the phone between you. Each person taps their own mic and speaks. The other person sees it in their language and can tap the speaker to hear it.",
     tapToTalk: "Tap the mic and speak",
     listening: "Listening…",
     noMic: "Voice is not available in this browser. Type instead, or open the app in Chrome or Safari.",
