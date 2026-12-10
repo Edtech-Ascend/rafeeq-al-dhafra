@@ -180,9 +180,10 @@ function migrate(db: Database.Database) {
   db.exec(EXP_SCHEMA);
   // 10 Dec 2026: the local model sometimes answered questions instead of translating them, and some
   // results had "؟?" at the end. Drop stored machine translations once, so they are made again.
-  if ((db.pragma("user_version", { simple: true }) as number) < 1) {
+  // v2 (same day): Arabic output is now always Modern Standard Arabic, so dialect results go too.
+  if ((db.pragma("user_version", { simple: true }) as number) < 2) {
     db.prepare("DELETE FROM translations WHERE provider IN ('local', 'free')").run();
-    db.pragma("user_version = 1");
+    db.pragma("user_version = 2");
   }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
