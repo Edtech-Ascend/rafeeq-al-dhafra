@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { approveProvider, hideReview, teamAction } from "@/app/actions";
+import { approveProvider, feedbackAction, hideReview, teamAction } from "@/app/actions";
+import { allFeedback } from "@/lib/server/feedback";
 import { frozenUsers, openReports, sharedDevices } from "@/lib/server/trust";
 import { Avatar } from "@/components/Avatar";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -70,12 +71,50 @@ export default async function Admin() {
   const paused = frozenUsers();
   const shared = sharedDevices();
   const requests = helpForTeam();
+  const feedback = allFeedback();
   return (
     <section className="space-y-5">
       <LiveRefresh />
       <div>
         <h1 className="text-2xl font-bold">{t.admin.title}</h1>
         <p className="text-sm text-ink-2">{t.admin.hint}</p>
+      </div>
+      <div data-testid="team-feedback">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">{t.admin.fbTitle} ({feedback.length})</h2>
+          <a href="/api/feedback/export" className="btn-quiet min-h-10 px-4 text-sm">{t.admin.fbExport}</a>
+        </div>
+        <p className="mb-2 text-sm text-ink-2">{t.admin.fbHint}</p>
+        {feedback.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : (
+          <ul className="space-y-2">
+            {feedback.map((f) => (
+              <li key={f.id} className={`card space-y-2 p-3 text-sm ${f.status === "hidden" ? "opacity-60" : ""}`} data-testid="team-feedback-row">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold" dir="auto">{f.name}</span>
+                  <span className="chip">{t.demo[`who_${f.who}` as keyof Messages["demo"]]}</span>
+                  <span aria-label={`${f.stars}/5`}>{"★".repeat(f.stars)}{"☆".repeat(5 - f.stars)}</span>
+                  <span className={`chip ${f.status === "new" ? "text-danger" : ""}`}>{t.admin[`fb_${f.status}`]}</span>
+                  <span className="text-ink-2" dir="ltr">{f.created_at.slice(0, 16)} UTC</span>
+                </p>
+                {f.about && <p className="text-ink-2" dir="auto">{f.about}</p>}
+                <p dir="auto">{f.text}</p>
+                {f.tried && <p className="text-ink-2" dir="auto">{f.tried}</p>}
+                {f.media && <a href={`/api/feedback/media/${f.media}`} target="_blank" rel="noopener" className="underline">{t.demo.fbMedia}</a>}
+                <div className="flex flex-wrap gap-2">
+                  {(["shown", "hidden", "delete"] as const).filter((to) => to !== f.status).map((to) => (
+                    <form key={to} action={feedbackAction}>
+                      <input type="hidden" name="id" value={f.id} />
+                      <input type="hidden" name="to" value={to} />
+                      <button type="submit" className={`${to === "shown" ? "btn-primary" : "btn-quiet"} min-h-10 px-3 text-sm ${to === "delete" ? "text-danger" : ""}`}>
+                        {to === "shown" ? t.admin.fbShow : to === "hidden" ? t.admin.hide : t.admin.fbDelete}
+                      </button>
+                    </form>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div>
         <h2 className="mb-2 text-lg font-bold">{t.trust.reports} ({reports.length})</h2>
