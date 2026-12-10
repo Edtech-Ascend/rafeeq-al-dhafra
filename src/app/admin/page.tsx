@@ -96,9 +96,9 @@ export default async function Admin() {
                   <span className={`chip ${f.status === "new" ? "text-danger" : ""}`}>{t.admin[`fb_${f.status}`]}</span>
                   <span className="text-ink-2" dir="ltr">{f.created_at.slice(0, 16)} UTC</span>
                 </p>
-                {f.about && <p className="text-ink-2" dir="auto">{f.about}</p>}
+                {(f.link || f.about) && <p className="text-ink-2">{f.link && t.demo[`link_${f.link}` as keyof Messages["demo"]]}{f.link && f.about && " · "}<span dir="auto">{f.about}</span></p>}
                 <p dir="auto">{f.text}</p>
-                {f.tried && <p className="text-ink-2" dir="auto">{f.tried}</p>}
+                {f.tried && <p className="text-ink-2">{f.tried.split(",").map((k) => t.demo[`f_${k}T` as keyof Messages["demo"]] ?? k).join(" · ")}</p>}
                 {f.media && <a href={`/api/feedback/media/${f.media}`} target="_blank" rel="noopener" className="underline">{t.demo.fbMedia}</a>}
                 <div className="flex flex-wrap gap-2">
                   {(["shown", "hidden", "delete"] as const).filter((to) => to !== f.status).map((to) => (

@@ -17,8 +17,10 @@ test("tester feedback waits for the team, then shows on the demo page", async ({
   const form = tester.getByTestId("feedback-form");
   await form.locator("[name=name]").fill("Test Tester");
   await form.locator("[name=who]").selectOption("resident");
-  await form.locator("[name=about]").fill("Grew up in Liwa");
-  await form.locator("[name=tried]").fill("Map and chat");
+  await form.locator("[name=link]").selectOption("visited");
+  await form.locator("[name=about]").fill("Liwa festival every year");
+  await form.getByLabel("A map of Al Dhafra only").check();
+  await form.getByLabel("Talk face to face").check();
   await form.getByText("4", { exact: true }).click();
   await form.locator("[name=text]").fill("The chat translation worked well for me.");
   await form.locator("[name=media]").setInputFiles({ name: "shot.png", mimeType: "image/png", buffer: PNG });
@@ -45,6 +47,8 @@ test("tester feedback waits for the team, then shows on the demo page", async ({
   const item = tester.getByTestId("feedback-item");
   await expect(item).toContainText("Test Tester");
   await expect(item).toContainText("I live in Al Dhafra");
+  await expect(item).toContainText("I have visited Al Dhafra");
+  await expect(item).toContainText("Talk face to face");
   await expect(item.locator("img")).toBeVisible();
   expect((await tester.request.get(media!)).status()).toBe(200);
 });
