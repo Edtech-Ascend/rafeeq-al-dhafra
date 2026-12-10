@@ -6,6 +6,13 @@ Checked 3 Dec 2026 with `license-checker-rseidelsohn --production`. Everything b
 |---|---|---|
 | Next.js, React, Tailwind CSS, better-sqlite3, qrcode, zod, server-only | MIT | Free for commercial use; keep the licence notice. |
 | Leaflet (map) | BSD-2-Clause | Free for commercial use. |
+| MapLibre GL JS, maplibre-gl-leaflet | BSD-3-Clause / ISC | Free for commercial use. |
+| driver.js (in-app guide) | MIT | Free for commercial use. |
+| Material Symbols (map and app icons) | Apache-2.0 | Free for commercial use. |
+| OpenFreeMap map style and tiles | Free, commercial use allowed | Map data © OpenStreetMap. |
+| Jais 2 8B (Arabic dialect translation, self-hosted) | Apache-2.0 | Free for commercial use. |
+| IndicTrans2 + IndicTransToolkit (Malayalam, Tamil) | MIT | Free for commercial use. |
+| Al Dhafra outline from Who's On First | CC BY 4.0 | Attribution in README. |
 | Anthropic SDK, TypeScript, Playwright | Apache-2.0 | Free for commercial use. |
 | Other runtime packages | MIT / ISC / BSD / Unlicense | 77 packages, all permissive. |
 | libvips (inside `sharp`, used by Next.js image tools) | LGPL-3.0 | Used as a separate library, not changed: allowed in commercial products. |

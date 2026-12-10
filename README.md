@@ -13,28 +13,51 @@ Hundreds of thousands of people visit Al Dhafra every year, most of them for Liw
 | Who | What they gain |
 |---|---|
 | Family producers, home kitchens, craftswomen | A shop page, a printable QR for their stall, orders from visitors they could not talk to before, and repeat orders after the festival. |
-| Young people of Al Dhafra | Paid work as guides, photographers, delivery riders and hosts (guide requests arrive by 15 Dec). |
+| Young people of Al Dhafra | Paid work as guides, photographers, drivers, delivery riders and hosts, through help requests that reach them as phone alerts. |
 | Visitors | One place to find local people and places on a map, talk in their own language, and pay cash with no surprises. |
 
 The app never handles money: every price says "pay cash to the provider". This keeps the project free of payment licensing and fees.
 
-## What works now (Check-in 2 scope)
+## Try it
 
-- Language picker with 15 languages (Arabic, English, Hindi, Urdu, Bengali, Malayalam, Tamil, Tagalog, Persian, Russian, Chinese, French, German, Spanish, Turkish). Full right-to-left layout for Arabic, Urdu and Persian.
-- Sign-up with roles ("What do you want to do?"), sign-in with mobile number and PIN.
-- Map of real places in Al Dhafra (OpenStreetMap), each with its source, and directions in Google Maps or Apple Maps.
-- Family shop page: story (translated for the visitor, original one tap away), products, cash order with a note and an optional map pin.
-- Printable QR card (A6) and sticker for each family stall.
-- Bookings screen: the family accepts, declines and completes orders; both sides see changes live.
-- Chat between visitor and family, translated in both directions as messages arrive.
-- Emergency numbers screen in every language.
-- Installable (PWA) with offline copies of visited screens.
+- **Live app:** https://rafeeq.ascendinnovations.io
+- **Judges' page (one link for everything):** https://rafeeq.ascendinnovations.io/demo (short link: `/showcase`). It has the story video, screenshots of every feature in the visitor's language, install steps with a QR code, the team, and a form for tester feedback (`/demo#feedback`).
+- **Source code:** this repository, branch `main`. Every change reaches `main` through a pull request with checks, and the live site redeploys from `main` automatically.
 
-Real places are checked and each shows its source. Demo shops and people for the hackathon are marked "Sample" on every screen. Each family picks its own spot by tapping the map, using their phone's location, or pasting a Google Maps link.
+## What works now (10 Dec 2026)
+
+<p>
+<img src="public/demo/features/en/talk.jpg" width="200" alt="Talk face to face">
+<img src="public/demo/features/en/help.jpg" width="200" alt="Help in one tap">
+<img src="public/demo/features/en/map.jpg" width="200" alt="Map of Al Dhafra">
+<img src="public/demo/features/en/sos.jpg" width="200" alt="Emergency help">
+</p>
+
+**For visitors**
+- **Talk face to face:** put the phone between two people; each one speaks and the phone says it in the other language.
+- **Chat in your own language:** messages are translated both ways as they arrive. Arabic dialects (Emirati and others) are understood, and Arabic output is always Modern Standard Arabic.
+- **Help in one tap:** ask for a ride, food, a guide or a photographer. Matching local people get a phone alert; the sender and the team see whether it was delivered.
+- **Book real experiences:** pick a time, get a QR ticket, pay cash on the day.
+- **Map of Al Dhafra only:** family shops, farms, mosques, fuel and health, with search, "Open now", satellite view and "Near me". Directions open in Google Maps, Apple Maps or Waze.
+- **Emergency (SOS):** choose what happened; Rafeeq shows the right UAE number, a sentence to say in Arabic, and your location.
+- **Ratings you can trust:** stars and reviews after each order, with a short summary.
+- **15 languages** with right-to-left layout for Arabic, Urdu and Persian; in-app guide ("?" button, "Show me" tours); installable app (PWA) with an Install button and steps for every device.
+
+**For local people**
+- **Sign up as Visitor or Local**, each with its own short form; sign in with mobile number and PIN. Optional UAE PASS check (test mode until our UAE PASS account is ready) and WhatsApp number check.
+- **Sell from home:** shop page, products, cash orders on pickup, no commission. Each local sets their place with a map pin, their phone location or a Google Maps link.
+- **QR code for the stall:** printable card and sticker, so visitors can order again after they go home.
+- **Host experiences:** set times and seats, scan visitors' QR tickets to check them in.
+- **Pick roles** (family products, guiding, photos, home cooking, crafts, rentals, delivery) and get matching help requests.
+
+**For the Rafeeq team**
+- **Team page (`/admin`):** approve new providers before they appear on the map; lists of admins, locals and visitors; reports, pause, ban and unban; hold suspicious ratings; approve tester feedback before it shows and download it as CSV.
+
+The live site has **real data only**: checked public places (each with its source), OpenStreetMap services, and what real people add. There are no invented shops or people on the live site.
 
 ## Proof
 
-Test results with real people will be added here for Milestone 3 (15 Dec): time to complete, messages understood, ratings, quotes, screenshots and a screen recording.
+Test results with real people will be added here for Milestone 3 (15 Dec): time to complete, messages understood, ratings, quotes, screenshots and a screen recording. Testers leave feedback on `/demo#feedback`.
 
 ## Run it
 
@@ -47,7 +70,7 @@ npm run dev            # http://localhost:3000
 
 The database is a single SQLite file (`data/rafeeq.db`). On first start it gets only real, checked public places (each with its source). Families, shops and guides add themselves in the app and pick their spot on the map.
 
-The live site has real data only: checked real places, OpenStreetMap services and what real users add. Invented demo shops and people load only with `SEED=demo` (tests and screenshots); on any other start they are removed. Demo accounts with `SEED=demo` (PIN `1234` locally):
+Invented test shops and people load only with `SEED=demo` (automatic tests and screenshots); on any other start they are removed. Test accounts with `SEED=demo` (PIN `1234` locally):
 
 | Who | Mobile |
 |---|---|
@@ -72,7 +95,7 @@ The live site has real data only: checked real places, OpenStreetMap services an
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
 | `SEED` | No | Default `real`: real places only, and any sample data is removed. `demo`: also invented shops and people marked "Sample" (tests and screenshots only). `off`: nothing. |
 | `ADMIN_PHONES` | Yes | Mobile numbers of the Rafeeq team who approve new providers, comma separated. |
-| `SEED_PIN` | For the demo | PIN for the demo accounts. Set it in the hosting panel. |
+| `SEED_PIN` | Only with `SEED=demo` | PIN for the test accounts. |
 | `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |
 | `NEXT_PUBLIC_MAP_STYLE` | No | Map style. Default OpenFreeMap "liberty" (free, commercial use allowed). |
 | `OVERPASS_URL` | No | Where everyday services (mosques, toilets, ATMs…) are read from OpenStreetMap. Default `https://overpass-api.de/api/interpreter`, refreshed weekly. `POIS=off` turns it off. |
@@ -91,7 +114,7 @@ npm run build
 npx playwright test    # end-to-end, phone 375x812 and desktop 1440x900
 ```
 
-The end-to-end suite runs the full flow: a Russian-speaking visitor orders from an Arabic-speaking family, the family accepts, and they chat with translation in both directions.
+The end-to-end suite covers sign-up and sign-in, ordering and translated chat (a Russian-speaking visitor and an Arabic-speaking family), experiences and tickets, help requests and SOS, Talk, search, the in-app guide, the team page, tester feedback and the /demo page. GitHub Actions runs all of it on every pull request.
 
 ## Deploy
 
@@ -105,7 +128,7 @@ The `Dockerfile` builds a small production image. Easiest on Dokploy: **Compose*
 
 ## Technology
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Leaflet + OpenStreetMap, free self-hosted LibreTranslate for translation (optional Anthropic API), cached per message and language, Vitest and Playwright.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Web Push for alerts, Leaflet + MapLibre with OpenFreeMap / OpenStreetMap, free self-hosted translation (LibreTranslate, Jais 2 for Arabic dialects, IndicTrans2 for Malayalam and Tamil; optional Anthropic API), cached per message and language, Vitest and Playwright.\n\nAll licences are listed in [docs/LICENSES.md](docs/LICENSES.md): everything is free and allowed for commercial use.
 
 The Al Dhafra Region outline used to pick what the map shows is simplified from [Who's On First](https://whosonfirst.org) (CC BY 4.0).
 
@@ -114,6 +137,10 @@ Malayalam and Tamil translation uses [IndicTrans2](https://github.com/AI4Bharat/
 The in-app guide ("?" button, welcome cards, "Show me" tours) uses [driver.js](https://github.com/kamranahmedse/driver.js) by Kamran Ahmed (MIT License). Guide texts are in `src/lib/i18n` (`guide`); topics and the elements they point at are in `src/lib/guide.ts`.
 
 All code in this repository was written during the hackathon, from 1 December 2026. Open-source libraries are listed in `package.json`.
+
+## Team
+
+Mohamed Hassan Abdelgadir (team leader) and Hossam Ibrahim Saber Aly.
 
 ## Plan
 
