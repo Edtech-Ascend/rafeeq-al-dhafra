@@ -8,6 +8,7 @@ import { googleSearchNear } from "@/lib/places";
 import { GLYPH, glyphSvg, KIND_GLYPH, POI_GLYPH } from "@/lib/map-icons";
 import { gridCluster, POI_CATS, POI_SEARCH, poiName, type Poi, type PoiCat } from "@/lib/pois";
 import { openDirections } from "./DirectionsSheet";
+import { locate } from "@/lib/locate";
 import { Icon } from "./Icon";
 
 export type MapPlace = { id: number; name: string; icon: string; lat: number; lng: number; kindLabel: string; kind?: string };
@@ -264,9 +265,8 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
       else map.setView(center, zoom);
     };
     const fallback = () => go(map.getCenter(), Math.max(map.getZoom(), MIN_POI_ZOOM + 1));
-    if (!navigator.geolocation) return fallback();
-    navigator.geolocation.getCurrentPosition(async (p) => {
-      const here: [number, number] = [p.coords.latitude, p.coords.longitude];
+    locate().then(async (p) => {
+      const here: [number, number] = [p.lat, p.lng];
       const L = await import("leaflet");
       meDot.current?.remove();
       meDot.current = L.marker(here, {
@@ -274,7 +274,7 @@ export function PlacesMap({ places, center, lang, labels, initialCats = [], auto
         title: labels.youAreHere, alt: labels.youAreHere, keyboard: false, zIndexOffset: 2000,
       }).addTo(map);
       go(here, 15);
-    }, fallback, { timeout: 8000 });
+    }, fallback);
   }
 
   // Coming from a search: go to the visitor ("near me"), or show where the services searched for are.

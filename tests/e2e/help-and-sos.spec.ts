@@ -64,3 +64,19 @@ test("emergency: pick what happened, get the right number", async ({ page }) => 
   await page.getByRole("button", { name: /Someone is hurt/ }).click();
   await expect(page.getByTestId("situation").getByRole("link", { name: /Call 998/ })).toBeVisible();
 });
+
+// Location blocked on an iPhone: say exactly where to turn it on. Allowed: show the coordinates.
+test("emergency: my location, blocked and allowed", async ({ page, context }, info) => {
+  test.skip(info.project.name !== "phone", "iPhone user agent only on the phone project");
+  await chooseLanguage(page, "English");
+  await page.goto("/sos");
+  await page.getByRole("button", { name: /Lost or stuck in the desert/ }).click();
+  const box = page.getByTestId("situation");
+  await box.getByRole("button", { name: "Show my location" }).click();
+  await expect(box.getByRole("alert")).toContainText("Settings > Privacy & Security > Location Services");
+
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 23.1386, longitude: 53.7872 });
+  await box.getByRole("button", { name: "Show my location" }).click();
+  await expect(box.getByTestId("my-location")).toHaveText("23.13860, 53.78720");
+});

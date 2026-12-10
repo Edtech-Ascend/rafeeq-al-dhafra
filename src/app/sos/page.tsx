@@ -22,7 +22,7 @@ export default async function Sos() {
           </a>
         ))}
       </div>
-      <div data-guide="sos-picker"><EmergencyPicker t={t.sos} ar={getMessages("ar").sos} en={getMessages("en").sos} lang={lang} /></div>
+      <div data-guide="sos-picker"><EmergencyPicker t={t.sos} ar={getMessages("ar").sos} en={getMessages("en").sos} lang={lang} loc={t.loc} /></div>
       <p className="text-xs text-ink-2">
         <a href="https://u.ae/en/information-and-services/justice-safety-and-the-law/handling-emergencies" target="_blank" rel="noopener noreferrer" className="underline">{t.sos.source}</a>
       </p>

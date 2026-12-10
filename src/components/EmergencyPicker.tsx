@@ -3,25 +3,26 @@
 import { useState } from "react";
 import { fmt, type Messages } from "@/lib/i18n";
 import { SITUATION_ICON, SITUATION_NUMBERS, SITUATIONS, type Situation } from "@/lib/emergency";
+import { failMessage, locate } from "@/lib/locate";
 import { Icon } from "./Icon";
 
 type Sos = Messages["sos"];
 type SayKey = `say_${Situation}`;
 
 /** "What happened?" → the right number, a sentence to say, and your location to read out. */
-export function EmergencyPicker({ t, ar, en, lang }: { t: Sos; ar: Sos; en: Sos; lang: string }) {
+export function EmergencyPicker({ t, ar, en, lang, loc: locT }: { t: Sos; ar: Sos; en: Sos; lang: string; loc: Messages["loc"] }) {
   const [picked, setPicked] = useState<Situation | null>(null);
   const [loc, setLoc] = useState<string | null>(null);
-  const [locFailed, setLocFailed] = useState(false);
+  const [locFailed, setLocFailed] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
 
   function showLocation() {
-    setLocFailed(false);
-    if (!navigator.geolocation) return setLocFailed(true);
-    navigator.geolocation.getCurrentPosition(
-      (p) => setLoc(`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`),
-      () => setLocFailed(true),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    setLocFailed(null);
+    setFinding(true);
+    locate()
+      .then((p) => setLoc(`${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`))
+      .catch((e) => setLocFailed(failMessage(e, locT)))
+      .finally(() => setFinding(false));
   }
 
   if (!picked) {
@@ -63,9 +64,9 @@ export function EmergencyPicker({ t, ar, en, lang }: { t: Sos; ar: Sos; en: Sos;
       <div className="card space-y-2 p-4">
         <p className="text-sm font-semibold text-ink-2">{t.yourLocation}</p>
         {loc ? <p className="text-xl font-bold" dir="ltr" data-testid="my-location">{loc}</p> : (
-          <button type="button" onClick={showLocation} className="btn-quiet w-full"><Icon name="pin" size={18} /> {t.showLocation}</button>
+          <button type="button" onClick={showLocation} disabled={finding} aria-busy={finding} className="btn-quiet w-full"><Icon name="pin" size={18} /> {finding ? locT.finding : t.showLocation}</button>
         )}
-        {locFailed && <p role="alert" className="text-sm text-danger">{t.locationFailed}</p>}
+        {locFailed && <p role="alert" className="text-sm text-danger">{t.locationFailed} {locFailed}</p>}
       </div>
       <button type="button" onClick={() => setPicked(null)} className="btn-quiet w-full"><Icon name="back" size={18} flip /> {t.back}</button>
     </div>

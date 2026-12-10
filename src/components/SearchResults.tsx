@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { km } from "@/lib/search";
 import { openDirections } from "./DirectionsSheet";
+import { locate } from "@/lib/locate";
 
 export type Result = { key: string; name: string; sub: string; icon: string; lat: number; lng: number; href?: string; open?: boolean };
 
@@ -11,8 +12,7 @@ export type Result = { key: string; name: string; sub: string; icon: string; lat
 export function SearchResults({ items, near, labels }: { items: Result[]; near: boolean; labels: { kmAway: string; directions: string; openNow: string } }) {
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
-    if (!near || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((p) => setMe({ lat: p.coords.latitude, lng: p.coords.longitude }), () => undefined, { timeout: 8000 });
+    if (near) locate().then(setMe, () => undefined);
   }, [near]);
   const list = me ? items.map((r) => ({ ...r, d: km(me, r) })).sort((a, b) => a.d - b.d) : items.map((r) => ({ ...r, d: null as number | null }));
   return (
