@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { approveProvider, hideReview, teamAction } from "@/app/actions";
+import { approveProvider, feedbackStatus, hideReview, teamAction } from "@/app/actions";
+import { listFeedback } from "@/lib/server/feedback";
 import { frozenUsers, openReports, sharedDevices } from "@/lib/server/trust";
 import { Avatar } from "@/components/Avatar";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -56,6 +57,16 @@ function Team({ id, act, on, label, danger }: { id: number; act: string; on: boo
   );
 }
 
+function FbButton({ id, to, label, primary }: { id: number; to: string; label: string; primary?: boolean }) {
+  return (
+    <form action={feedbackStatus}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value={to} />
+      <button type="submit" className={`${primary ? "btn-primary" : "btn-quiet"} min-h-10 px-4 text-sm`}>{label}</button>
+    </form>
+  );
+}
+
 export default async function Admin() {
   const [{ t }, user] = await Promise.all([locale(), currentUser()]);
   if (!user) return <SignInPrompt t={t} next="/admin" />;
@@ -70,6 +81,7 @@ export default async function Admin() {
   const paused = frozenUsers();
   const shared = sharedDevices();
   const requests = helpForTeam();
+  const feedback = listFeedback();
   return (
     <section className="space-y-5">
       <LiveRefresh />
@@ -183,6 +195,38 @@ export default async function Admin() {
         <h2 className="mb-1 text-lg font-bold">{t.admin.visitors} ({visitors.length})</h2>
         <p className="mb-2 text-sm text-ink-2">{t.admin.visitorsHint}</p>
         {visitors.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : <ul className="space-y-3">{visitors.map((u) => <Row key={u.id} u={u} t={t} approved visitor />)}</ul>}
+      </div>
+      <div data-testid="admin-feedback">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">{t.show.adminTitle} ({feedback.length})</h2>
+          <span className="flex gap-2">
+            <a href="/api/feedback/export" className="btn-quiet min-h-10 px-3 text-sm" download>CSV</a>
+            <a href="/api/feedback/export?format=json" className="btn-quiet min-h-10 px-3 text-sm" download>JSON</a>
+          </span>
+        </div>
+        <p className="mb-2 text-sm text-ink-2">{t.show.adminHint}</p>
+        {feedback.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : (
+          <ul className="space-y-2">
+            {feedback.map((f) => (
+              <li key={f.id} className={`card space-y-1 p-3 text-sm ${f.status === "hidden" ? "opacity-60" : ""}`} data-testid="admin-feedback-item">
+                <p className="font-semibold">
+                  <span aria-label={`${f.stars}/5`}>{"★".repeat(f.stars)}{"☆".repeat(5 - f.stars)}</span>{" "}
+                  <span dir="auto">{f.name}</span> <span className="font-normal text-ink-2" dir="auto">· {f.who}</span>
+                  <span className="chip ms-2">{t.show[`st_${f.status}`]}</span>
+                </p>
+                {f.tried && <p className="text-ink-2">{f.tried.split(",").map((k) => t.show[`tried_${k}` as keyof Messages["show"]]).join(" · ")}</p>}
+                <p className="whitespace-pre-line" dir="auto">{f.text}</p>
+                {f.contact && <p className="text-ink-2" dir="ltr">{f.contact}</p>}
+                {f.media && <a href={`/api/feedback/media/${f.media}`} target="_blank" rel="noopener" className="underline">{f.media_kind === "video" ? t.show.navVideo : t.show.fbMedia}</a>}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {f.status !== "shown" && <FbButton id={f.id} to="shown" label={t.show.adminShow} primary />}
+                  {f.status !== "hidden" && <FbButton id={f.id} to="hidden" label={t.show.adminHide} />}
+                  <span className="text-xs text-ink-2" dir="ltr">{f.created_at.slice(0, 16)} · {f.lang}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div>
         <h2 className="mb-1 text-lg font-bold">{t.admin.reviews}</h2>

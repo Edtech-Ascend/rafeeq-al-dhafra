@@ -19,6 +19,7 @@ import { db } from "@/lib/server/db";
 import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
 import { savePhoto } from "@/lib/server/photos";
+import { setFeedbackStatus } from "@/lib/server/feedback";
 import { notify } from "@/lib/server/push";
 import { translate } from "@/lib/server/translate";
 import { adminPhones, isAdmin, setApproved } from "@/lib/server/admin";
@@ -387,6 +388,17 @@ export async function hideReview(formData: FormData) {
   reviews.setReviewHidden(Number(formData.get("id")), formData.get("on") === "1");
   revalidatePath("/admin");
   revalidatePath("/map");
+}
+
+// ---------- team: tester feedback on /demo ----------
+export async function feedbackStatus(formData: FormData) {
+  const user = await requireUser("/admin");
+  if (!isAdmin(user)) return;
+  const status = formData.get("status");
+  if (status !== "shown" && status !== "hidden" && status !== "pending") return;
+  setFeedbackStatus(Number(formData.get("id")), status);
+  revalidatePath("/admin");
+  revalidatePath("/demo");
 }
 
 // ---------- team: approve providers ----------
