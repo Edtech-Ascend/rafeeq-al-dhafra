@@ -470,5 +470,15 @@
  "admin.fbExport": "एक्सपोर्ट",
  "admin.fb_new": "नया",
  "admin.fb_shown": "दिख रहा",
- "admin.fb_hidden": "छिपा"
+ "admin.fb_hidden": "छिपा",
+ "show.scanHint": "फ़ोन पर Rafeeq खोलने के लिए स्कैन करें।",
+ "show.installTitle": "किसी भी डिवाइस पर इंस्टॉल करें",
+ "show.installHint": "एक ही लिंक हर फ़ोन, टैबलेट और कंप्यूटर पर चलता है। इंस्टॉल होने के बाद Rafeeq किसी भी दूसरे ऐप की तरह अपने आइकन से पूरी स्क्रीन पर खुलता है।",
+ "show.android": "Android",
+ "show.androidSteps": "लिंक को Chrome में खोलें। इस पेज पर ऐप इंस्टॉल करें दबाएँ, या मेनू (तीन बिंदु) खोलकर ऐप इंस्टॉल करें चुनें।",
+ "show.iphone": "iPhone और iPad",
+ "show.iphoneSteps": "लिंक को Safari में खोलें। शेयर दबाएँ, फिर होम स्क्रीन में जोड़ें, फिर जोड़ें।",
+ "show.desktop": "Windows, Mac और Linux",
+ "show.desktopSteps": "लिंक को Chrome या Edge में खोलें और एड्रेस बार के आखिर में इंस्टॉल आइकन पर क्लिक करें। Mac पर Safari में: फ़ाइल, फिर Dock में जोड़ें।",
+ "show.storeNote": "Rafeeq अभी Google Play या App Store पर नहीं है। स्टोर वर्शन के लिए Google और Apple की समीक्षा ज़रूरी है और ये हैकाथॉन के बाद की योजना में हैं।"
 }

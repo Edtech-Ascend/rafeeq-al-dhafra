@@ -470,5 +470,15 @@
  "admin.fbExport": "Exporter",
  "admin.fb_new": "Nouveau",
  "admin.fb_shown": "Affiché",
- "admin.fb_hidden": "Masqué"
+ "admin.fb_hidden": "Masqué",
+ "show.scanHint": "Scannez pour ouvrir Rafeeq sur un téléphone.",
+ "show.installTitle": "Installer sur tout appareil",
+ "show.installHint": "Un seul lien fonctionne sur tous les téléphones, tablettes et ordinateurs. Une fois installé, Rafeeq s'ouvre en plein écran depuis sa propre icône, comme toute autre appli.",
+ "show.android": "Android",
+ "show.androidSteps": "Ouvrez le lien dans Chrome. Touchez Installer l'appli sur cette page, ou ouvrez le menu (trois points) et choisissez Installer l'application.",
+ "show.iphone": "iPhone et iPad",
+ "show.iphoneSteps": "Ouvrez le lien dans Safari. Touchez Partager, puis Sur l'écran d'accueil, puis Ajouter.",
+ "show.desktop": "Windows, Mac et Linux",
+ "show.desktopSteps": "Ouvrez le lien dans Chrome ou Edge et cliquez sur l'icône d'installation au bout de la barre d'adresse. Sur Mac dans Safari : Fichier, puis Ajouter au Dock.",
+ "show.storeNote": "Rafeeq n'est pas encore sur Google Play ni sur l'App Store. Les versions des stores demandent une validation par Google et Apple et sont prévues après le hackathon."
 }

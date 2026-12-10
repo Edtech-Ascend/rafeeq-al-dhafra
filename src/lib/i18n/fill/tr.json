@@ -470,5 +470,15 @@
  "admin.fbExport": "Dışa aktar",
  "admin.fb_new": "Yeni",
  "admin.fb_shown": "Görünür",
- "admin.fb_hidden": "Gizli"
+ "admin.fb_hidden": "Gizli",
+ "show.scanHint": "Rafeeq'i telefonda açmak için tarayın.",
+ "show.installTitle": "Her cihaza yükleyin",
+ "show.installHint": "Tek bağlantı her telefonda, tablette ve bilgisayarda çalışır. Yüklendikten sonra Rafeeq, diğer uygulamalar gibi kendi simgesinden tam ekran açılır.",
+ "show.android": "Android",
+ "show.androidSteps": "Bağlantıyı Chrome'da açın. Bu sayfada Uygulamayı yükle'ye dokunun veya menüyü (üç nokta) açıp Uygulamayı yükle'yi seçin.",
+ "show.iphone": "iPhone ve iPad",
+ "show.iphoneSteps": "Bağlantıyı Safari'de açın. Paylaş'a, sonra Ana Ekrana Ekle'ye, sonra Ekle'ye dokunun.",
+ "show.desktop": "Windows, Mac ve Linux",
+ "show.desktopSteps": "Bağlantıyı Chrome veya Edge'de açın ve adres çubuğunun sonundaki yükleme simgesine tıklayın. Mac'te Safari'de: Dosya, sonra Dock'a Ekle.",
+ "show.storeNote": "Rafeeq henüz Google Play veya App Store'da değil. Mağaza sürümleri Google ve Apple incelemesi gerektirir ve hackathon sonrasına planlanmıştır."
 }

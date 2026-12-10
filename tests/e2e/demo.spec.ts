@@ -34,3 +34,11 @@ test("the demo page follows any language, not only English and Arabic", async ({
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("[ru] Rafeeq Al Dhafra"); // test translator marks its output
 });
+
+test("the one link shows how to install on every device, and /showcase lands on it", async ({ page }) => {
+  await page.goto("/showcase");
+  await expect(page).toHaveURL(/\/demo$/);
+  const install = page.getByTestId("install");
+  for (const device of ["Android", "iPhone and iPad", "Windows, Mac and Linux"]) await expect(install).toContainText(device);
+  await expect(install).toContainText("not on Google Play or the App Store yet");
+});

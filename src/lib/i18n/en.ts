@@ -695,6 +695,18 @@ export const en = {
     join_1: "Live in Al Dhafra? Tap here to sell products, guide visitors or offer experiences.",
     join_2: "After you sign up, add your place by dropping a pin on the map.",
   },
+  show: {
+    scanHint: "Scan to open Rafeeq on a phone.",
+    installTitle: "Install on any device",
+    installHint: "One link works on every phone, tablet and computer. Once installed, Rafeeq opens full screen from its own icon, like any other app.",
+    android: "Android",
+    androidSteps: "Open the link in Chrome. Tap Install app on this page, or open the menu (three dots) and choose Install app.",
+    iphone: "iPhone and iPad",
+    iphoneSteps: "Open the link in Safari. Tap Share, then Add to Home Screen, then Add.",
+    desktop: "Windows, Mac and Linux",
+    desktopSteps: "Open the link in Chrome or Edge and click the install icon at the end of the address bar. On a Mac in Safari: File, then Add to Dock.",
+    storeNote: "Rafeeq is not on Google Play or the App Store yet. Store versions need review by Google and Apple and are planned after the hackathon.",
+  },
   install: {
     button: "Install app",
     iosSteps: "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.",

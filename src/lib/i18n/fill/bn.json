@@ -503,5 +503,15 @@
  "admin.fbExport": "এক্সপোর্ট",
  "admin.fb_new": "নতুন",
  "admin.fb_shown": "দৃশ্যমান",
- "admin.fb_hidden": "লুকানো"
+ "admin.fb_hidden": "লুকানো",
+ "show.scanHint": "ফোনে Rafeeq খুলতে স্ক্যান করুন।",
+ "show.installTitle": "যেকোনো ডিভাইসে ইনস্টল করুন",
+ "show.installHint": "একটি লিংক সব ফোন, ট্যাবলেট ও কম্পিউটারে চলে। ইনস্টল করার পর Rafeeq অন্য যেকোনো অ্যাপের মতো নিজের আইকন থেকে পুরো স্ক্রিনে খোলে।",
+ "show.android": "Android",
+ "show.androidSteps": "লিংকটি Chrome-এ খুলুন। এই পেজে অ্যাপ ইনস্টল করুন চাপুন, অথবা মেনু (তিন বিন্দু) খুলে অ্যাপ ইনস্টল করুন বেছে নিন।",
+ "show.iphone": "iPhone ও iPad",
+ "show.iphoneSteps": "লিংকটি Safari-তে খুলুন। শেয়ার চাপুন, তারপর হোম স্ক্রিনে যোগ করুন, তারপর যোগ করুন।",
+ "show.desktop": "Windows, Mac ও Linux",
+ "show.desktopSteps": "লিংকটি Chrome বা Edge-এ খুলুন এবং ঠিকানা বারের শেষে ইনস্টল আইকনে ক্লিক করুন। Mac-এ Safari-তে: ফাইল, তারপর Dock-এ যোগ করুন।",
+ "show.storeNote": "Rafeeq এখনও Google Play বা App Store-এ নেই। স্টোর সংস্করণের জন্য Google ও Apple-এর পর্যালোচনা লাগে, যা হ্যাকাথনের পরে পরিকল্পিত।"
 }

@@ -470,5 +470,15 @@
  "admin.fbExport": "Экспорт",
  "admin.fb_new": "Новый",
  "admin.fb_shown": "Показан",
- "admin.fb_hidden": "Скрыт"
+ "admin.fb_hidden": "Скрыт",
+ "show.scanHint": "Отсканируйте, чтобы открыть Rafeeq на телефоне.",
+ "show.installTitle": "Установка на любое устройство",
+ "show.installHint": "Одна ссылка работает на любом телефоне, планшете и компьютере. После установки Rafeeq открывается на весь экран со своей иконки, как любое другое приложение.",
+ "show.android": "Android",
+ "show.androidSteps": "Откройте ссылку в Chrome. Нажмите «Установить» на этой странице или откройте меню (три точки) и выберите «Установить приложение».",
+ "show.iphone": "iPhone и iPad",
+ "show.iphoneSteps": "Откройте ссылку в Safari. Нажмите «Поделиться», затем «На экран „Домой“», затем «Добавить».",
+ "show.desktop": "Windows, Mac и Linux",
+ "show.desktopSteps": "Откройте ссылку в Chrome или Edge и нажмите значок установки в конце адресной строки. На Mac в Safari: «Файл», затем «Добавить в Dock».",
+ "show.storeNote": "Rafeeq пока нет в Google Play и App Store. Версии для магазинов требуют проверки Google и Apple и запланированы после хакатона."
 }
