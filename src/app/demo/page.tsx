@@ -3,13 +3,20 @@ import { demoSignIn } from "@/app/actions";
 import { Icon, type IconName } from "@/components/Icon";
 import { db } from "@/lib/server/db";
 import { locale } from "@/lib/server/locale";
-import { fillMissing } from "@/lib/server/translate";
+import { fillMissing, translate } from "@/lib/server/translate";
+import { shownFeedback, FEEDBACK_WHO } from "@/lib/server/feedback";
+import { FeedbackForm } from "@/components/FeedbackForm";
+import { StarsLine } from "@/components/Stars";
+import { isLang } from "@/lib/i18n/languages";
 import { en } from "@/lib/i18n/en";
 
 // Bump when the feature screenshots are re-made, so browsers fetch the new ones.
 const SHOTS_V = 1;
 // Bump when the story videos (public/demo/media/<lang>/story.mp4) change.
 const STORY_V = 1;
+const REPO = "https://github.com/Edtech-Ascend/rafeeq-al-dhafra";
+// Spelling as on the hackathon dashboard; Arabic on Arabic pages.
+const TEAM = { en: ["Mohamed Hassan Abdelgadir", "Hossam Ibrahim Saber Aly"], ar: ["محمد حسن عبدالقادر", "حسام إبراهيم صابر علي"] };
 
 export const metadata = {
   title: "Demo for judges",
@@ -19,7 +26,9 @@ export const metadata = {
 // The page judges open first: what Rafeeq is, one-tap demo accounts, and a short guided tour.
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const { t, lang } = await locale();
-  const off = (await searchParams).off === "1";
+  const sp = await searchParams;
+  const off = sp.off === "1";
+  const fb = typeof sp.fb === "string" ? sp.fb : "";
   const d = await fillMissing(t.demo, en.demo, lang);
   // The live site has no sample data (owner, 10 Dec 2026): the one-tap demo accounts and the sample palm-farm step
   // show only where SEED=demo loaded them (tests and screenshots).
@@ -38,6 +47,12 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
     [d.forTeam, "award", ["admin", "reports", "ratings"]],
   ];
   const feat = (k: string) => [d[`f_${k}T` as keyof typeof d], d[`f_${k}` as keyof typeof d]] as const;
+  // Real testers only, shown after the team approves them on /admin. Their words are translated into the reader's language.
+  const feedback = await Promise.all(shownFeedback().map(async (f) => ({
+    ...f, shown: isLang(f.lang) && f.lang !== lang ? (await translate(f.text, f.lang, lang, "", { quick: true })).text : f.text,
+  })));
+  const team = lang === "ar" ? TEAM.ar : TEAM.en;
+  const fbNote = { sent: d.fbSent, error: d.fbError, busy: d.fbBusy, file: d.fbFile }[fb];
   const doc: [string, string][] = [
     [d.docProblemT, d.docProblem], [d.docSolutionT, d.docSolution], [d.docBuiltT, d.docBuilt], [d.docTechT, d.docTech], [d.docNextT, d.docNext],
   ];
@@ -49,7 +64,17 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
         <p className="chip">{d.badge}</p>
         <h1 className="text-3xl font-bold lg:text-4xl">{d.title}</h1>
         <p className="text-lg leading-relaxed text-ink-2">{d.lead}</p>
+        <nav className="flex flex-wrap gap-2 pt-1" data-testid="demo-links">
+          <Link href="/" className="btn-primary">{d.openApp}</Link>
+          <a href={REPO} target="_blank" rel="noopener" className="btn-quiet">{d.code}</a>
+          <a href="#feedback" className="btn-quiet">{d.feedback}</a>
+        </nav>
       </header>
+
+      <div className="card space-y-2 p-5">
+        <h2 className="text-xl font-bold">{d.howTitle}</h2>
+        <p className="leading-relaxed text-ink-2">{d.howText}</p>
+      </div>
 
       {samples && <div className="card space-y-3 p-5">
         <h2 className="text-xl font-bold">{d.tryTitle}</h2>
@@ -128,6 +153,39 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
         ))}
       </section>
 
+      <section id="feedback" className="scroll-mt-20 space-y-4" data-testid="feedback">
+        <div>
+          <h2 className="text-2xl font-bold">{d.fbTitle}</h2>
+          <p className="mt-1 text-sm text-ink-2">{d.fbHint}</p>
+        </div>
+        {fbNote && <p role={fb === "sent" ? "status" : "alert"} data-testid="feedback-note"
+          className={`rounded-xl p-3 font-semibold ${fb === "sent" ? "bg-palm/10 text-palm" : "bg-danger/10 text-danger"}`}>{fbNote}</p>}
+        {feedback.length === 0 ? <p className="card p-4 text-ink-2" data-testid="feedback-empty">{d.fbEmpty}</p> : (
+          <ul className="space-y-3">
+            {feedback.map((f) => (
+              <li key={f.id} className="card space-y-2 p-4" data-testid="feedback-item">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold" dir="auto">{f.name}</span>
+                  <span className="chip">{d[`who_${f.who}` as keyof typeof d]}</span>
+                  <StarsLine stars={f.stars} />
+                </p>
+                {f.about && <p className="text-sm text-ink-2" dir="auto">{f.about}</p>}
+                <p className="leading-relaxed" dir="auto">{f.shown}</p>
+                {f.shown !== f.text && <details className="text-sm text-ink-2"><summary className="cursor-pointer">{d.fbOriginal}</summary><p dir="auto" className="mt-1">{f.text}</p></details>}
+                {f.tried && <p className="text-sm text-ink-2"><span className="font-semibold">{d.fbTried}</span> <span dir="auto">{f.tried}</span></p>}
+                {f.media_kind === "image" && (
+                  // eslint-disable-next-line @next/next/no-img-element -- tester upload, already resized
+                  <img src={`/api/feedback/media/${f.media}`} alt="" loading="lazy" className="max-h-96 rounded-xl border border-line" />
+                )}
+                {f.media_kind === "video" && <video src={`/api/feedback/media/${f.media}`} controls playsInline preload="metadata" className="max-h-[28rem] w-full rounded-xl border border-line bg-surface-2" />}
+                <p className="text-xs text-ink-2" dir="ltr">{f.created_at.slice(0, 10)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <FeedbackForm l={d} who={FEEDBACK_WHO.map((w) => [w, d[`who_${w}` as keyof typeof d]])} />
+      </section>
+
       <article className="card space-y-4 p-5" data-testid="demo-doc">
         <h2 className="text-xl font-bold">{d.docTitle}</h2>
         {doc.map(([h, body]) => (
@@ -137,6 +195,15 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
           </section>
         ))}
       </article>
+
+      <div className="card space-y-2 p-5" data-testid="demo-team">
+        <h2 className="text-xl font-bold">{d.teamTitle}</h2>
+        <ul className="space-y-1">
+          <li><span className="font-semibold">{team[0]}</span> <span className="text-ink-2">· {d.teamLead}</span></li>
+          <li className="font-semibold">{team[1]}</li>
+        </ul>
+        <p className="text-sm"><a href={REPO} target="_blank" rel="noopener" className="underline" dir="ltr">github.com/Edtech-Ascend/rafeeq-al-dhafra</a></p>
+      </div>
 
       <p className="text-sm text-ink-2">{d.facts}</p>
       {samples && <p className="text-xs text-ink-2">{d.sample}</p>}

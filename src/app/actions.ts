@@ -22,6 +22,7 @@ import { savePhoto } from "@/lib/server/photos";
 import { notify } from "@/lib/server/push";
 import { translate } from "@/lib/server/translate";
 import { adminPhones, isAdmin, setApproved } from "@/lib/server/admin";
+import { setFeedbackStatus } from "@/lib/server/feedback";
 import { newPhoneCheck, whatsappEnabled } from "@/lib/server/whatsapp";
 import { locale } from "@/lib/server/locale";
 import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
@@ -387,6 +388,17 @@ export async function hideReview(formData: FormData) {
   reviews.setReviewHidden(Number(formData.get("id")), formData.get("on") === "1");
   revalidatePath("/admin");
   revalidatePath("/map");
+}
+
+// ---------- team: tester feedback for /demo ----------
+export async function feedbackAction(formData: FormData) {
+  const user = await requireUser("/admin");
+  if (!isAdmin(user)) return;
+  const to = String(formData.get("to"));
+  if (to !== "shown" && to !== "hidden" && to !== "delete") return;
+  setFeedbackStatus(Number(formData.get("id")), to);
+  revalidatePath("/admin");
+  revalidatePath("/demo");
 }
 
 // ---------- team: approve providers ----------
