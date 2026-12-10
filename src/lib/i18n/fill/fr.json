@@ -394,7 +394,7 @@
  "trust.verify": "Vérifier",
  "trust.visitorInfo": "{done} terminées · {noShows} absences",
  "trust.youBlocked": "Vous avez bloqué cette personne. Elle ne peut ni vous écrire ni vous commander.",
- "voice.hint": "Posez le téléphone entre vous. Chacun touche son micro et parle. Le téléphone le dit dans l’autre langue.",
+ "voice.hint": "Posez le téléphone entre vous. Chacun touche son micro et parle. L’autre personne le lit dans sa langue et peut toucher le haut-parleur pour l’écouter.",
  "voice.listen": "Écouter",
  "voice.listening": "À l’écoute…",
  "voice.noMic": "La voix n’est pas disponible dans ce navigateur. Tapez plutôt, ou ouvrez l’appli dans Chrome ou Safari.",

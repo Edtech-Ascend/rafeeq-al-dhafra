@@ -4,8 +4,7 @@ import { useState, useTransition } from "react";
 import { translateSpoken } from "@/app/actions";
 import type { Messages } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/i18n/languages";
-import { speak } from "@/lib/speech";
-import { MicButton } from "./VoiceButtons";
+import { MicButton, SpeakButton } from "./VoiceButtons";
 import { Icon } from "./Icon";
 
 type Side = { lang: string; heard: string; said: string };
@@ -17,7 +16,8 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
   const [typed, setTyped] = useState("");
   const [, start] = useTransition();
 
-  // Someone on `from` side said `text`: show it to the other side in their language and read it aloud.
+  // Someone on `from` side said `text`: show it to the other side in their language.
+  // Never read it aloud by itself: the owner wants sound only after a tap on the speaker button.
   function relay(text: string, fromMe: boolean) {
     if (!text.trim()) return;
     const src = fromMe ? me : them;
@@ -26,7 +26,6 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
       const r = await translateSpoken(text, src.lang, dst.lang);
       const out = r?.text ?? text;
       (fromMe ? setThem : setMe)((s) => ({ ...s, said: out }));
-      if (r?.ok) speak(out, dst.lang);
     });
   }
 
@@ -45,7 +44,10 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
           onFinal={(v) => relay(v, fromMe)} />
       </div>
       {side.said ? (
-        <p className="flex-1 text-2xl font-bold leading-snug" dir="auto" lang={side.lang} data-testid="said">{side.said}</p>
+        <div className="flex flex-1 items-start gap-2">
+          <p className="flex-1 text-2xl font-bold leading-snug" dir="auto" lang={side.lang} data-testid="said">{side.said}</p>
+          <SpeakButton text={side.said} lang={side.lang} label={t.voice.listen} className="size-10 shrink-0" />
+        </div>
       ) : (
         <p className="flex-1 text-ink-2">{t.voice.tapToTalk}</p>
       )}

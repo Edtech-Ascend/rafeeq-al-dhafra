@@ -394,7 +394,7 @@
  "trust.verify": "Verifizieren",
  "trust.visitorInfo": "{done} erledigt · {noShows} nicht erschienen",
  "trust.youBlocked": "Sie haben diese Person blockiert. Sie kann Ihnen nicht schreiben oder bei Ihnen bestellen.",
- "voice.hint": "Legen Sie das Handy zwischen sich. Jeder tippt auf sein Mikrofon und spricht. Das Handy sagt es in der anderen Sprache.",
+ "voice.hint": "Legen Sie das Handy zwischen sich. Jeder tippt auf sein Mikrofon und spricht. Die andere Person liest es in ihrer Sprache und kann zum Anhören auf den Lautsprecher tippen.",
  "voice.listen": "Anhören",
  "voice.listening": "Hört zu…",
  "voice.noMic": "Sprache ist in diesem Browser nicht verfügbar. Tippen Sie stattdessen oder öffnen Sie die App in Chrome oder Safari.",
