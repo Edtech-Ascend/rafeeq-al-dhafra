@@ -94,3 +94,21 @@ describe("freeSteps (Malayalam and Tamil through IndicTrans2)", () => {
     expect(freeSteps("ta", "ml", true)).toEqual([{ from: "ta", to: "en", via: "indic" }, { from: "en", to: "ml", via: "indic" }]);
   });
 });
+
+describe("translation, not an answer", () => {
+  it("spots a chat model that answered instead of translating", async () => {
+    const { looksLikeAnswer } = await import("@/lib/server/translate");
+    expect(looksLikeAnswer("What's your name", "اسمي")).toBe(true);
+    expect(looksLikeAnswer("Can you help me?", "أكيد أقدر أساعدك. كيف أقدر أساعدك بالضبط؟ (Akeed aqdar asaa'idak)")).toBe(true);
+    expect(looksLikeAnswer("ما اسمك", "My name is Ali.")).toBe(true);
+    expect(looksLikeAnswer("What's your name", "شو اسمك؟")).toBe(false);
+    expect(looksLikeAnswer("وين المسجد؟", "Where is the mosque?")).toBe(false);
+    expect(looksLikeAnswer("I want to go to the desert tomorrow.", "أبي أروح البر باچر.")).toBe(false);
+  });
+  it("keeps one mark at the end", async () => {
+    const { tidyEnd } = await import("@/lib/server/translate");
+    expect(tidyEnd("ما اسمك؟?")).toBe("ما اسمك؟");
+    expect(tidyEnd("Where is the mosque?.")).toBe("Where is the mosque?");
+    expect(tidyEnd("Hello.")).toBe("Hello.");
+  });
+});
