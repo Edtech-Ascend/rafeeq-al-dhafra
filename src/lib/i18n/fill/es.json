@@ -411,5 +411,11 @@
  "me.typeAdmin": "Administrador",
  "me.typeLocal": "Local",
  "me.typeVisitor": "Visitante",
- "me.notVerified": "No verificado"
+ "me.notVerified": "No verificado",
+ "auth.accountType": "¿Quién eres?",
+ "auth.visitor": "Visitante",
+ "auth.visitorHint": "De visita en Al Dhafra",
+ "auth.local": "Local",
+ "auth.localHint": "Vivo en Al Dhafra y ofrezco un servicio",
+ "auth.change": "Cambiar"
 }

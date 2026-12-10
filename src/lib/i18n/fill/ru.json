@@ -411,5 +411,11 @@
  "me.typeAdmin": "Админ",
  "me.typeLocal": "Местный",
  "me.typeVisitor": "Гость",
- "me.notVerified": "Не проверен"
+ "me.notVerified": "Не проверен",
+ "auth.accountType": "Кто вы?",
+ "auth.visitor": "Гость",
+ "auth.visitorHint": "Приехал в Аль-Дафру",
+ "auth.local": "Местный",
+ "auth.localHint": "Живу в Аль-Дафре и предлагаю услугу",
+ "auth.change": "Изменить"
 }

@@ -411,5 +411,11 @@
  "me.typeAdmin": "Yönetici",
  "me.typeLocal": "Yerel",
  "me.typeVisitor": "Ziyaretçi",
- "me.notVerified": "Doğrulanmadı"
+ "me.notVerified": "Doğrulanmadı",
+ "auth.accountType": "Siz kimsiniz?",
+ "auth.visitor": "Ziyaretçi",
+ "auth.visitorHint": "Al Dhafra’yı ziyaret ediyorum",
+ "auth.local": "Yerel",
+ "auth.localHint": "Al Dhafra’da yaşıyorum ve hizmet sunuyorum",
+ "auth.change": "Değiştir"
 }

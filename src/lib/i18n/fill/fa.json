@@ -411,5 +411,11 @@
  "me.typeAdmin": "مدیر",
  "me.typeLocal": "محلی",
  "me.typeVisitor": "بازدیدکننده",
- "me.notVerified": "تأییدنشده"
+ "me.notVerified": "تأییدنشده",
+ "auth.accountType": "شما کی هستید؟",
+ "auth.visitor": "بازدیدکننده",
+ "auth.visitorHint": "در حال بازدید از الظفره",
+ "auth.local": "محلی",
+ "auth.localHint": "در الظفره زندگی می‌کنم و خدمتی ارائه می‌دهم",
+ "auth.change": "تغییر"
 }

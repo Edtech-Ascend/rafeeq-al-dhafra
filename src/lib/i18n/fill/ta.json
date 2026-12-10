@@ -366,5 +366,11 @@
  "me.typeAdmin": "நிர்வாகி",
  "me.typeLocal": "உள்ளூர்",
  "me.typeVisitor": "பார்வையாளர்",
- "me.notVerified": "சரிபார்க்கப்படவில்லை"
+ "me.notVerified": "சரிபார்க்கப்படவில்லை",
+ "auth.accountType": "நீங்கள் யார்?",
+ "auth.visitor": "பார்வையாளர்",
+ "auth.visitorHint": "அல் தஃப்ராவைப் பார்வையிடுகிறேன்",
+ "auth.local": "உள்ளூர்",
+ "auth.localHint": "அல் தஃப்ராவில் வசித்து சேவை வழங்குகிறேன்",
+ "auth.change": "மாற்று"
 }

@@ -411,5 +411,11 @@
  "me.typeAdmin": "Admin",
  "me.typeLocal": "Lokal",
  "me.typeVisitor": "Bisita",
- "me.notVerified": "Hindi beripikado"
+ "me.notVerified": "Hindi beripikado",
+ "auth.accountType": "Sino ka?",
+ "auth.visitor": "Bisita",
+ "auth.visitorHint": "Bumibisita sa Al Dhafra",
+ "auth.local": "Lokal",
+ "auth.localHint": "Nakatira sa Al Dhafra at nag-aalok ng serbisyo",
+ "auth.change": "Palitan"
 }

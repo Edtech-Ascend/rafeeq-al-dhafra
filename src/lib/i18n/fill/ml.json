@@ -366,5 +366,11 @@
  "me.typeAdmin": "അഡ്മിൻ",
  "me.typeLocal": "പ്രദേശവാസി",
  "me.typeVisitor": "സന്ദർശകൻ",
- "me.notVerified": "പരിശോധിച്ചിട്ടില്ല"
+ "me.notVerified": "പരിശോധിച്ചിട്ടില്ല",
+ "auth.accountType": "നിങ്ങൾ ആരാണ്?",
+ "auth.visitor": "സന്ദർശകൻ",
+ "auth.visitorHint": "അൽ ദഫ്ര സന്ദർശിക്കുന്നു",
+ "auth.local": "പ്രദേശവാസി",
+ "auth.localHint": "അൽ ദഫ്രയിൽ താമസിച്ച് സേവനം നൽകുന്നു",
+ "auth.change": "മാറ്റുക"
 }

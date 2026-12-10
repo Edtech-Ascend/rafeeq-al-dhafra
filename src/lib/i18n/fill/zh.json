@@ -411,5 +411,11 @@
  "me.typeAdmin": "管理员",
  "me.typeLocal": "本地人",
  "me.typeVisitor": "游客",
- "me.notVerified": "未验证"
+ "me.notVerified": "未验证",
+ "auth.accountType": "您是？",
+ "auth.visitor": "游客",
+ "auth.visitorHint": "正在游览宰夫拉",
+ "auth.local": "本地人",
+ "auth.localHint": "住在宰夫拉并提供服务",
+ "auth.change": "更改"
 }

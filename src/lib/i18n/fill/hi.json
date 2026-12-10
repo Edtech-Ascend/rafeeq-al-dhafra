@@ -411,5 +411,11 @@
  "me.typeAdmin": "एडमिन",
  "me.typeLocal": "स्थानीय",
  "me.typeVisitor": "पर्यटक",
- "me.notVerified": "सत्यापित नहीं"
+ "me.notVerified": "सत्यापित नहीं",
+ "auth.accountType": "आप कौन हैं?",
+ "auth.visitor": "पर्यटक",
+ "auth.visitorHint": "अल धफ़रा घूमने आया हूँ",
+ "auth.local": "स्थानीय",
+ "auth.localHint": "अल धफ़रा में रहता हूँ और सेवा देता हूँ",
+ "auth.change": "बदलें"
 }

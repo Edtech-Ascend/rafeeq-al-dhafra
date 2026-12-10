@@ -444,5 +444,11 @@
  "me.typeAdmin": "অ্যাডমিন",
  "me.typeLocal": "স্থানীয়",
  "me.typeVisitor": "ভিজিটর",
- "me.notVerified": "যাচাই হয়নি"
+ "me.notVerified": "যাচাই হয়নি",
+ "auth.accountType": "আপনি কে?",
+ "auth.visitor": "পর্যটক",
+ "auth.visitorHint": "আল ধাফরা ঘুরতে এসেছি",
+ "auth.local": "স্থানীয়",
+ "auth.localHint": "আল ধাফরায় থাকি এবং সেবা দিই",
+ "auth.change": "বদলান"
 }
