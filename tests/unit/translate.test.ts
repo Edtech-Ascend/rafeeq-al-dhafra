@@ -77,3 +77,20 @@ describe("local Jais model", () => {
     }
   });
 });
+
+describe("freeSteps (Malayalam and Tamil through IndicTrans2)", () => {
+  let freeSteps: typeof import("@/lib/server/translate").freeSteps;
+  beforeAll(async () => ({ freeSteps } = await import("@/lib/server/translate")));
+  it("goes straight when no Indic service or no ml/ta", () => {
+    expect(freeSteps("fr", "ml", false)).toEqual([{ from: "fr", to: "ml", via: "libre" }]);
+    expect(freeSteps("fr", "de", true)).toEqual([{ from: "fr", to: "de", via: "libre" }]);
+  });
+  it("uses IndicTrans2 directly to or from English", () => {
+    expect(freeSteps("en", "ta", true)).toEqual([{ from: "en", to: "ta", via: "indic" }]);
+    expect(freeSteps("ml", "en", true)).toEqual([{ from: "ml", to: "en", via: "indic" }]);
+  });
+  it("goes through English for other pairs", () => {
+    expect(freeSteps("ar", "ml", true)).toEqual([{ from: "ar", to: "en", via: "libre" }, { from: "en", to: "ml", via: "indic" }]);
+    expect(freeSteps("ta", "ml", true)).toEqual([{ from: "ta", to: "en", via: "indic" }, { from: "en", to: "ml", via: "indic" }]);
+  });
+});
