@@ -80,3 +80,29 @@ test("emergency: my location, blocked and allowed", async ({ page, context }, in
   await box.getByRole("button", { name: "Show my location" }).click();
   await expect(box.getByTestId("my-location")).toHaveText("23.13860, 53.78720");
 });
+
+// Signed in: no "Join as a local" card on home. Map zoom buttons scroll under the sticky header.
+test("signed in: no join card, map stays under the header", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phone layout only");
+  await chooseLanguage(page, "English");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Join as a local" })).toBeVisible();
+  await signIn(page, "0500000022");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Join as a local" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: /^Help/ }).click();
+  await page.getByRole("link", { name: /^Guide/ }).click();
+  await page.locator("details summary").filter({ hasText: /where/i }).first().click();
+  const zoom = page.locator(".leaflet-control-zoom-in").first();
+  await expect(zoom).toBeVisible();
+  const header = await page.locator("header").first().boundingBox();
+  const z = (await zoom.boundingBox())!;
+  // Scroll until the zoom button sits behind the middle of the header.
+  await page.mouse.wheel(0, z.y + z.height / 2 - (header!.y + header!.height / 2));
+  await page.waitForTimeout(300);
+  const b = (await zoom.boundingBox())!;
+  expect(b.y).toBeLessThan(header!.y + header!.height);
+  const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("header"), [b.x + b.width / 2, Math.min(b.y + b.height, header!.y + header!.height) - 2]);
+  expect(onTop).toBe(true);
+});
