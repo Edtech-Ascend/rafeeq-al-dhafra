@@ -480,5 +480,14 @@
  "show.iphoneSteps": "Откройте ссылку в Safari. Нажмите «Поделиться», затем «На экран „Домой“», затем «Добавить».",
  "show.desktop": "Windows, Mac и Linux",
  "show.desktopSteps": "Откройте ссылку в Chrome или Edge и нажмите значок установки в конце адресной строки. На Mac в Safari: «Файл», затем «Добавить в Dock».",
- "show.storeNote": "Rafeeq пока нет в Google Play и App Store. Версии для магазинов требуют проверки Google и Apple и запланированы после хакатона."
+ "show.storeNote": "Rafeeq пока нет в Google Play и App Store. Версии для магазинов требуют проверки Google и Apple и запланированы после хакатона.",
+ "demo.who_uae": "Живу в ОАЭ, но не в Аль-Дафре",
+ "demo.link_live": "Живу в Аль-Дафре",
+ "demo.link_work": "Работаю в Аль-Дафре",
+ "demo.link_visited": "Бывал в Аль-Дафре",
+ "demo.link_plan": "Собираюсь посетить Аль-Дафру",
+ "demo.link_family": "Там живут родные или друзья",
+ "demo.link_none": "Пока никакой, тестировал как новичок",
+ "demo.fbMore": "Подробнее (по желанию)",
+ "demo.fbTriedHint": "Отметьте всё, что попробовали."
 }

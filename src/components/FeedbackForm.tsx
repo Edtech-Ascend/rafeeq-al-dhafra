@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-type L = Record<"fbFormTitle" | "fbName" | "fbWho" | "fbAbout" | "fbAboutPh" | "fbTried" | "fbTriedPh" | "fbStars" | "fbText" | "fbTextPh" | "fbMedia" | "fbMediaHint" | "fbAgree" | "fbSend", string>;
+type L = Record<"fbFormTitle" | "fbName" | "fbWho" | "fbAbout" | "fbMore" | "fbAboutPh" | "fbTried" | "fbTriedHint" | "fbStars" | "fbText" | "fbTextPh" | "fbMedia" | "fbMediaHint" | "fbAgree" | "fbSend", string>;
 
 /** Tester feedback. A plain multipart post to /api/feedback, so it works on any phone; big videos just take a moment. */
-export function FeedbackForm({ l, who }: { l: L; who: [string, string][] }) {
+export function FeedbackForm({ l, who, links, tried }: { l: L; who: [string, string][]; links: [string, string][]; tried: [string, string][] }) {
   const [sending, setSending] = useState(false);
   const [file, setFile] = useState("");
   return (
@@ -24,9 +24,24 @@ export function FeedbackForm({ l, who }: { l: L; who: [string, string][] }) {
           </select></label>
       </div>
       <label className="block"><span className="label">{l.fbAbout}</span>
+        <select name="link" required defaultValue="" className="field">
+          <option value="" disabled>…</option>
+          {links.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+        </select></label>
+      <label className="block"><span className="label">{l.fbMore}</span>
         <textarea name="about" rows={2} maxLength={300} placeholder={l.fbAboutPh} className="field py-3" dir="auto" /></label>
-      <label className="block"><span className="label">{l.fbTried}</span>
-        <textarea name="tried" rows={2} maxLength={500} placeholder={l.fbTriedPh} className="field py-3" dir="auto" /></label>
+      <fieldset>
+        <legend className="label">{l.fbTried}</legend>
+        <p className="mb-2 text-xs text-ink-2">{l.fbTriedHint}</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {tried.map(([v, t]) => (
+            <label key={v} className="slot-chip flex-row items-center justify-start gap-2 py-2 font-medium">
+              <input type="checkbox" name="tried" value={v} className="size-4 shrink-0 accent-palm" />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <fieldset>
         <legend className="label">{l.fbStars}</legend>
         <div className="flex gap-2" dir="ltr">

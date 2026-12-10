@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { db } from "@/lib/server/db";
 import { locale } from "@/lib/server/locale";
 import { fillMissing, translate } from "@/lib/server/translate";
-import { shownFeedback, FEEDBACK_WHO } from "@/lib/server/feedback";
+import { shownFeedback, FEEDBACK_LINKS, FEEDBACK_TRIED, FEEDBACK_WHO } from "@/lib/server/feedback";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { StarsLine } from "@/components/Stars";
 import { isLang } from "@/lib/i18n/languages";
@@ -195,10 +195,10 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
                   <span className="chip">{d[`who_${f.who}` as keyof typeof d]}</span>
                   <StarsLine stars={f.stars} />
                 </p>
-                {f.about && <p className="text-sm text-ink-2" dir="auto">{f.about}</p>}
+                {(f.link || f.about) && <p className="text-sm text-ink-2">{f.link && d[`link_${f.link}` as keyof typeof d]}{f.link && f.about && " · "}{f.about && <span dir="auto">{f.about}</span>}</p>}
                 <p className="leading-relaxed" dir="auto">{f.shown}</p>
                 {f.shown !== f.text && <details className="text-sm text-ink-2"><summary className="cursor-pointer">{d.fbOriginal}</summary><p dir="auto" className="mt-1">{f.text}</p></details>}
-                {f.tried && <p className="text-sm text-ink-2"><span className="font-semibold">{d.fbTried}</span> <span dir="auto">{f.tried}</span></p>}
+                {f.tried && <p className="text-sm text-ink-2"><span className="font-semibold">{d.fbTried}</span> {f.tried.split(",").map((k) => d[`f_${k}T` as keyof typeof d] ?? k).join(" · ")}</p>}
                 {f.media_kind === "image" && (
                   // eslint-disable-next-line @next/next/no-img-element -- tester upload, already resized
                   <img src={`/api/feedback/media/${f.media}`} alt="" loading="lazy" className="max-h-96 rounded-xl border border-line" />
@@ -209,7 +209,8 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
             ))}
           </ul>
         )}
-        <FeedbackForm l={d} who={FEEDBACK_WHO.map((w) => [w, d[`who_${w}` as keyof typeof d]])} />
+        <FeedbackForm l={d} who={FEEDBACK_WHO.map((w) => [w, d[`who_${w}` as keyof typeof d]])}
+          links={FEEDBACK_LINKS.map((k) => [k, d[`link_${k}` as keyof typeof d]])} tried={FEEDBACK_TRIED.map((k) => [k, d[`f_${k}T` as keyof typeof d]])} />
       </section>
 
       <article className="card space-y-4 p-5" data-testid="demo-doc">

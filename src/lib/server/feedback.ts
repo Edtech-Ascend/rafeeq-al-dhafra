@@ -6,11 +6,15 @@ import { db } from "./db";
 import { photoDir } from "./photos";
 
 /** Who the tester is. Shown as a label next to their name. */
-export const FEEDBACK_WHO = ["resident", "provider", "visitor", "judge", "other"] as const;
+export const FEEDBACK_WHO = ["resident", "uae", "provider", "visitor", "judge", "other"] as const;
 export type FeedbackWho = (typeof FEEDBACK_WHO)[number];
+/** Their link to Al Dhafra, picked from a list (owner, 10 Dec: testers choose, the words of the feedback stay their own). */
+export const FEEDBACK_LINKS = ["live", "work", "visited", "plan", "family", "none"] as const;
+/** Features they can tick under "What did you try?" (labels are the /demo feature titles). */
+export const FEEDBACK_TRIED = ["map", "chat", "talk", "help", "ticket", "sos", "reviews", "directions", "languages", "orders", "shop", "checkin"] as const;
 
 export type Feedback = {
-  id: number; name: string; who: FeedbackWho; about: string; tried: string; stars: number; text: string;
+  id: number; name: string; who: FeedbackWho; link: string; about: string; tried: string; stars: number; text: string;
   lang: string; media: string; media_kind: "" | "image" | "video"; status: "new" | "shown" | "hidden"; created_at: string;
 };
 
@@ -33,6 +37,8 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS feedback (
 function table() {
   const d = db();
   d.exec(SCHEMA);
+  if (!(d.prepare("PRAGMA table_info(feedback)").all() as { name: string }[]).some((c) => c.name === "link"))
+    d.exec("ALTER TABLE feedback ADD COLUMN link TEXT NOT NULL DEFAULT ''");
   return d;
 }
 
@@ -88,12 +94,12 @@ export function tooMany(hash: string) {
 
 export function addFeedback(f: Omit<Feedback, "id" | "status" | "created_at"> & { ip_hash: string }) {
   return table().prepare(
-    `INSERT INTO feedback (name, who, about, tried, stars, text, lang, media, media_kind, ip_hash)
-     VALUES (@name, @who, @about, @tried, @stars, @text, @lang, @media, @media_kind, @ip_hash)`,
+    `INSERT INTO feedback (name, who, link, about, tried, stars, text, lang, media, media_kind, ip_hash)
+     VALUES (@name, @who, @link, @about, @tried, @stars, @text, @lang, @media, @media_kind, @ip_hash)`,
   ).run(f).lastInsertRowid as number;
 }
 
-const COLS = "id, name, who, about, tried, stars, text, lang, media, media_kind, status, created_at";
+const COLS = "id, name, who, link, about, tried, stars, text, lang, media, media_kind, status, created_at";
 /** What the public page shows: only what the team approved. */
 export const shownFeedback = () => table().prepare(`SELECT ${COLS} FROM feedback WHERE status = 'shown' ORDER BY id DESC`).all() as Feedback[];
 export const allFeedback = () => table().prepare(`SELECT ${COLS} FROM feedback ORDER BY id DESC`).all() as Feedback[];
@@ -111,10 +117,11 @@ export function setFeedbackStatus(id: number, status: "shown" | "hidden" | "dele
 }
 
 /** Spreadsheet of every entry (for the hackathon form and the team). */
-export function feedbackCsv(origin: string) {
+export function feedbackCsv(origin: string, label: (key: string) => string = (k) => k) {
   const q = (v: string | number) => `"${String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
-  const head = ["id", "date_utc", "status", "name", "who", "about", "tried", "stars", "feedback", "language", "media_url"];
-  const rows = allFeedback().map((f) => [f.id, f.created_at, f.status, f.name, f.who, f.about, f.tried, f.stars, f.text, f.lang,
+  const head = ["id", "date_utc", "status", "name", "who", "link_to_al_dhafra", "details", "tried", "stars", "feedback", "language", "media_url"];
+  const rows = allFeedback().map((f) => [f.id, f.created_at, f.status, f.name, label(`who_${f.who}`), f.link ? label(`link_${f.link}`) : "", f.about,
+    f.tried.split(",").filter(Boolean).map((k) => label(`f_${k}T`)).join("; "), f.stars, f.text, f.lang,
     f.media ? `${origin}/api/feedback/media/${f.media}` : ""].map(q).join(","));
   return "﻿" + [head.join(","), ...rows].join("\r\n");
 }

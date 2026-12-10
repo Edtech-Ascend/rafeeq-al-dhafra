@@ -513,5 +513,14 @@
  "show.iphoneSteps": "লিংকটি Safari-তে খুলুন। শেয়ার চাপুন, তারপর হোম স্ক্রিনে যোগ করুন, তারপর যোগ করুন।",
  "show.desktop": "Windows, Mac ও Linux",
  "show.desktopSteps": "লিংকটি Chrome বা Edge-এ খুলুন এবং ঠিকানা বারের শেষে ইনস্টল আইকনে ক্লিক করুন। Mac-এ Safari-তে: ফাইল, তারপর Dock-এ যোগ করুন।",
- "show.storeNote": "Rafeeq এখনও Google Play বা App Store-এ নেই। স্টোর সংস্করণের জন্য Google ও Apple-এর পর্যালোচনা লাগে, যা হ্যাকাথনের পরে পরিকল্পিত।"
+ "show.storeNote": "Rafeeq এখনও Google Play বা App Store-এ নেই। স্টোর সংস্করণের জন্য Google ও Apple-এর পর্যালোচনা লাগে, যা হ্যাকাথনের পরে পরিকল্পিত।",
+ "demo.who_uae": "আমি আমিরাতে থাকি, আল ধাফরার বাইরে",
+ "demo.link_live": "আমি আল ধাফরায় থাকি",
+ "demo.link_work": "আমি আল ধাফরায় কাজ করি",
+ "demo.link_visited": "আমি আল ধাফরায় গিয়েছি",
+ "demo.link_plan": "আমি আল ধাফরায় যাওয়ার পরিকল্পনা করছি",
+ "demo.link_family": "আমার পরিবার বা বন্ধুরা সেখানে থাকে",
+ "demo.link_none": "এখনো কোনো সম্পর্ক নেই, নতুন হিসেবে চেষ্টা করেছি",
+ "demo.fbMore": "আরও বিস্তারিত (ঐচ্ছিক)",
+ "demo.fbTriedHint": "যা যা চেষ্টা করেছেন সবকিছুতে টিক দিন।"
 }
