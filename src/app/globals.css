@@ -315,3 +315,6 @@ html.lang-ur body { font-family: var(--font-urdu), var(--font-sans); line-height
 .driver-popover.guide-pop .driver-popover-arrow-side-top { border-color: transparent; border-top-color: var(--surface); }
 .driver-popover.guide-pop .driver-popover-arrow-side-bottom { border-color: transparent; border-bottom-color: var(--surface); }
 [dir="rtl"] .driver-popover.guide-pop { direction: rtl; }
+
+/* Keep Leaflet's own layers (zoom buttons are z-index 1000) inside the map, so they scroll under the sticky header. */
+.leaflet-container { isolation: isolate; }
