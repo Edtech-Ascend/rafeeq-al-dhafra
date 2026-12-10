@@ -417,5 +417,16 @@
  "auth.visitorHint": "Zu Besuch in Al Dhafra",
  "auth.local": "Einheimisch",
  "auth.localHint": "Wohne in Al Dhafra und biete etwas an",
- "auth.change": "Ändern"
+ "auth.change": "Ändern",
+ "loc.finding": "Standort wird gesucht…",
+ "loc.offIos": "Die Ortung ist für diese Seite aus. Öffne auf dem iPhone Einstellungen > Datenschutz & Sicherheit > Ortungsdienste, schalte sie ein und stelle Safari-Websites auf „Beim Verwenden der App“. Lade dann diese Seite neu und versuche es erneut.",
+ "loc.offAndroid": "Der Standort ist für diese Seite blockiert. Tippe auf das Symbol links neben der Webadresse > Berechtigungen > Standort > Zulassen und prüfe, ob der Standort auf deinem Handy an ist. Versuche es dann erneut.",
+ "loc.offOther": "Der Standort ist für diese Seite blockiert. Erlaube ihn in den Website-Einstellungen deines Browsers und versuche es erneut.",
+ "loc.noFix": "Dein Handy konnte dich nicht finden. Schalte den Standort ein, geh an ein Fenster oder nach draußen und versuche es erneut.",
+ "loc.orTap": "Oder tippe auf die Karte, um die Stecknadel zu setzen.",
+ "admin.visitors": "Besucher",
+ "admin.visitorsHint": "Besucher brauchen keine Freigabe. Sie können sofort stöbern, buchen und um Hilfe bitten. Prüfe sie hier und sperre verdächtige Personen.",
+ "trust.unban": "Entsperren",
+ "admin.admins": "Admins",
+ "admin.noAccount": "Noch kein Konto"
 }
