@@ -47,7 +47,7 @@ npm run dev            # http://localhost:3000
 
 The database is a single SQLite file (`data/rafeeq.db`). On first start it gets only real, checked public places (each with its source). Families, shops and guides add themselves in the app and pick their spot on the map.
 
-Demo shops and people (marked "Sample") are loaded by default for the hackathon demo; use `SEED=real` for a real launch. Demo accounts (PIN `1234` locally; in production set `SEED_PIN` in the hosting panel):
+The live site has real data only: checked real places, OpenStreetMap services and what real users add. Invented demo shops and people load only with `SEED=demo` (tests and screenshots); on any other start they are removed. Demo accounts with `SEED=demo` (PIN `1234` locally):
 
 | Who | Mobile |
 |---|---|
@@ -68,7 +68,7 @@ Demo shops and people (marked "Sample") are loaded by default for the hackathon 
 | `LOCAL_AI_KEY` | No | The key that server expects. Set it in the hosting panel only. |
 | `AI_MODEL` | No | AI translation model. Default `claude-opus-5-5`. |
 | `DB_PATH` | No | Database file. Default `data/rafeeq.db` (`/data/rafeeq.db` in Docker). |
-| `SEED` | No | Default `demo`: real places plus demo shops and people marked "Sample". `real`: real places only. `off`: nothing. |
+| `SEED` | No | Default `real`: real places only, and any sample data is removed. `demo`: also invented shops and people marked "Sample" (tests and screenshots only). `off`: nothing. |
 | `ADMIN_PHONES` | Yes | Mobile numbers of the Rafeeq team who approve new providers, comma separated. |
 | `SEED_PIN` | For the demo | PIN for the demo accounts. Set it in the hosting panel. |
 | `PUBLIC_URL` | Recommended | Public address used in printed QR codes, e.g. `https://rafeeq.example.com`. |

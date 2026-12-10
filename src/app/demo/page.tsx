@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { demoSignIn } from "@/app/actions";
 import { Icon, type IconName } from "@/components/Icon";
+import { db } from "@/lib/server/db";
 import { locale } from "@/lib/server/locale";
 import { fillMissing } from "@/lib/server/translate";
 import { en } from "@/lib/i18n/en";
@@ -20,9 +21,12 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const { t, lang } = await locale();
   const off = (await searchParams).off === "1";
   const d = await fillMissing(t.demo, en.demo, lang);
+  // The live site has no sample data (owner, 10 Dec 2026): the one-tap demo accounts and the sample palm-farm step
+  // show only where SEED=demo loaded them (tests and screenshots).
+  const samples = !!db().prepare("SELECT 1 FROM users WHERE is_sample = 1 LIMIT 1").get();
   const steps: [IconName, string, string, string][] = [
     ["map", d.step1, d.step1Hint, "/map"],
-    ["qr", d.step2, d.step2Hint, "/places/4#experiences"],
+    ...(samples ? [["qr", d.step2, d.step2Hint, "/places/4#experiences"] as [IconName, string, string, string]] : []),
     ["talk", d.step3, d.step3Hint, "/talk"],
     ["sos", d.step4, d.step4Hint, "/sos"],
   ];
@@ -47,7 +51,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
         <p className="text-lg leading-relaxed text-ink-2">{d.lead}</p>
       </header>
 
-      <div className="card space-y-3 p-5">
+      {samples && <div className="card space-y-3 p-5">
         <h2 className="text-xl font-bold">{d.tryTitle}</h2>
         <p className="text-sm text-ink-2">{d.tryHint}</p>
         {off && <p role="alert" className="text-sm text-danger">{d.off}</p>}
@@ -66,7 +70,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
             </form>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div>
         <h2 className="mb-3 text-xl font-bold">{d.tourTitle}</h2>
@@ -135,7 +139,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
       </article>
 
       <p className="text-sm text-ink-2">{d.facts}</p>
-      <p className="text-xs text-ink-2">{d.sample}</p>
+      {samples && <p className="text-xs text-ink-2">{d.sample}</p>}
     </section>
   );
 }

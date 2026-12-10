@@ -14,7 +14,7 @@ services:
       # PIN of the demo accounts (shops and people) shown at the hackathon.
       SEED_PIN: ${SEED_PIN:-}
       # demo (default) = demo shops and people + real places; real = real places only.
-      SEED: ${SEED:-demo}
+      SEED: ${SEED:-real}
       # Optional, all off when empty: see README.
       UAEPASS_CLIENT_ID: ${UAEPASS_CLIENT_ID:-}
       UAEPASS_CLIENT_SECRET: ${UAEPASS_CLIENT_SECRET:-}
