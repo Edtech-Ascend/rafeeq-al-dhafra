@@ -14,9 +14,9 @@ import { InstallButton } from "@/components/InstallButton";
 import { publicOrigin } from "@/lib/server/origin";
 
 // Bump when the feature screenshots are re-made, so browsers fetch the new ones.
-const SHOTS_V = 1;
+const SHOTS_V = 2;
 // Bump when the story videos (public/demo/media/<lang>/story.mp4) change.
-const STORY_V = 1;
+const STORY_V = 2;
 const REPO = "https://github.com/Edtech-Ascend/rafeeq-al-dhafra";
 // Spelling as on the hackathon dashboard; Arabic on Arabic pages.
 const TEAM = { en: ["Mohamed Hassan Abdelgadir", "Hossam Ibrahim Saber Aly"], ar: ["محمد حسن عبدالقادر", "حسام إبراهيم صابر علي"] };
@@ -143,8 +143,8 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
       <div>
         <h2 className="mb-1 text-xl font-bold">{d.storyTitle}</h2>
         <p className="mb-3 text-sm text-ink-2">{d.storyHint}</p>
-        {/* Story video (text and music, no voice), also one per language. */}
-        <video key={`story-${lang}`} src={`/demo/media/${lang}/story.mp4?v=${STORY_V}`} poster={`/demo/media/${lang}/story.jpg?v=${STORY_V}`} controls playsInline preload="metadata"
+        {/* Story video (text and music, no voice), also one per language. Only the small poster loads; the ~9 MB video starts on tap. */}
+        <video key={`story-${lang}`} src={`/demo/media/${lang}/story.mp4?v=${STORY_V}`} poster={`/demo/media/${lang}/story.webp?v=${STORY_V}`} controls playsInline preload="none"
           className="block aspect-video w-full rounded-[20px] border border-line bg-surface-2" data-testid="demo-story" />
       </div>
 
@@ -161,12 +161,13 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
             <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3">
               {keys.map((k) => {
                 const [title, text] = feat(k);
-                const src = `/demo/features/${lang}/${k}.jpg?v=${SHOTS_V}`;
+                const full = `/demo/features/${lang}/${k}.jpg?v=${SHOTS_V}`;
                 return (
                   <li key={k} data-testid="feature">
-                    <a href={src} target="_blank" rel="noopener" className="block">
+                    <a href={full} target="_blank" rel="noopener" className="block">
+                      {/* Small WebP of the top of the screenshot (scripts/feature-shots/thumbs.mjs); the full one opens on tap. */}
                       {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots */}
-                      <img src={src} alt={title} loading="lazy" width={585} height={1266}
+                      <img src={`/demo/features/${lang}/${k}.webp?v=${SHOTS_V}`} alt={title} loading="lazy" decoding="async" width={400} height={615}
                         className="aspect-[390/600] w-full rounded-2xl border border-line bg-surface-2 object-cover object-top" />
                     </a>
                     <p className="mt-2 font-bold leading-snug">{title}</p>
@@ -203,7 +204,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
                   // eslint-disable-next-line @next/next/no-img-element -- tester upload, already resized
                   <img src={`/api/feedback/media/${f.media}`} alt="" loading="lazy" className="max-h-96 rounded-xl border border-line" />
                 )}
-                {f.media_kind === "video" && <video src={`/api/feedback/media/${f.media}`} controls playsInline preload="metadata" className="max-h-[28rem] w-full rounded-xl border border-line bg-surface-2" />}
+                {f.media_kind === "video" && <video src={`/api/feedback/media/${f.media}`} controls playsInline preload="none" className="max-h-[28rem] w-full rounded-xl border border-line bg-surface-2" />}
                 <p className="text-xs text-ink-2" dir="ltr">{f.created_at.slice(0, 10)}</p>
               </li>
             ))}
