@@ -42,6 +42,8 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
   const profile = publicUser(user.id);
   const seller = user.roles.some((r) => SELLER_ROLES.includes(r));
   const trust = trustOf(user.id);
+  const admin = isAdmin(user);
+  const local = user.roles.some((r) => r !== "visitor");
   const verifiedOnly = !!(db().prepare("SELECT verified_only FROM users WHERE id = ?").get(user.id) as { verified_only: number } | undefined)?.verified_only;
   return (
     <section className="space-y-5">
@@ -54,11 +56,17 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
             <p className="text-ink-2" dir="ltr">{user.phone}</p>
           </div>
         </div>
-        <TrustBadge t={t} info={trust} />
+        <p className="mt-2 flex flex-wrap gap-2 text-xs font-bold" data-testid="account-type">
+          <span className="rounded-full bg-ink/10 px-2 py-0.5">{admin ? t.me.typeAdmin : local ? t.me.typeLocal : t.me.typeVisitor}</span>
+          <span className={`rounded-full px-2 py-0.5 ${trust.level === "new" ? "bg-dune/15 text-dune" : "bg-palm/15 text-palm"}`}>
+            {trust.level === "new" ? t.me.notVerified : `✓ ${t.trust[`level_${trust.level}`]}`}
+          </span>
+        </p>
+        <TrustBadge t={t} info={trust} hideLevel />
         {trust.frozen && <p role="alert" className="mt-2 rounded-xl bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">{t.trust.frozen}</p>}
         <div className="mt-2"><RatingBadge stats={userStats(user.id)} newLabel={t.rating.new} topLabel={t.rating.top} /></div>
         <Link href={`/u/${user.id}`} className="mt-2 inline-block text-sm font-semibold text-palm underline">{t.profile.title}</Link>
-        {isAdmin(user) && <Link href="/admin" className="btn-accent mt-3 w-full">{t.admin.open}</Link>}
+        {admin && <Link href="/admin" className="btn-accent mt-3 w-full">{t.admin.open}</Link>}
         <h2 className="mt-3 text-sm font-semibold">{t.me.roles}</h2>
         <ul className="mt-1 flex flex-wrap gap-2">{user.roles.map((r) => <li key={r} className="chip text-sm">{t.roles[r]}</li>)}</ul>
         {!user.approved && <p className="mt-3 rounded-xl bg-dune/15 px-3 py-2 text-sm font-semibold text-dune">{t.me.pending}</p>}
