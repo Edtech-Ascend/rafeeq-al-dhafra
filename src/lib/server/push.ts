@@ -58,10 +58,17 @@ export function unsubscribe(endpoint: string) {
   db().prepare("DELETE FROM push_subs WHERE endpoint = ?").run(endpoint);
 }
 
-/** Wake every phone of this person. Never throws; dead subscriptions are removed. */
-export async function notify(userId: number) {
-  if (process.env.PUSH === "off") return;
+export const phonesOf = (userId: number) =>
+  (db().prepare("SELECT COUNT(*) AS n FROM push_subs WHERE user_id = ?").get(userId) as { n: number }).n;
+
+/**
+ * Wake every phone of this person. Never throws; dead subscriptions are removed.
+ * Returns how many phones have alerts on and how many the push service accepted.
+ */
+export async function notify(userId: number): Promise<{ phones: number; delivered: number }> {
   const subs = db().prepare("SELECT endpoint FROM push_subs WHERE user_id = ?").all(userId) as { endpoint: string }[];
+  if (process.env.PUSH === "off") return { phones: subs.length, delivered: 0 };
+  let delivered = 0;
   await Promise.all(
     subs.map(async ({ endpoint }) => {
       try {
@@ -70,10 +77,13 @@ export async function notify(userId: number) {
           headers: { Authorization: vapidAuth(endpoint), TTL: "3600", Urgency: "high", "Content-Length": "0" },
           signal: AbortSignal.timeout(5000),
         });
-        if (res.status === 404 || res.status === 410) unsubscribe(endpoint);
+        if (res.ok) delivered++;
+        else if (res.status === 404 || res.status === 410) unsubscribe(endpoint);
+        else console.warn(`push ${res.status} ${new URL(endpoint).hostname}`);
       } catch {
         // Push service unreachable: try again on the next message.
       }
     }),
   );
+  return { phones: subs.length, delivered };
 }

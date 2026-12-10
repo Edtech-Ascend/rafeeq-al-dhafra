@@ -156,6 +156,7 @@ function migrate(db: Database.Database) {
     ["users", "verified_only", "INTEGER NOT NULL DEFAULT 0"], // provider accepts verified visitors only
     ["places", "open_until", "INTEGER NOT NULL DEFAULT 0"], // owner pressed "Open now": open until this time (ms)
     ["users", "country", "TEXT NOT NULL DEFAULT ''"], // where they come from: Arabic reaches them in that dialect
+    ["help_requests", "visitor_seen", "INTEGER NOT NULL DEFAULT 1"], // 0 = accepted, the visitor has not looked yet
   ];
   for (const [t, c, def] of add) if (!has(t, c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
   // Which browsers each account used, so one person can't review themselves from a second account.
@@ -163,6 +164,10 @@ function migrate(db: Database.Database) {
   // Phone notifications: each browser that said yes, and the server's own signing key (made once).
   db.exec(`CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE);
     CREATE TABLE IF NOT EXISTS server_keys (name TEXT PRIMARY KEY, value TEXT NOT NULL)`);
+  // Who each help request was sent to, how many of their phones got the alert, and when they first saw it.
+  db.exec(`CREATE TABLE IF NOT EXISTS help_recipients (help_id INTEGER NOT NULL REFERENCES help_requests(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, phones INTEGER NOT NULL DEFAULT 0, delivered INTEGER NOT NULL DEFAULT 0,
+    seen_at TEXT, PRIMARY KEY (help_id, user_id))`);
   db.exec(`CREATE TABLE IF NOT EXISTS chat_reads (chat_id INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, last_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (chat_id, user_id))`);
   db.exec(`CREATE TABLE IF NOT EXISTS blocks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, blocked_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (user_id, blocked_id));
@@ -173,6 +178,12 @@ function migrate(db: Database.Database) {
     CREATE TABLE IF NOT EXISTS bans (kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (kind, value));`);
   db.exec("CREATE TABLE IF NOT EXISTS user_devices (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, device TEXT NOT NULL, PRIMARY KEY (user_id, device))");
   db.exec(EXP_SCHEMA);
+  // 10 Dec 2026: the local model sometimes answered questions instead of translating them, and some
+  // results had "؟?" at the end. Drop stored machine translations once, so they are made again.
+  if ((db.pragma("user_version", { simple: true }) as number) < 1) {
+    db.prepare("DELETE FROM translations WHERE provider IN ('local', 'free')").run();
+    db.pragma("user_version = 1");
+  }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 

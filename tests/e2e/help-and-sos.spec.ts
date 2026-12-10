@@ -19,12 +19,19 @@ test("visitor asks for help, a local guide accepts and they chat", async ({ brow
   await expect(visitor.getByRole("status").filter({ hasText: "Sent" })).toBeVisible();
   const mine = visitor.getByTestId("help-request").first();
   await expect(mine).toContainText("Waiting");
+  await expect(mine.getByTestId("help-reach")).toContainText(/Sent to [1-9]\d* · seen by 0/); // went out to matching locals
 
   await chooseLanguage(guide, "العربية");
   await signIn(guide, "0500000002"); // Mohamed (sample family + guide)
   await guide.goto("/help");
   const req = guide.getByTestId("help-request").filter({ hasText: "Moreeb" }).first();
   await expect(req).toContainText("[ar] Tomorrow 4 PM"); // request translated for the guide
+  // The team page shows who the request reached and that the guide has now seen it.
+  await guide.goto("/admin");
+  const row = guide.getByTestId("team-request").filter({ hasText: "Ravi" }).first();
+  await expect(row).toContainText("Mohamed");
+  await expect(row).toContainText("شاهده");
+  await guide.goto("/help");
   await req.getByRole("button", { name: "أستطيع المساعدة" }).click();
   await expect(guide).toHaveURL(/\/chat\/\d+/);
 

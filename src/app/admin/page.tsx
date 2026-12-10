@@ -9,6 +9,7 @@ import { adminAccounts, approvedProviders, isAdmin, newVisitors, pendingProvider
 import { currentUser } from "@/lib/server/auth";
 import { locale } from "@/lib/server/locale";
 import { latestReviews } from "@/lib/server/reviews";
+import { helpForTeam } from "@/lib/server/help";
 import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Team" };
@@ -68,6 +69,7 @@ export default async function Admin() {
   const reports = openReports();
   const paused = frozenUsers();
   const shared = sharedDevices();
+  const requests = helpForTeam();
   return (
     <section className="space-y-5">
       <LiveRefresh />
@@ -93,6 +95,40 @@ export default async function Admin() {
                   {r.target_id && <Team id={r.target_id} act="freeze" on label={t.trust.freeze} />}
                   {r.target_id && <Team id={r.target_id} act="ban" on label={t.trust.ban} danger />}
                 </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h2 className="mb-1 text-lg font-bold">{t.admin.requests} ({requests.length})</h2>
+        <p className="mb-2 text-sm text-ink-2">{t.admin.requestsHint}</p>
+        {requests.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : (
+          <ul className="space-y-2">
+            {requests.map((h) => (
+              <li key={h.id} className="card space-y-2 p-3 text-sm" data-testid="team-request">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{t.help[h.kind]}</span>
+                  <Link href={`/u/${h.visitor_id}`} className="underline" dir="auto">{h.visitor_name}</Link>
+                  <span className="chip text-xs">{t.help[`status_${h.status}` as keyof Messages["help"]]}</span>
+                  <span className="text-ink-2" dir="ltr">{h.created_at.slice(5, 16)} UTC</span>
+                </p>
+                {h.helper_id && h.helper_name && (
+                  <p className="font-semibold text-palm"><Link href={`/u/${h.helper_id}`} className="underline" dir="auto">{fmt(t.admin.acceptedBy, { name: h.helper_name })}</Link></p>
+                )}
+                {h.recipients.length === 0 ? (
+                  <p className="font-semibold text-danger">{t.admin.noMatch}</p>
+                ) : (
+                  <ul className="flex flex-wrap gap-1">
+                    {h.recipients.map((r) => (
+                      <li key={r.user_id} className="chip text-xs" dir="auto">
+                        <Link href={`/u/${r.user_id}`} className="underline">{r.name}</Link>
+                        {" · "}{r.phones === 0 ? t.admin.alertsOff : r.delivered > 0 ? t.admin.alertSent : t.admin.alertFailed}
+                        {" · "}<span className={r.seen_at ? "text-palm" : ""}>{r.seen_at ? t.admin.seen : t.admin.notSeen}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
