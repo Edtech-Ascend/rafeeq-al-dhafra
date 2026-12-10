@@ -480,5 +480,14 @@
  "show.iphoneSteps": "Ouvrez le lien dans Safari. Touchez Partager, puis Sur l'écran d'accueil, puis Ajouter.",
  "show.desktop": "Windows, Mac et Linux",
  "show.desktopSteps": "Ouvrez le lien dans Chrome ou Edge et cliquez sur l'icône d'installation au bout de la barre d'adresse. Sur Mac dans Safari : Fichier, puis Ajouter au Dock.",
- "show.storeNote": "Rafeeq n'est pas encore sur Google Play ni sur l'App Store. Les versions des stores demandent une validation par Google et Apple et sont prévues après le hackathon."
+ "show.storeNote": "Rafeeq n'est pas encore sur Google Play ni sur l'App Store. Les versions des stores demandent une validation par Google et Apple et sont prévues après le hackathon.",
+ "demo.who_uae": "J’habite aux Émirats, hors d’Al Dhafra",
+ "demo.link_live": "J’habite à Al Dhafra",
+ "demo.link_work": "Je travaille à Al Dhafra",
+ "demo.link_visited": "J’ai déjà visité Al Dhafra",
+ "demo.link_plan": "Je compte visiter Al Dhafra",
+ "demo.link_family": "Ma famille ou des amis y vivent",
+ "demo.link_none": "Aucun lien encore, j’ai testé en nouveau venu",
+ "demo.fbMore": "Plus de détails (facultatif)",
+ "demo.fbTriedHint": "Cochez tout ce que vous avez essayé."
 }

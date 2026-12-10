@@ -480,5 +480,14 @@
  "show.iphoneSteps": "Buksan ang link sa Safari. I-tap ang Share, tapos Add to Home Screen, tapos Add.",
  "show.desktop": "Windows, Mac at Linux",
  "show.desktopSteps": "Buksan ang link sa Chrome o Edge at i-click ang install icon sa dulo ng address bar. Sa Mac gamit ang Safari: File, tapos Add to Dock.",
- "show.storeNote": "Wala pa ang Rafeeq sa Google Play o App Store. Kailangan ng review ng Google at Apple ang mga store version, at nakaplano ito pagkatapos ng hackathon."
+ "show.storeNote": "Wala pa ang Rafeeq sa Google Play o App Store. Kailangan ng review ng Google at Apple ang mga store version, at nakaplano ito pagkatapos ng hackathon.",
+ "demo.who_uae": "Nakatira ako sa UAE, labas ng Al Dhafra",
+ "demo.link_live": "Nakatira ako sa Al Dhafra",
+ "demo.link_work": "Nagtatrabaho ako sa Al Dhafra",
+ "demo.link_visited": "Nakabisita na ako sa Al Dhafra",
+ "demo.link_plan": "Balak kong bumisita sa Al Dhafra",
+ "demo.link_family": "Doon nakatira ang pamilya o kaibigan ko",
+ "demo.link_none": "Wala pa, sinubukan ko bilang baguhan",
+ "demo.fbMore": "Iba pang detalye (opsyonal)",
+ "demo.fbTriedHint": "I-tick ang lahat ng sinubukan mo."
 }

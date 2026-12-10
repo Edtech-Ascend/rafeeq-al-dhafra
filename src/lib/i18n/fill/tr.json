@@ -480,5 +480,14 @@
  "show.iphoneSteps": "Bağlantıyı Safari'de açın. Paylaş'a, sonra Ana Ekrana Ekle'ye, sonra Ekle'ye dokunun.",
  "show.desktop": "Windows, Mac ve Linux",
  "show.desktopSteps": "Bağlantıyı Chrome veya Edge'de açın ve adres çubuğunun sonundaki yükleme simgesine tıklayın. Mac'te Safari'de: Dosya, sonra Dock'a Ekle.",
- "show.storeNote": "Rafeeq henüz Google Play veya App Store'da değil. Mağaza sürümleri Google ve Apple incelemesi gerektirir ve hackathon sonrasına planlanmıştır."
+ "show.storeNote": "Rafeeq henüz Google Play veya App Store'da değil. Mağaza sürümleri Google ve Apple incelemesi gerektirir ve hackathon sonrasına planlanmıştır.",
+ "demo.who_uae": "BAE'de, Al Dhafra dışında yaşıyorum",
+ "demo.link_live": "Al Dhafra'da yaşıyorum",
+ "demo.link_work": "Al Dhafra'da çalışıyorum",
+ "demo.link_visited": "Al Dhafra'yı ziyaret ettim",
+ "demo.link_plan": "Al Dhafra'yı ziyaret etmeyi planlıyorum",
+ "demo.link_family": "Ailem veya arkadaşlarım orada yaşıyor",
+ "demo.link_none": "Henüz bağım yok, yeni gelen biri olarak denedim",
+ "demo.fbMore": "Daha fazla ayrıntı (isteğe bağlı)",
+ "demo.fbTriedHint": "Denediğiniz her şeyi işaretleyin."
 }
