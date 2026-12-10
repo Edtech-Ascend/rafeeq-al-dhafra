@@ -13,6 +13,7 @@ export function NavProgress({ label }: { label: string }) {
   const query = useSearchParams().toString();
   const [pct, setPct] = useState(0); // 0 = hidden
   const tick = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const shown = useRef(""); // path + query of the page on screen
   const setBusy = (on: boolean) => {
     clearInterval(tick.current);
     if (on) {
@@ -26,6 +27,7 @@ export function NavProgress({ label }: { label: string }) {
 
   // the new page has arrived
   useEffect(() => {
+    shown.current = path + "?" + query;
     const id = setTimeout(() => setBusy(false), 0);
     return () => clearTimeout(id);
   }, [path, query]);
@@ -58,7 +60,10 @@ export function NavProgress({ label }: { label: string }) {
         watch.observe(main, { childList: true, subtree: true, characterData: true });
       }
     };
-    const onBack = () => start();
+    // A same-page link like #feedback also fires popstate: only spin when Back/Forward leaves this page.
+    const onBack = () => {
+      if (location.pathname + "?" + new URLSearchParams(location.search).toString() !== shown.current) start();
+    };
     document.addEventListener("click", onClick, true); // capture: before Link cancels the default
     document.addEventListener("submit", onSubmit, true); // capture: before React takes over the form
     window.addEventListener("popstate", onBack);

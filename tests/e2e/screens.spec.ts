@@ -103,6 +103,15 @@ test("tapping a link shows a loading bar with a percentage", async ({ page }) =>
   await expect(page.getByTestId("nav-progress")).toHaveCount(0);
 });
 
+test("the Feedback button jumps down the same page with no loading circle", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByTestId("demo-links").locator('a[href="#feedback"]').click();
+  await expect(page).toHaveURL(/\/demo#feedback$/);
+  await expect(page.getByTestId("feedback")).toBeInViewport();
+  await page.waitForTimeout(400);
+  await expect(page.getByTestId("nav-progress")).toHaveCount(0);
+});
+
 test("choosing a language shows the loading circle too", async ({ page }) => {
   await page.goto("/language?next=/demo");
   await page.route(/\/language/, async (r) => { if (r.request().method() === "POST") await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
