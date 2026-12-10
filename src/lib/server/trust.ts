@@ -108,6 +108,17 @@ export function ban(userId: number) {
     d.prepare(`UPDATE users SET frozen = 1 WHERE id IN (SELECT x.user_id FROM user_devices x JOIN user_devices y ON x.device = y.device WHERE y.user_id = ?)`).run(userId);
   })();
 }
+/** Undo a ban: lift the phone and browser bans and unpause the account. */
+export function unban(userId: number) {
+  const d = db();
+  d.transaction(() => {
+    const u = d.prepare("SELECT phone FROM users WHERE id = ?").get(userId) as { phone: string } | undefined;
+    if (!u) return;
+    d.prepare("UPDATE users SET banned = 0, frozen = 0 WHERE id = ?").run(userId);
+    d.prepare("DELETE FROM bans WHERE kind = 'phone' AND value = ?").run(u.phone);
+    d.prepare("DELETE FROM bans WHERE kind = 'device' AND value IN (SELECT device FROM user_devices WHERE user_id = ?)").run(userId);
+  })();
+}
 export function isBanned(kind: "phone" | "device", value: string | null | undefined) {
   return !!value && !!db().prepare("SELECT 1 FROM bans WHERE kind = ? AND value = ?").get(kind, value);
 }

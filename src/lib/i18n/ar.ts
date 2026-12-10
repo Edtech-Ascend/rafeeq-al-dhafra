@@ -544,6 +544,7 @@ export const ar: Messages = {
     freeze: "إيقاف",
     unfreeze: "تفعيل",
     ban: "حظر",
+    unban: "إلغاء الحظر",
     paused: "حسابات موقوفة",
     bannedChip: "محظور",
     sharedDevices: "حسابات كثيرة على متصفح واحد",

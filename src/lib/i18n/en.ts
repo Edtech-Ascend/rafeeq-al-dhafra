@@ -543,6 +543,7 @@ export const en = {
     freeze: "Pause",
     unfreeze: "Resume",
     ban: "Ban",
+    unban: "Unban",
     paused: "Paused accounts",
     bannedChip: "Banned",
     sharedDevices: "Many accounts on one browser",

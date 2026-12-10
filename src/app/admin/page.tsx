@@ -104,7 +104,7 @@ export default async function Admin() {
               <li key={u.id} className="card flex items-center justify-between gap-2 p-3 text-sm">
                 <span><Link href={`/u/${u.id}`} className="font-semibold underline" dir="auto">{u.name}</Link> · {u.no_shows} {t.trust.noShow}
                   {u.banned ? <span className="chip ms-2">{t.trust.bannedChip}</span> : null}</span>
-                {!u.banned && <Team id={u.id} act="freeze" on={false} label={t.trust.unfreeze} />}
+                {u.banned ? <Team id={u.id} act="ban" on={false} label={t.trust.unban} /> : <Team id={u.id} act="freeze" on={false} label={t.trust.unfreeze} />}
               </li>
             ))}
           </ul>
