@@ -7,6 +7,7 @@ import { resolveMapsLink } from "@/app/actions";
 import { inUae, isShortMapsLink, parseLocation, type LatLng } from "@/lib/geo";
 import type { Messages } from "@/lib/i18n";
 import { MAP_CENTER } from "@/lib/config";
+import { failMessage, locate } from "@/lib/locate";
 import { Icon } from "./Icon";
 
 /**
@@ -68,13 +69,14 @@ export function LocationPicker({ t, value, onChange, name = true }: { t: Message
 
   const outside = value !== null && !inUae(value);
 
+  const [finding, setFinding] = useState(false);
   function useMine() {
-    if (!navigator.geolocation) return setMsg(t.place.pinFailed);
-    navigator.geolocation.getCurrentPosition(
-      (p) => onChangeRef.current({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => setMsg(t.place.pinFailed),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    setMsg(null);
+    setFinding(true);
+    locate()
+      .then((p) => onChangeRef.current(p))
+      .catch((e) => setMsg(`${failMessage(e, t.loc)} ${t.loc.orTap}`))
+      .finally(() => setFinding(false));
   }
 
   function useLink() {
@@ -92,7 +94,7 @@ export function LocationPicker({ t, value, onChange, name = true }: { t: Message
     <div className="space-y-3">
       <p className="text-sm text-ink-2">{t.loc.tapHint}</p>
       <div ref={el} className="h-64 w-full overflow-hidden rounded-xl border border-line" data-testid="location-map" />
-      <button type="button" onClick={useMine} className="btn-quiet w-full"><Icon name="pin" size={18} /> {t.loc.useMine}</button>
+      <button type="button" onClick={useMine} disabled={finding} aria-busy={finding} className="btn-quiet w-full"><Icon name="pin" size={18} /> {finding ? t.loc.finding : t.loc.useMine}</button>
       <div>
         <label htmlFor="maps-link" className="label">{t.loc.paste}</label>
         <div className="flex gap-2">
