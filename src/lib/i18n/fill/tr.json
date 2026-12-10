@@ -394,7 +394,7 @@
  "trust.verify": "Doğrula",
  "trust.visitorInfo": "{done} tamamlandı · {noShows} gelmedi",
  "trust.youBlocked": "Bu kişiyi engellediniz. Size mesaj atamaz ya da sipariş veremez.",
- "voice.hint": "Telefonu aranıza koyun. Herkes kendi mikrofonuna dokunup konuşur. Telefon diğer dilde söyler.",
+ "voice.hint": "Telefonu aranıza koyun. Herkes kendi mikrofonuna dokunup konuşur. Karşınızdaki kişi bunu kendi dilinde okur ve dinlemek için hoparlöre dokunabilir.",
  "voice.listen": "Dinle",
  "voice.listening": "Dinleniyor…",
  "voice.noMic": "Bu tarayıcıda ses kullanılamıyor. Yazın ya da uygulamayı Chrome veya Safari’de açın.",

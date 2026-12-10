@@ -394,7 +394,7 @@
  "trust.verify": "验证",
  "trust.visitorInfo": "完成 {done} 次 · 未到场 {noShows} 次",
  "trust.youBlocked": "您已屏蔽此人。对方不能给您发消息或向您下单。",
- "voice.hint": "把手机放在你们中间。每人点自己的麦克风说话，手机用另一种语言说出来。",
+ "voice.hint": "把手机放在你们中间。每人点自己的麦克风说话。对方会看到用自己语言显示的文字，点扬声器即可收听。",
  "voice.listen": "收听",
  "voice.listening": "正在聆听…",
  "voice.noMic": "此浏览器不支持语音。请改为打字，或在 Chrome 或 Safari 中打开应用。",
