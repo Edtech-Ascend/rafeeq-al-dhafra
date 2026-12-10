@@ -74,6 +74,12 @@ export const en = {
     phoneInvalid: "Write a valid mobile number.",
     pinInvalid: "The PIN must be 4 to 6 digits.",
     rolesRequired: "Choose at least one.",
+    accountType: "Who are you?",
+    visitor: "Visitor",
+    visitorHint: "Visiting Al Dhafra",
+    local: "Local",
+    localHint: "Living in Al Dhafra and offering a service",
+    change: "Change",
   },
   map: {
     title: "Map of Al Dhafra",
