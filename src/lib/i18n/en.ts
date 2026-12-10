@@ -161,7 +161,7 @@ export const en = {
     tapHint: "Tap the map to put the pin, or drag the pin.",
     useMine: "Use my current location",
     finding: "Finding you…",
-    offIos: "Location is off for this site. On iPhone open Settings > Privacy & Security > Location Services, turn it on, and set Safari Websites to While Using. Then reload this page and try again.",
+    offIos: "Location is blocked for this site. On iPhone: 1) Settings > Privacy & Security > Location Services: turn it on, and set Safari Websites to While Using. 2) In Safari, tap the icon left of the web address > Website Settings > Location > Allow. Then reload this page and try again.",
     offAndroid: "Location is blocked for this site. Tap the icon left of the web address > Permissions > Location > Allow, and check that Location is on in your phone. Then try again.",
     offOther: "Location is blocked for this site. Allow it in your browser's site settings, then try again.",
     noFix: "Your phone could not find you. Turn on Location, move near a window or outside, and try again.",
