@@ -407,5 +407,14 @@
  "voice.translateBtn": "Traduire",
  "voice.type": "Ou tapez ici",
  "demo.storyTitle": "Voir l’histoire (3 minutes)",
- "demo.storyHint": "Sans voix, juste des images et de la musique : comment Rafeeq aide une visiteuse, une boutique familiale, un jeune guide et un propriétaire de palmeraie à Al Dhafra, et protège chacun."
+ "demo.storyHint": "Sans voix, juste des images et de la musique : comment Rafeeq aide une visiteuse, une boutique familiale, un jeune guide et un propriétaire de palmeraie à Al Dhafra, et protège chacun.",
+ "loc.finding": "Recherche de votre position…",
+ "loc.offIos": "La localisation est désactivée pour ce site. Sur iPhone, ouvrez Réglages > Confidentialité et sécurité > Service de localisation, activez-le et réglez Sites web Safari sur « Lorsque l’app est active ». Rechargez ensuite la page et réessayez.",
+ "loc.offAndroid": "La localisation est bloquée pour ce site. Touchez l’icône à gauche de l’adresse > Autorisations > Position > Autoriser, et vérifiez que la localisation est activée sur votre téléphone. Puis réessayez.",
+ "loc.offOther": "La localisation est bloquée pour ce site. Autorisez-la dans les paramètres du site de votre navigateur, puis réessayez.",
+ "loc.noFix": "Votre téléphone n’a pas pu vous localiser. Activez la localisation, approchez-vous d’une fenêtre ou sortez, puis réessayez.",
+ "loc.orTap": "Ou touchez la carte pour placer l’épingle.",
+ "admin.visitors": "Nouveaux visiteurs",
+ "admin.visitorsHint": "Les visiteurs n’ont pas besoin de validation. Ils peuvent tout de suite parcourir, réserver et demander de l’aide. Vérifiez-les ici et bannissez toute personne suspecte.",
+ "trust.unban": "Débannir"
 }

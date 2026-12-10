@@ -407,5 +407,14 @@
  "voice.translateBtn": "Übersetzen",
  "voice.type": "Oder hier tippen",
  "demo.storyTitle": "Die Geschichte ansehen (3 Minuten)",
- "demo.storyHint": "Ohne Stimme, nur Bilder und Musik: wie Rafeeq einer Besucherin, einem Familienladen, einem jungen Guide und einem Farmbesitzer in Al Dhafra hilft und alle schützt."
+ "demo.storyHint": "Ohne Stimme, nur Bilder und Musik: wie Rafeeq einer Besucherin, einem Familienladen, einem jungen Guide und einem Farmbesitzer in Al Dhafra hilft und alle schützt.",
+ "loc.finding": "Standort wird gesucht…",
+ "loc.offIos": "Die Ortung ist für diese Seite aus. Öffne auf dem iPhone Einstellungen > Datenschutz & Sicherheit > Ortungsdienste, schalte sie ein und stelle Safari-Websites auf „Beim Verwenden der App“. Lade dann diese Seite neu und versuche es erneut.",
+ "loc.offAndroid": "Der Standort ist für diese Seite blockiert. Tippe auf das Symbol links neben der Webadresse > Berechtigungen > Standort > Zulassen und prüfe, ob der Standort auf deinem Handy an ist. Versuche es dann erneut.",
+ "loc.offOther": "Der Standort ist für diese Seite blockiert. Erlaube ihn in den Website-Einstellungen deines Browsers und versuche es erneut.",
+ "loc.noFix": "Dein Handy konnte dich nicht finden. Schalte den Standort ein, geh an ein Fenster oder nach draußen und versuche es erneut.",
+ "loc.orTap": "Oder tippe auf die Karte, um die Stecknadel zu setzen.",
+ "admin.visitors": "Neue Besucher",
+ "admin.visitorsHint": "Besucher brauchen keine Freigabe. Sie können sofort stöbern, buchen und um Hilfe bitten. Prüfe sie hier und sperre verdächtige Personen.",
+ "trust.unban": "Entsperren"
 }
