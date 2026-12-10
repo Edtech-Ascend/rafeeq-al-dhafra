@@ -5,7 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { fmt, type Messages } from "@/lib/i18n";
-import { approvedProviders, isAdmin, newVisitors, pendingProviders, type PendingUser } from "@/lib/server/admin";
+import { adminAccounts, approvedProviders, isAdmin, newVisitors, pendingProviders, type PendingUser } from "@/lib/server/admin";
 import { currentUser } from "@/lib/server/auth";
 import { locale } from "@/lib/server/locale";
 import { latestReviews } from "@/lib/server/reviews";
@@ -60,8 +60,10 @@ export default async function Admin() {
   if (!user) return <SignInPrompt t={t} next="/admin" />;
   if (!isAdmin(user)) return <p className="card p-5 text-center text-ink-2">{t.admin.notAllowed}</p>;
   const pending = pendingProviders();
-  const approved = approvedProviders();
-  const visitors = newVisitors();
+  const admins = adminAccounts();
+  const adminIds = new Set(admins.map((a) => a.id));
+  const approved = approvedProviders().filter((u) => !adminIds.has(u.id));
+  const visitors = newVisitors().filter((u) => !adminIds.has(u.id));
   const recent = latestReviews();
   const reports = openReports();
   const paused = frozenUsers();
@@ -119,6 +121,20 @@ export default async function Admin() {
           </ul>
         </div>
       )}
+      <div>
+        <h2 className="mb-2 text-lg font-bold">{t.admin.admins} ({admins.length})</h2>
+        <ul className="space-y-2">
+          {admins.map((a) => (
+            <li key={a.phone} className="card flex items-center gap-3 p-3 text-sm" data-testid="admin">
+              {a.id ? <Avatar name={a.name ?? ""} photo={a.photo ?? ""} id={a.id} size={36} /> : null}
+              <span className="min-w-0 flex-1">
+                {a.id ? <Link href={`/u/${a.id}`} className="font-semibold underline" dir="auto">{a.name}</Link> : <span className="text-ink-2">{t.admin.noAccount}</span>}
+                {" · "}<a href={`tel:${a.phone}`} dir="ltr">{a.phone}</a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div>
         <h2 className="mb-2 text-lg font-bold">{t.admin.pending} ({pending.length})</h2>
         {pending.length === 0 ? <p className="card p-4 text-ink-2">{t.admin.none}</p> : <ul className="space-y-3">{pending.map((u) => <Row key={u.id} u={u} t={t} approved={false} />)}</ul>}

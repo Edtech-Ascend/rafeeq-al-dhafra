@@ -20,6 +20,7 @@ test("team approves a new provider", async ({ browser }, info) => {
   await signIn(team, "0500000002");
   await team.goto("/me");
   await team.getByRole("link", { name: "Team page" }).click();
+  await expect(team.getByTestId("admin").filter({ hasText: "0500000002" })).toBeVisible();
   const row = team.getByTestId("provider").filter({ hasText: "Khalfan" });
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(team.getByTestId("provider").filter({ hasText: "Khalfan" }).getByRole("button", { name: "Hide", exact: true })).toBeVisible();
