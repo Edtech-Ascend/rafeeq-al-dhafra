@@ -407,5 +407,9 @@
  "voice.translateBtn": "翻译",
  "voice.type": "或在这里输入",
  "demo.storyTitle": "观看故事（3 分钟）",
- "demo.storyHint": "没有旁白，只有画面和音乐：Rafeeq 如何帮助宰夫拉的一位游客、一家家庭小店、一位年轻向导和一位农场主，并守护每个人的安全。"
+ "demo.storyHint": "没有旁白，只有画面和音乐：Rafeeq 如何帮助宰夫拉的一位游客、一家家庭小店、一位年轻向导和一位农场主，并守护每个人的安全。",
+ "me.typeAdmin": "管理员",
+ "me.typeLocal": "本地人",
+ "me.typeVisitor": "游客",
+ "me.notVerified": "未验证"
 }
