@@ -176,6 +176,20 @@ function migrate(db: Database.Database) {
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 
+/** Owner decision 10 Dec 2026: no invented data on the live site. Removes every sample person and place and all that hangs on them. */
+export function removeSamples(db: Database.Database) {
+  const people = "(SELECT id FROM users WHERE is_sample = 1)";
+  const places = "(SELECT id FROM places WHERE is_sample = 1)";
+  db.transaction(() => {
+    db.prepare(`DELETE FROM chats WHERE a_id IN ${people} OR b_id IN ${people} OR place_id IN ${places}`).run();
+    db.prepare(`DELETE FROM messages WHERE sender_id IN ${people}`).run();
+    db.prepare(`DELETE FROM orders WHERE place_id IN ${places} OR visitor_id IN ${people}`).run();
+    db.prepare(`DELETE FROM reviews WHERE place_id IN ${places}`).run();
+    db.prepare("DELETE FROM places WHERE is_sample = 1").run();
+    db.prepare("DELETE FROM users WHERE is_sample = 1").run();
+  })();
+}
+
 function open(): Database.Database {
   const file = process.env.DB_PATH ?? path.join(process.cwd(), "data", "rafeeq.db");
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -184,20 +198,15 @@ function open(): Database.Database {
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA);
   migrate(db);
-  const { n } = db.prepare("SELECT COUNT(*) AS n FROM places").get() as { n: number };
-  if (n === 0) {
-    // Default: real, checked places plus demo shops and people (marked "Sample") for the hackathon demo.
-    // SEED=real loads only the real places (for a real launch); SEED=off loads nothing.
-    const seed = process.env.SEED ?? "demo";
-    if (seed === "demo") seedDemo(db);
-  }
-  if ((process.env.SEED ?? "demo") !== "off") seedReal(db);
-  if ((process.env.SEED ?? "demo") === "demo") seedSampleExperiences(db);
-  // Removed 6 Dec 2026: sample entries that looked like real public places but had no source.
-  db.prepare(
-    `DELETE FROM places WHERE is_sample = 1 AND owner_id IS NULL AND name IN ('Mezaira''a Old Fort area', 'Liwa Date Festival grounds', 'Liwa Oasis viewpoint', 'Falcon gathering spot')
-       AND id NOT IN (SELECT place_id FROM orders) AND id NOT IN (SELECT place_id FROM chats WHERE place_id IS NOT NULL)`,
-  ).run();
+  // Default: real, checked places only. SEED=demo adds invented shops and people (tests and screenshots only).
+  // SEED=off loads nothing.
+  const seed = process.env.SEED ?? "real";
+  if (seed === "demo") {
+    const { n } = db.prepare("SELECT COUNT(*) AS n FROM places").get() as { n: number };
+    if (n === 0) seedDemo(db);
+  } else removeSamples(db);
+  if (seed !== "off") seedReal(db);
+  if (seed === "demo") seedSampleExperiences(db);
   return db;
 }
 

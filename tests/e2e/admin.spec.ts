@@ -19,7 +19,9 @@ test("team approves a new provider", async ({ browser }, info) => {
   await chooseLanguage(team, "English");
   await signIn(team, "0500000002");
   await team.goto("/me");
+  await expect(team.getByTestId("account-type")).toContainText("Admin");
   await team.getByRole("link", { name: "Team page" }).click();
+  await expect(team.getByTestId("admin").filter({ hasText: "0500000002" })).toBeVisible();
   const row = team.getByTestId("provider").filter({ hasText: "Khalfan" });
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(team.getByTestId("provider").filter({ hasText: "Khalfan" }).getByRole("button", { name: "Hide", exact: true })).toBeVisible();
@@ -47,12 +49,14 @@ test("team sees new visitor accounts", async ({ browser }, info) => {
   await visitor.locator("#pin").fill("4321");
   await visitor.locator("form button[type=submit]").click();
   await visitor.waitForURL(/\/me/);
+  await expect(visitor.getByTestId("account-type")).toContainText("Visitor");
+  await expect(visitor.getByTestId("account-type")).toContainText("Not verified");
 
   const team = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
   await chooseLanguage(team, "English");
   await signIn(team, "0500000002");
   await team.goto("/admin");
-  await expect(team.getByRole("heading", { name: /New visitors/ })).toBeVisible();
+  await expect(team.getByRole("heading", { name: /^Visitors/ })).toBeVisible();
   const row = team.getByTestId("provider").filter({ hasText: "Zayed Test" });
   await expect(row).toBeVisible();
   await expect(row.getByRole("button", { name: "Approve" })).toHaveCount(0);

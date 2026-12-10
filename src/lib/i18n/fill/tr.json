@@ -408,13 +408,19 @@
  "voice.type": "Ya da buraya yazın",
  "demo.storyTitle": "Hikâyeyi izleyin (3 dakika)",
  "demo.storyHint": "Ses yok, yalnızca görüntü ve müzik: Rafeeq, Al Dhafra’da bir ziyaretçiye, bir aile dükkânına, genç bir rehbere ve bir çiftlik sahibine nasıl yardım ediyor ve herkesi nasıl koruyor.",
+ "me.typeAdmin": "Yönetici",
+ "me.typeLocal": "Yerel",
+ "me.typeVisitor": "Ziyaretçi",
+ "me.notVerified": "Doğrulanmadı",
  "loc.finding": "Konumunuz bulunuyor…",
  "loc.offIos": "Bu site için konum kapalı. iPhone'da Ayarlar > Gizlilik ve Güvenlik > Konum Servisleri'ni açın, etkinleştirin ve Safari Web Siteleri'ni \"Uygulamayı Kullanırken\" yapın. Sonra bu sayfayı yenileyip tekrar deneyin.",
  "loc.offAndroid": "Bu site için konum engellendi. Web adresinin solundaki simgeye dokunun > İzinler > Konum > İzin ver ve telefonunuzda konumun açık olduğunu kontrol edin. Sonra tekrar deneyin.",
  "loc.offOther": "Bu site için konum engellendi. Tarayıcınızın site ayarlarından izin verin, sonra tekrar deneyin.",
  "loc.noFix": "Telefonunuz sizi bulamadı. Konumu açın, bir pencereye yaklaşın ya da dışarı çıkın ve tekrar deneyin.",
  "loc.orTap": "Ya da iğneyi koymak için haritaya dokunun.",
- "admin.visitors": "Yeni ziyaretçiler",
+ "admin.visitors": "Ziyaretçiler",
  "admin.visitorsHint": "Ziyaretçilerin onaya ihtiyacı yoktur. Hemen gezebilir, rezervasyon yapabilir ve yardım isteyebilirler. Onları burada kontrol edin, şüpheli olanları engelleyin.",
- "trust.unban": "Engeli kaldır"
+ "trust.unban": "Engeli kaldır",
+ "admin.admins": "Yöneticiler",
+ "admin.noAccount": "Henüz hesap yok"
 }

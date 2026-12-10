@@ -20,7 +20,7 @@ import * as help from "@/lib/server/help";
 import * as reviews from "@/lib/server/reviews";
 import { savePhoto } from "@/lib/server/photos";
 import { translate } from "@/lib/server/translate";
-import { isAdmin, setApproved } from "@/lib/server/admin";
+import { adminPhones, isAdmin, setApproved } from "@/lib/server/admin";
 import { newPhoneCheck, whatsappEnabled } from "@/lib/server/whatsapp";
 import { locale } from "@/lib/server/locale";
 import { hashPin, normalizePhone, PIN_RE, verifyPin } from "@/lib/server/pin";
@@ -355,6 +355,12 @@ export async function setVerifiedOnly(formData: FormData) {
 }
 
 // ---------- team: trust decisions ----------
+// Team accounts can't be banned from the team page; remove them from ADMIN_PHONES first.
+function isTeamAccount(id: number) {
+  const u = db().prepare("SELECT phone FROM users WHERE id = ?").get(id) as { phone: string } | undefined;
+  return !!u && adminPhones().includes(u.phone);
+}
+
 export async function teamAction(formData: FormData) {
   const user = await requireUser("/admin");
   if (!isAdmin(user)) return;
@@ -363,7 +369,7 @@ export async function teamAction(formData: FormData) {
   switch (formData.get("do")) {
     case "verify": trust.setTeamVerified(id, on); break;
     case "freeze": trust.setFrozen(id, on); break;
-    case "ban": if (id !== user.id) { if (on) trust.ban(id); else trust.unban(id); } break;
+    case "ban": if (id !== user.id && !isTeamAccount(id)) { if (on) trust.ban(id); else trust.unban(id); } break;
     case "close": trust.closeReport(id); break;
   }
   revalidatePath("/admin");
