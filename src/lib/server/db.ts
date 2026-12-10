@@ -173,6 +173,12 @@ function migrate(db: Database.Database) {
     CREATE TABLE IF NOT EXISTS bans (kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (kind, value));`);
   db.exec("CREATE TABLE IF NOT EXISTS user_devices (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, device TEXT NOT NULL, PRIMARY KEY (user_id, device))");
   db.exec(EXP_SCHEMA);
+  // 10 Dec 2026: the local model sometimes answered questions instead of translating them, and some
+  // results had "؟?" at the end. Drop stored machine translations once, so they are made again.
+  if ((db.pragma("user_version", { simple: true }) as number) < 1) {
+    db.prepare("DELETE FROM translations WHERE provider IN ('local', 'free')").run();
+    db.pragma("user_version = 1");
+  }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 
