@@ -38,12 +38,12 @@ describe("translate", () => {
 });
 
 describe("local Jais model", () => {
-  it("is used only for Arabic, and English to Arabic", async () => {
+  it("only reads Arabic; Arabic output always comes from the free translator (fusha)", async () => {
     const { localForArabic } = await import("@/lib/server/translate");
     process.env.LOCAL_AI_URL = "http://jais.test/v1";
     expect(localForArabic("ar", "en")).toBe(true);
     expect(localForArabic("ar", "fr")).toBe(true);
-    expect(localForArabic("en", "ar")).toBe(true);
+    expect(localForArabic("en", "ar")).toBe(false);
     expect(localForArabic("fr", "ar")).toBe(false);
     expect(localForArabic("en", "fr")).toBe(false);
     delete process.env.LOCAL_AI_URL;
