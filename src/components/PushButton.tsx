@@ -8,8 +8,8 @@ type State = "hidden" | "off" | "on" | "blocked" | "iphone" | "busy";
 
 const b64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
-/** One tap to get phone notifications for new chat messages. */
-export function PushButton({ t }: { t: Messages["chat"] }) {
+/** One tap to get phone notifications (chat messages, help requests, orders). */
+export function PushButton({ t, label }: { t: Messages["chat"]; label?: string }) {
   const [state, setState] = useState<State>("hidden");
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export function PushButton({ t }: { t: Messages["chat"] }) {
   if (state === "iphone") return <p className="card mb-3 p-3 text-sm text-ink-2"><Icon name="bell" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.notifyIphone}</p>;
   return (
     <button type="button" onClick={turnOn} disabled={state === "busy"} className="btn-quiet mb-3 w-full" data-testid="push-on">
-      <Icon name="bell" size={18} className="inline-block shrink-0 align-[-4px]" /> {t.notifyOn}
+      <Icon name="bell" size={18} className="inline-block shrink-0 align-[-4px]" /> {label ?? t.notifyOn}
     </button>
   );
 }

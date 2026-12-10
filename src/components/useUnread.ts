@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 // One shared count and one live connection for every badge on the page.
 let count = 0;
+let help = 0;
 let es: EventSource | null = null;
 let users = 0;
 const subs = new Set<() => void>();
@@ -12,9 +13,12 @@ const subs = new Set<() => void>();
 async function load() {
   try {
     const r = await fetch("/api/unread", { cache: "no-store" });
-    const n = r.ok ? Number(((await r.json()) as { n: number }).n) || 0 : 0;
-    if (n !== count) {
+    const j = (r.ok ? await r.json() : {}) as { n?: number; help?: number };
+    const n = Number(j.n) || 0;
+    const h = Number(j.help) || 0;
+    if (n !== count || h !== help) {
       count = n;
+      help = h;
       subs.forEach((f) => f());
     }
   } catch {
@@ -27,10 +31,14 @@ function subscribe(f: () => void) {
   return () => subs.delete(f);
 }
 
-/** Unread chat messages for the signed-in person; updates live and when they move between pages. */
+/**
+ * Unread chat messages (n) and help news (new requests for a local, or an answer to a visitor's request)
+ * for the signed-in person; updates live and when they move between pages.
+ */
 export function useUnread() {
   const path = usePathname();
   const n = useSyncExternalStore(subscribe, () => count, () => 0);
+  const h = useSyncExternalStore(subscribe, () => help, () => 0);
   useEffect(() => {
     users++;
     if (!es) {
@@ -51,5 +59,5 @@ export function useUnread() {
   useEffect(() => {
     void load();
   }, [path]);
-  return n;
+  return { chat: n, help: h };
 }

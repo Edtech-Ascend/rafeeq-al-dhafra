@@ -4,6 +4,7 @@ import { DirectionsButton } from "@/components/DirectionsSheet";
 import { HelpForm } from "@/components/HelpForm";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { PushButton } from "@/components/PushButton";
 import { RateForm } from "@/components/RateForm";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { HELP_ICON, HELP_KINDS, isHelpKind } from "@/lib/help";
@@ -11,7 +12,7 @@ import { fmt, type Messages } from "@/lib/i18n";
 import { currentUser } from "@/lib/server/auth";
 import { TrustBadge } from "@/components/TrustBadge";
 import { trustOf } from "@/lib/server/trust";
-import { helpForHelper, helpOfVisitor, isHelper, type HelpRow } from "@/lib/server/help";
+import { helpForHelper, helpOfVisitor, isHelper, markSeenByHelper, markSeenByVisitor, reachOf, type HelpRow, type Reach } from "@/lib/server/help";
 import { locale } from "@/lib/server/locale";
 import { reviewedIds, userStats } from "@/lib/server/reviews";
 import { rateLabels } from "@/lib/rate-labels";
@@ -28,7 +29,7 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: "bg-surface-2 text-ink-2",
 };
 
-async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: Messages; lang: string; as: "visitor" | "helper"; canRate?: boolean; rated?: boolean }) {
+async function RequestCard({ h, t, lang, as, canRate, rated, reach }: { h: HelpRow; t: Messages; lang: string; as: "visitor" | "helper"; canRate?: boolean; rated?: boolean; reach?: Reach }) {
   const status = t.help[`status_${h.status}` as keyof Messages["help"]];
   const note = h.note && isLang(h.lang) && isLang(lang) ? await translate(h.note, h.lang, lang, "", { quick: true }) : null;
   return (
@@ -47,6 +48,11 @@ async function RequestCard({ h, t, lang, as, canRate, rated }: { h: HelpRow; t: 
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLE[h.status]}`}>{status}</span>
       </div>
+      {as === "visitor" && h.status === "open" && (
+        <p className="text-sm text-ink-2" data-testid="help-reach">
+          {reach?.sent ? fmt(t.help.reach, { n: reach.sent, s: reach.seen }) : t.help.reachNone}
+        </p>
+      )}
       {note && (
         <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm" dir="auto">
           {note.text}
@@ -94,6 +100,10 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
   const mine = user ? helpOfVisitor(user.id) : [];
   const rated = user ? reviewedIds(user.id, "help") : new Set<number>();
   const helper = user && isHelper(user.roles) ? helpForHelper(user) : null;
+  // Opening this page counts as seeing what is listed on it (shown to the sender and the team).
+  if (user && helper) markSeenByHelper(user.id, helper.open.map((h) => h.id));
+  if (user) markSeenByVisitor(user.id);
+  const reach = reachOf(mine.filter((h) => h.status === "open").map((h) => h.id));
 
   return (
     <section className="space-y-5">
@@ -102,6 +112,9 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
         <h1 className="text-2xl font-bold">{t.help.title}</h1>
         <p className="text-ink-2">{t.help.subtitle}</p>
       </div>
+
+      {user && <PushButton t={t.chat} label={t.alerts.turnOn} />}
+      {helper && <p className="-mt-3 text-sm text-ink-2">{t.alerts.hint}</p>}
 
       {sp.sent === "1" && <p role="status" className="card border-palm p-4 font-semibold text-palm"><Icon name="check" size={18} className="inline" /> {t.help.sent}</p>}
 
@@ -144,7 +157,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/help">) {
       {mine.length > 0 && (
         <div>
           <h2 className="mb-2 text-lg font-bold">{t.help.mine}</h2>
-          <ul className="space-y-3">{mine.map((h) => <RequestCard key={h.id} h={h} t={t} lang={lang} as="visitor" canRate={h.status === "done" && !rated.has(h.id)} rated={rated.has(h.id)} />)}</ul>
+          <ul className="space-y-3">{mine.map((h) => <RequestCard key={h.id} h={h} t={t} lang={lang} as="visitor" canRate={h.status === "done" && !rated.has(h.id)} rated={rated.has(h.id)} reach={reach.get(h.id)} />)}</ul>
         </div>
       )}
     </section>
