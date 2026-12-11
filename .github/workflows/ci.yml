@@ -11,8 +11,8 @@ concurrency:
 
 jobs:
   check:
-    # Set the repository variable RUNNER=orbix to use the company runner.
-    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    # Public repo: always GitHub-hosted. Never use a company self-hosted runner here (fork PRs could run code on it).
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
