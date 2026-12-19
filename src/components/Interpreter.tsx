@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { translateSpoken } from "@/app/actions";
 import type { Messages } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/i18n/languages";
+import { speak } from "@/lib/speech";
 import { MicButton, SpeakButton } from "./VoiceButtons";
 import { Icon } from "./Icon";
 
@@ -17,8 +18,9 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
   const [, start] = useTransition();
 
   // Someone on `from` side said `text`: show it to the other side in their language.
-  // Never read it aloud by itself: the owner wants sound only after a tap on the speaker button.
-  function relay(text: string, fromMe: boolean) {
+  // Owner (19 Dec): read it aloud by itself only when it was spoken into the mic; typed text stays
+  // silent until the speaker button is tapped (10 Dec rule: the app never speaks out of nowhere).
+  function relay(text: string, fromMe: boolean, spoken = false) {
     if (!text.trim()) return;
     const src = fromMe ? me : them;
     const dst = fromMe ? them : me;
@@ -26,6 +28,7 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
       const r = await translateSpoken(text, src.lang, dst.lang);
       const out = r?.text ?? text;
       (fromMe ? setThem : setMe)((s) => ({ ...s, said: out }));
+      if (spoken && r?.ok) speak(out, dst.lang);
     });
   }
 
@@ -41,7 +44,7 @@ export function Interpreter({ t, myLang }: { t: Messages; myLang: string }) {
         {picker(side, set, fromMe ? "lang-me" : "lang-them")}
         <MicButton lang={side.lang} label={t.voice.speak} stopLabel={t.voice.stop} className="size-16! text-3xl"
           onText={(v) => set((s) => ({ ...s, heard: v }))}
-          onFinal={(v) => relay(v, fromMe)} />
+          onFinal={(v) => relay(v, fromMe, true)} />
       </div>
       {side.said ? (
         <div className="flex flex-1 items-start gap-2">
