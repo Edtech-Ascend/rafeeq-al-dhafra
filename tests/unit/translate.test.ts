@@ -112,3 +112,13 @@ describe("translation, not an answer", () => {
     expect(tidyEnd("Hello.")).toBe("Hello.");
   });
 });
+
+describe("free translator sentences", () => {
+  it("splits a message into sentences with their end marks", async () => {
+    const { splitSentences } = await import("@/lib/server/translate");
+    expect(splitSentences("شو اخبارك؟ شو امورك؟ شو مسوي؟ وين صار الحين؟")).toEqual(["شو اخبارك؟", "شو امورك؟", "شو مسوي؟", "وين صار الحين؟"]);
+    expect(splitSentences("Hello. How are you?\nSee you!")).toEqual(["Hello.", "How are you?", "See you!"]);
+    expect(splitSentences("no mark at the end")).toEqual(["no mark at the end"]);
+    expect(splitSentences("Dates 3.5 AED a box.")).toEqual(["Dates 3.5 AED a box."]);
+  });
+});

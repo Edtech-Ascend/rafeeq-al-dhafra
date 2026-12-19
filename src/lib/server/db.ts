@@ -185,6 +185,12 @@ function migrate(db: Database.Database) {
     db.prepare("DELETE FROM translations WHERE provider IN ('local', 'free')").run();
     db.pragma("user_version = 2");
   }
+  // v3 (19 Dec 2026): the free translator dropped every sentence after the first one; it now gets one
+  // sentence at a time. Drop its stored results once so they are made again.
+  if ((db.pragma("user_version", { simple: true }) as number) < 3) {
+    db.prepare("DELETE FROM translations WHERE provider = 'free'").run();
+    db.pragma("user_version = 3");
+  }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_uaepass ON users(uaepass_uuid) WHERE uaepass_uuid != ''");
 }
 
