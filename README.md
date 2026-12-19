@@ -22,9 +22,10 @@ The app never handles money: every price says "pay cash to the provider". This k
 
 - **Live app:** https://rafeeq.ascendinnovations.io
 - **Judges' page (one link for everything):** https://rafeeq.ascendinnovations.io/demo (short link: `/showcase`). It has the story video, screenshots of every feature in the visitor's language, install steps with a QR code, the team, and a form for tester feedback (`/demo#feedback`).
+- **Proof for the judges in one file:** [JUDGES.md](JUDGES.md) (how it works, data flow and data structure, how to run it, what is new, what is live and what is not).
 - **Source code:** this repository, branch `main`. Every change reaches `main` through a pull request with checks, and the live site redeploys from `main` automatically.
 
-## What works now (10 Dec 2026)
+## What works now (19 Dec 2026)
 
 <p>
 <img src="public/demo/features/en/talk.jpg" width="200" alt="Talk face to face">
@@ -55,9 +56,22 @@ The app never handles money: every price says "pay cash to the provider". This k
 
 The live site has **real data only**: checked public places (each with its source), OpenStreetMap services, and what real people add. There are no invented shops or people on the live site.
 
-## Proof
+## Proof: tested by real people
 
-Test results with real people will be added here for Milestone 3 (15 Dec): time to complete, messages understood, ratings, quotes, screenshots and a screen recording. Testers leave feedback on `/demo#feedback`.
+7 people outside the team used the live app themselves (13 Dec 2026): 2 visitors, 4 UAE residents (one wrote in Arabic) and 1 small business owner. 6 filmed themselves using it, and all rated it 5/5. Their videos and words are on [/demo#feedback](https://rafeeq.ascendinnovations.io/demo#feedback); each entry was approved by the team before it was shown.
+
+- "Talk face to face" was the most used and most praised feature: a visitor who was lost and could not speak Arabic said it was what helped them.
+- Testers used the map most for food, washrooms and nearby services.
+- A tester who received home-shop orders found the flow easy; another said the team approval step could prevent scams.
+- Most testers were outside Al Dhafra, so the next round is on site with people who live there.
+
+Full details, including what is live and what is in test mode: [JUDGES.md](JUDGES.md).
+
+## Changes since Milestone 3 (15 Dec)
+
+- Added [JUDGES.md](JUDGES.md): one file with the data flow and data structure diagrams, technical notes, how to run it, what is new, and a clear list of what is live and what is in test mode.
+- This README: the tester results above replace the old placeholder, and this section.
+- The app code is unchanged since 11 Dec 2026; the live site runs the same `main` the judges see.
 
 ## Run it
 
@@ -128,7 +142,9 @@ The `Dockerfile` builds a small production image. Easiest on Dokploy: **Compose*
 
 ## Technology
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Web Push for alerts, Leaflet + MapLibre with OpenFreeMap / OpenStreetMap, free self-hosted translation (LibreTranslate, Jais 2 for Arabic dialects, IndicTrans2 for Malayalam and Tamil; optional Anthropic API), cached per message and language, Vitest and Playwright.\n\nAll licences are listed in [docs/LICENSES.md](docs/LICENSES.md): everything is free and allowed for commercial use.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, SQLite (better-sqlite3), Server-Sent Events for live updates, Web Push for alerts, Leaflet + MapLibre with OpenFreeMap / OpenStreetMap, free self-hosted translation (LibreTranslate, Jais 2 for Arabic dialects, IndicTrans2 for Malayalam and Tamil; optional Anthropic API), cached per message and language, Vitest and Playwright.
+
+All licences are listed in [docs/LICENSES.md](docs/LICENSES.md): everything is free and allowed for commercial use.
 
 The Al Dhafra Region outline used to pick what the map shows is simplified from [Who's On First](https://whosonfirst.org) (CC BY 4.0).
 
