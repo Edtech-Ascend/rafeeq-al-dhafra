@@ -71,7 +71,8 @@ Full details, including what is live and what is in test mode: [JUDGES.md](JUDGE
 
 - Added [JUDGES.md](JUDGES.md): one file with the data flow and data structure diagrams, technical notes, how to run it, what is new, and a clear list of what is live and what is in test mode.
 - This README: the tester results above replace the old placeholder, and this section.
-- The app code is unchanged since 11 Dec 2026; the live site runs the same `main` the judges see.
+- Fixed (19 Dec, PR #40): when a message had several sentences, the free translator returned only the first one (seen in "Talk face to face"). It now translates one sentence at a time.
+- Otherwise the app code is unchanged since 11 Dec 2026; the live site runs the same `main` the judges see.
 
 ## Run it
 
