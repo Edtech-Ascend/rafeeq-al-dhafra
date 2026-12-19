@@ -85,7 +85,23 @@ async function freeTranslate(text: string, from: Lang, to: Lang) {
   return cur;
 }
 
+/**
+ * Sentences with their end mark ("شو اخبارك؟ شو امورك؟" -> two parts). LibreTranslate often returns
+ * only the first sentence of a longer message, so it gets one sentence at a time.
+ */
+export function splitSentences(text: string): string[] {
+  return text.split(/(?<=[.!?؟。])\s+|\n+/u).map((p) => p.trim()).filter(Boolean);
+}
+
 async function libreTranslate(text: string, from: Lang, to: Lang) {
+  const parts = splitSentences(text);
+  if (parts.length < 2) return libreOne(text, from, to);
+  const outs = await Promise.all(parts.map((p) => libreOne(p, from, to)));
+  if (outs.some((o) => !o)) return null;
+  return { text: outs.map((o) => o!.text).join(to === "zh" ? "" : " "), inTokens: 0, outTokens: 0 };
+}
+
+async function libreOne(text: string, from: Lang, to: Lang) {
   const [source, target] = await Promise.all([libreCode(from), libreCode(to)]);
   if (!source || !target) return null;
   const res = await fetch(libreUrl("translate"), {
